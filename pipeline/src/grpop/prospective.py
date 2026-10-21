@@ -25,7 +25,7 @@ from __future__ import annotations
 import polars as pl
 
 from grpop.definitions import get_definition
-from grpop.indicators import SERIES, Data, Series
+from grpop.indicators import DATES, SERIES, Data, Series, latest
 from grpop.provenance import Nature, Sex, Status, validate_observations
 from grpop.sources.registry import get_source
 
@@ -44,7 +44,7 @@ TRANSFORM_VERSION = "prospective_old_age_dependency@0.1"
 REMAINING_YEARS = 15.0
 _SEXES = [Sex.MALE.value, Sex.FEMALE.value]
 _FLAGS = ["provisional", "break_in_series"]
-_DATES = ["vintage", "retrieved_at"]
+_DATES = DATES
 
 
 def _read(series: Series, data: Data) -> pl.DataFrame:
@@ -81,7 +81,7 @@ def thresholds(data: Data) -> pl.DataFrame:
         threshold=pl.col("x")
         + (pl.col("value") - REMAINING_YEARS) / (pl.col("value") - pl.col("value_b")),
         **{c: pl.col(c) | pl.col(f"{c}_b") for c in _FLAGS},
-        **{c: pl.max_horizontal(c, f"{c}_b") for c in _DATES},
+        **{c: latest(c, f"{c}_b") for c in _DATES},
     )
 
 
@@ -123,7 +123,7 @@ def _ratio(data: Data, limits: pl.DataFrame) -> pl.DataFrame:
             "period",
             "value",
             **{c: pl.col(c) | pl.col(f"{c}_e") for c in _FLAGS},
-            **{c: pl.max_horizontal(c, f"{c}_e") for c in _DATES},
+            **{c: latest(c, f"{c}_e") for c in _DATES},
         )
     )
 

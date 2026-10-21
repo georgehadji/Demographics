@@ -108,3 +108,12 @@ def test_unexplained_or_stale_difference_stops_the_build(store, tmp_path, monkey
     monkeypatch.setattr(build, "STEPS", {"old_age_dependency_ratio": step})
     with pytest.raises(ValueError, match="differences from the official value"):
         build.build(store, tmp_path)
+
+
+def test_code_hash_changes_with_a_dependency_version(monkeypatch):
+    before = build._code_hash()
+    real = build.metadata.version
+    monkeypatch.setattr(
+        build.metadata, "version", lambda name: "0.0.0" if name == "numpy" else real(name)
+    )
+    assert build._code_hash() != before

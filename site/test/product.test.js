@@ -6,7 +6,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { chart, fact, load, PROVENANCE } from "../src/product.js";
+import { chart } from "../src/figure.js";
+import { fact, load, PROVENANCE } from "../src/product.js";
 
 const HEADER =
   "metric,definition_id,geo_code,geo_vintage,period,sex,age,value,unit,source,dataset_code,source_url,vintage,retrieved_at,transform_version,nature,status,break_in_series,scenario_id,interval";
@@ -106,4 +107,15 @@ test("ages single keeps the single years of age only, for a Lexis surface", () =
   const [, table] = chart(DIR, { ...spec, ages: "single" }).split("<table>");
   assert.doesNotMatch(table, /95\+/);
   assert.throws(() => chart(DIR, { ...spec, ages: "all" }), /only "single"/);
+});
+
+test("a file is read once per process, and its rows cannot be changed", () => {
+  const rows = load(DIR, "population");
+  assert.equal(load(DIR, "population"), rows);
+  assert.ok(Object.isFrozen(rows) && rows.every(Object.isFrozen));
+  assert.throws(() => {
+    rows[0].value = 1;
+  }, TypeError);
+  // a read that fails its checks is not cached: it fails every time
+  for (let i = 0; i < 2; i++) assert.throws(() => load(DIR, "tampered"), /sha256 differs/);
 });

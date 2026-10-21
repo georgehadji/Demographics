@@ -42,13 +42,16 @@ jobs:
             cat $(ls parts/manifest-*.jsonl | sort) > store/manifest.jsonl
           fi
       - name: Download sources
+        id: download
         run: |
-          before=$( [ -f store/manifest.jsonl ] && wc -l < store/manifest.jsonl || echo 0 )
+          echo "before=$( [ -f store/manifest.jsonl ] && wc -l < store/manifest.jsonl || echo 0 )" >> "$GITHUB_ENV"
           uv run grpop-ingest --store store --phase 2 | tee -a "$GITHUB_STEP_SUMMARY"
-          tail -n +$((before + 1)) store/manifest.jsonl > new-lines.jsonl
+      # Also after a failed download (not a failed restore): stored sources are kept, the job stays red.
       - name: Upload new objects, then their manifest lines
+        if: ${{ !cancelled() && steps.download.outcome != 'skipped' }}
         run: |
           shopt -s nullglob
+          [ -f store/manifest.jsonl ] && tail -n +$((before + 1)) store/manifest.jsonl > new-lines.jsonl
           [ -s new-lines.jsonl ] || { echo "No new snapshots."; exit 0; }
           for f in store/objects/*; do
             grep -qx "$(basename "$f")" assets.txt || gh release upload snapshots "$f"

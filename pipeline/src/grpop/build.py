@@ -17,9 +17,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from importlib import metadata
 from pathlib import Path
 from typing import Any
 
@@ -313,8 +315,15 @@ def latest(store: Path, pin: set[str] | None = None) -> dict[str, Snapshot]:
 
 
 def _code_hash() -> str:
-    """Code, reference data and the Polars version that writes the files."""
-    h = hashlib.sha256(pl.__version__.encode())
+    """Code, reference data and the version of each dependency that computes, parses or
+    writes values (pyproject's, read from the installed metadata). Dependencies with a
+    platform marker (tzdata on Windows) are left out, so the hash is the same on every
+    platform."""
+    h = hashlib.sha256()
+    for req in sorted(r for r in metadata.requires("grpop") or [] if ";" not in r):
+        name = re.match(r"[A-Za-z0-9_.-]+", req)
+        assert name
+        h.update(f"{name[0]}=={metadata.version(name[0])}\n".encode())
     package = Path(__file__).parent
     files = [*package.rglob("*.py"), *package.rglob("*.yaml"), *harmonize.REFERENCE.rglob("*")]
     for path in sorted((p for p in files if p.is_file()), key=Path.as_posix):

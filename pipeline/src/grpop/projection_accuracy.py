@@ -22,7 +22,7 @@ from __future__ import annotations
 import polars as pl
 
 from grpop.definitions import get_definition
-from grpop.indicators import SERIES, Data, Series
+from grpop.indicators import SERIES, Data, Series, latest
 from grpop.provenance import AGE_TOTAL, Nature, Sex, Status, validate_observations
 from grpop.sources.registry import get_source
 
@@ -69,8 +69,8 @@ def _deviations(source_id: str, data: Data, observed: pl.DataFrame) -> pl.DataFr
     rows = both.join(base, on="geo_code").with_columns(
         provisional=pl.col("provisional") | pl.col("provisional_o"),
         break_in_series=pl.col("break_in_series") | pl.col("break_in_series_o"),
-        vintage=pl.max_horizontal("vintage", "vintage_o"),
-        retrieved_at=pl.max_horizontal("retrieved_at", "retrieved_at_o"),
+        vintage=latest("vintage", "vintage_o"),
+        retrieved_at=latest("retrieved_at", "retrieved_at_o"),
     )
     keep = ["geo_code", "period", "source_url", "vintage", "retrieved_at"]
     level = rows.select(

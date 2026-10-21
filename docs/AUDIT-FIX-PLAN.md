@@ -1,7 +1,7 @@
 # Audit fix plan (2026-10-21)
 
 - **Source:** the whole-repo audit of 2026-10-21 (findings 1–8), on `main` at `3310f46`.
-- **Status:** proposal. Nothing is implemented. The responsible editor approves before any step starts.
+- **Status:** S1–S7 merged on 2026-10-21 (#91–#97), each after green CI; CI and Build green on `main` at `c5580d3`. Open: action O1, and the manual checks of S2 (an Ingest run with one source failing) and S3 (Publish with `target: sandbox`).
 - **Rule:** as in `IMPLEMENTATION-PLAN.md`, each step is one pull request with green CI. A step is done when its check passes, not when the code is written.
 - **Scope:** only the eight findings. No new features, layers or dependencies.
 
@@ -236,9 +236,10 @@ for req in sorted(r for r in metadata.requires("grpop") or [] if ";" not in r):
 | # | Action | Needed by |
 |---|---|---|
 | O1 | Create the environments `zenodo` (branch `main`, required reviewer) and `zenodo-sandbox`, and move the two Zenodo tokens into them | S3 |
-| O2 | Decide whether Dependabot may open pull requests for action pins | S7 |
+| O2 | Decide whether Dependabot may open pull requests for action pins. **Decided 2026-10-21: no**; pins are updated by hand | S7 |
 | O3 | Decide whether to report the Polars `max_horizontal` bug upstream (outward-facing) | S1, optional |
-| O4 | Approve this plan before S1 starts | all |
+| O4 | Approve this plan before S1 starts. **Done 2026-10-21** | all |
+| O5 | Keep Zenodo's GitHub integration off for this repository: with it on, every GitHub release (e.g. `data-v1.0.0`, made by Publish) is archived as a second DOI of the source code. Found 2026-10-21; the duplicate 10.5281/zenodo.23139198 was deleted by the owner the same day (tombstone), 10.5281/zenodo.23139191 kept. **Done** | S3 |
 
 ## Not covered by this plan
 

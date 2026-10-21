@@ -17,7 +17,7 @@ from __future__ import annotations
 import polars as pl
 
 from grpop.definitions import get_definition
-from grpop.indicators import _FERTILITY_AGES, Data, Series
+from grpop.indicators import _FERTILITY_AGES, DATES, Data, Series, latest
 from grpop.provenance import Nature, Sex, Status, validate_observations
 from grpop.sources.registry import get_source
 
@@ -47,7 +47,7 @@ _MIDDLE = {"10-14": 12.5, "50+": 52.5, **{str(a): a + 0.5 for a in range(15, 50)
 # AGEMOTH has one decimal; the rates have five, which moves our mean age by up to 0.01
 MEAN_AGE_TOLERANCE = 0.05 + 0.01
 _FLAGS = ["provisional", "break_in_series"]
-_DATES = ["vintage", "retrieved_at"]
+_DATES = DATES
 
 
 def _read(series: Series, data: Data) -> pl.DataFrame:
@@ -72,7 +72,7 @@ def rates(data: Data) -> pl.DataFrame:
             .when(pl.col("value_rate") == 0)
             .then(0.0),  # null: a rate without births of known order
             **{c: pl.col(c) | pl.col(f"{c}_rate") for c in _FLAGS},
-            **{c: pl.max_horizontal(c, f"{c}_rate") for c in _DATES},
+            **{c: latest(c, f"{c}_rate") for c in _DATES},
         )
     )
     complete = (

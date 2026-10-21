@@ -19,7 +19,7 @@ from __future__ import annotations
 import polars as pl
 
 from grpop.definitions import get_definition
-from grpop.indicators import Data, Series
+from grpop.indicators import DATES, Data, Series, latest
 from grpop.provenance import Nature, Sex, Status, validate_observations
 from grpop.sources.registry import get_source
 
@@ -36,7 +36,7 @@ CLASSES = {"10-14": range(10, 15), **{str(a): [a] for a in range(15, 50)}, "50+"
 _CLASS_OF = {str(a): c for c, ages in CLASSES.items() for a in ages}
 _WIDTH = {c: len(ages) for c, ages in CLASSES.items()}
 _FLAGS = ["provisional", "break_in_series"]
-_DATES = ["vintage", "retrieved_at"]
+_DATES = DATES
 
 
 def _read(series: Series, data: Data) -> pl.DataFrame:
@@ -84,7 +84,7 @@ def _women(data: Data) -> pl.DataFrame:
         "age",
         value=(pl.col("value") + pl.col("value_next")) / 2,
         **{c: pl.col(c) | pl.col(f"{c}_next") for c in _FLAGS},
-        **{c: pl.max_horizontal(c, f"{c}_next") for c in _DATES},
+        **{c: latest(c, f"{c}_next") for c in _DATES},
     )
 
 
@@ -108,7 +108,7 @@ def _parts(data: Data) -> pl.DataFrame:
         / 2,
         change=pl.col("value") - pl.col("value_b"),
         **{c: pl.any_horizontal(every[c]) for c in _FLAGS},
-        **{c: pl.max_horizontal(every[c]) for c in _DATES},
+        **{c: latest(*every[c]) for c in _DATES},
     )
     off = parts.filter((pl.col("women") + pl.col("fertility") - pl.col("change")).abs() > 1e-6)
     if off.height:

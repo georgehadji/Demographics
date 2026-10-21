@@ -25,6 +25,10 @@ permissions:
 
 jobs:
   publish:
+    # A DOI is permanent: zenodo.org only from main. The `zenodo` environment adds the
+    # server-side rule (branch main, the editor's approval) and holds ZENODO_TOKEN.
+    if: inputs.target == 'sandbox' || github.ref == 'refs/heads/main'
+    environment: ${{ inputs.target == 'zenodo' && 'zenodo' || 'zenodo-sandbox' }}
     runs-on: ubuntu-latest
     defaults:
       run:

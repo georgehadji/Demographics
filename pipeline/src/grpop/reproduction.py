@@ -26,7 +26,7 @@ import polars as pl
 
 from grpop import birth_order, decompose
 from grpop.definitions import get_definition
-from grpop.indicators import _FERTILITY_AGES, SERIES, Data, Series
+from grpop.indicators import _FERTILITY_AGES, DATES, SERIES, Data, Series, latest
 from grpop.provenance import AGE_TOTAL, Nature, Sex, Status, validate_observations
 from grpop.sources.registry import get_source
 
@@ -46,7 +46,7 @@ NRR = "net_reproduction_rate@v1"
 TRANSFORM_VERSION = "reproduction_rates@0.1"
 _LAST_AGE = max(max(ages) for ages in decompose.CLASSES.values())  # 54
 _FLAGS = ["provisional", "break_in_series"]
-_DATES = ["vintage", "retrieved_at"]
+_DATES = DATES
 _PROVENANCE = ["source_url", *_FLAGS, *_DATES]
 
 
@@ -78,7 +78,7 @@ def _combine(first: pl.DataFrame, *others: pl.DataFrame) -> pl.DataFrame:
         out = out.join(other.drop("source_url"), on="period", suffix=f"_{i}")
         out = out.with_columns(
             **{c: pl.col(c) | pl.col(f"{c}_{i}") for c in _FLAGS},
-            **{c: pl.max_horizontal(c, f"{c}_{i}") for c in _DATES},
+            **{c: latest(c, f"{c}_{i}") for c in _DATES},
         ).drop([f"{c}_{i}" for c in [*_FLAGS, *_DATES]])
     return out
 

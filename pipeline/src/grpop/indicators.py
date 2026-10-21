@@ -97,6 +97,17 @@ def carried() -> list[pl.Expr]:
     ]
 
 
+# Provenance dates of a value derived from several inputs: the latest input's (ADR 0009).
+DATES = ["vintage", "retrieved_at"]
+
+
+def latest(*columns: str | pl.Expr) -> pl.Expr:
+    """The latest of several columns, row by row. Not ``pl.max_horizontal``: on Windows
+    (Polars 1.44.2) it returns one row when the columns are literal datetimes, as
+    ``retrieved_at`` is in every parsed frame."""
+    return pl.concat_list(*columns).list.max()
+
+
 _GROUP = ["geo_code", "period", "sex"]
 
 

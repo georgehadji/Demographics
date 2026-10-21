@@ -19,7 +19,7 @@ from __future__ import annotations
 import polars as pl
 
 from grpop.definitions import get_definition
-from grpop.indicators import Data, Series
+from grpop.indicators import Data, Series, latest
 from grpop.provenance import AGE_TOTAL, Nature, Status, validate_observations
 
 SOURCE = "eurostat_demo_mlifetable"
@@ -152,8 +152,8 @@ def parts(data: Data) -> pl.DataFrame:
         source="source",
         dataset_code="dataset_code",
         source_url="source_url",
-        vintage=pl.max_horizontal("vintage", "vintage1"),
-        retrieved_at=pl.max_horizontal("retrieved_at", "retrieved1"),
+        vintage=latest("vintage", "vintage1"),
+        retrieved_at=latest("retrieved_at", "retrieved1"),
     )
 
 

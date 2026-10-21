@@ -32,7 +32,7 @@ import polars as pl
 
 from grpop import reproduction
 from grpop.definitions import get_definition
-from grpop.indicators import SERIES, Data, Series
+from grpop.indicators import DATES, SERIES, Data, Series, latest
 from grpop.provenance import AGE_TOTAL, Nature, Status, validate_observations
 from grpop.sources.registry import get_source
 
@@ -45,7 +45,7 @@ SOURCES = frozenset(s.source_id for s in (POPULATION, DEATHS, BIRTHS, NET_MIGRAT
 DEFINITION = "net_migration_by_age@v1"
 TRANSFORM_VERSION = "cohort_residual@0.1"
 _FLAGS = ["provisional", "break_in_series"]
-_DATES = ["vintage", "retrieved_at"]
+_DATES = DATES
 _KEY = ["sex", "period", "x"]
 # Years whose total differs from CNMIGRAT. demo_gind (updated 2026-09-30) gives Greece on
 # 1 January 2012 and 2013 11,086,406 and 11,003,615; demo_pjan 11,072,725 and 10,980,006.
@@ -125,7 +125,7 @@ def residual(data: Data) -> pl.DataFrame:
             open=pl.col("x") == pl.col("k"),
             value=pl.col("value") - pl.col("value_before") + pl.col("value_deaths"),
             **{c: pl.any_horizontal(f"{c}{s}" for s in three) for c in _FLAGS},
-            **{c: pl.max_horizontal(f"{c}{s}" for s in three) for c in _DATES},
+            **{c: latest(*(f"{c}{s}" for s in three)) for c in _DATES},
         )
         .sort(_KEY)
     )

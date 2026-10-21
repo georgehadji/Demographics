@@ -1,3 +1,5 @@
+import re
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
@@ -25,6 +27,16 @@ def client(responses):
 
     c = httpx.Client(transport=httpx.MockTransport(handler), headers={"User-Agent": "ua"})
     return c, seen
+
+
+@contextmanager
+def only_error(kind, match):
+    """ingest raises its failures as a group: here exactly one, of this kind."""
+    with pytest.raises(ExceptionGroup) as info:
+        yield
+    [error] = info.value.exceptions
+    assert isinstance(error, kind)
+    assert re.search(match, str(error))
 
 
 def test_download_url_is_whole_dataset():
@@ -64,7 +76,7 @@ def test_ingest_stores_recorded_response_once(tmp_path):
 
 def test_ingest_refuses_non_dataset(tmp_path):
     c, _ = client([httpx.Response(200, json={"class": "error"})])
-    with pytest.raises(ValueError, match="not a non-empty JSON-stat dataset"):
+    with only_error(ValueError, "not a non-empty JSON-stat dataset"):
         eurostat.ingest(tmp_path, [ENTRY], c, backoff=0)
     assert not (tmp_path / "manifest.jsonl").exists()
 
@@ -83,23 +95,42 @@ def test_ingest_stores_a_file_entry_from_its_probe_url(tmp_path):
 
 def test_ingest_refuses_a_file_that_is_not_geojson(tmp_path):
     c, _ = client([httpx.Response(200, json={"type": "Feature"})])
-    with pytest.raises(ValueError, match="not a non-empty GeoJSON FeatureCollection"):
+    with only_error(ValueError, "not a non-empty GeoJSON FeatureCollection"):
         eurostat.ingest(tmp_path, [GEO], c, backoff=0)
 
 
 def test_ingest_refuses_a_file_that_is_not_xlsx(tmp_path):
     c, _ = client([httpx.Response(200, content=b"<html>not found</html>")])
-    with pytest.raises(ValueError, match="not an xlsx file"):
+    with only_error(ValueError, "not an xlsx file"):
         eurostat.ingest(tmp_path, [get_source("un_wpp_2024_ppp_poptot")], c, backoff=0)
 
 
 def test_ingest_refuses_a_file_that_is_not_pdf(tmp_path):
     c, _ = client([httpx.Response(200, content=b"<html>not found</html>")])
-    with pytest.raises(ValueError, match="not a PDF file"):
+    with only_error(ValueError, "not a PDF file"):
         eurostat.ingest(tmp_path, [get_source("elstat_spo03_2025")], c, backoff=0)
 
 
 def test_ingest_refuses_a_file_that_is_not_gzip(tmp_path):
     c, _ = client([httpx.Response(200, content=b"<html>not found</html>")])
-    with pytest.raises(ValueError, match="not a gzip file"):
+    with only_error(ValueError, "not a gzip file"):
         eurostat.ingest(tmp_path, [get_source("un_wpp_2024_fertility_by_age1")], c, backoff=0)
+
+
+def test_ingest_stores_the_other_sources_when_one_fails(tmp_path):
+    entries = [ENTRY, get_source("eurostat_demo_pjan"), GEO]
+    c, _ = client(
+        [
+            httpx.Response(200, content=RECORDED),
+            *[httpx.Response(503)] * 4,
+            httpx.Response(200, content=GEOJSON),
+        ]
+    )
+    with pytest.raises(ExceptionGroup, match="1 of 3 sources failed") as info:
+        eurostat.ingest(tmp_path, entries, c, backoff=0)
+    [error] = info.value.exceptions
+    assert isinstance(error, httpx.HTTPStatusError)
+    assert error.__notes__ == ["eurostat_demo_pjan"]
+    assert len(snapshots.history(tmp_path, ENTRY.id)) == 1
+    assert len(snapshots.history(tmp_path, GEO.id)) == 1
+    assert not snapshots.history(tmp_path, "eurostat_demo_pjan")

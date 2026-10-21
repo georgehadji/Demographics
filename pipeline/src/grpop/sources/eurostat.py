@@ -4,7 +4,8 @@ Only bytes are fetched and stored; parsing happens in ``grpop.parse``. The downl
 URL is the registry's probe URL without its filters, i.e. the whole dataset as
 JSON-stat. Registry entries with ``ingest`` set (e.g. GISCO boundaries) are files
 stored as they are, from their probe URL. Run by the Ingest workflow, which keeps the
-store as release assets.
+store as release assets. A source that fails does not stop the others; the run fails
+at the end, after the others are stored.
 """
 
 from __future__ import annotations
@@ -75,17 +76,26 @@ def fetch(client: httpx.Client, url: str, *, attempts: int = 4, backoff: float =
 def ingest(
     root: Path, entries: list[SourceEntry], client: httpx.Client, *, backoff: float = 5.0
 ) -> list[snapshots.Snapshot]:
-    """Download each entry's whole dataset and store it. Fails on the first bad response."""
-    out = []
+    """Download each entry's whole dataset and store it. Every entry is tried: the ones
+    that fail are raised together at the end, each noted with its id, once the others
+    are stored."""
+    out, errors = [], []
     for entry in entries:
         url = dataset_url(entry)
-        data = fetch(client, url, backoff=backoff)
-        _check(entry, data)
+        try:
+            data = fetch(client, url, backoff=backoff)
+            _check(entry, data)
+        except (httpx.HTTPError, ValueError) as e:
+            e.add_note(entry.id)
+            errors.append(e)
+            continue
         out.append(
             snapshots.put(
                 root, data, source_id=entry.id, source_url=url, retrieved_at=datetime.now(UTC)
             )
         )
+    if errors:
+        raise ExceptionGroup(f"{len(errors)} of {len(entries)} sources failed", errors)
     return out
 
 
@@ -103,9 +113,19 @@ def main(argv: list[str] | None = None) -> int:
     with httpx.Client(
         timeout=300, follow_redirects=True, headers={"User-Agent": USER_AGENT}
     ) as client:
-        for snap in ingest(args.store, entries, client):
+        failed = set()
+        try:
+            ingest(args.store, entries, client)
+        except* (httpx.HTTPError, ValueError) as group:
+            for e in group.exceptions:
+                failed.add(e.__notes__[-1])
+                print(f"{e.__notes__[-1]}: {e}", file=sys.stderr)
+    # Each source's latest snapshot, which put() returns too when the content is unchanged.
+    for entry in entries:
+        if entry.id not in failed:
+            snap = snapshots.history(args.store, entry.id)[-1]
             print(f"{snap.source_id}\t{snap.sha256[:12]}\t{snap.size}\t{snap.retrieved_at}")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

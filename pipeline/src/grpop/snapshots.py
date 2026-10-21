@@ -41,12 +41,17 @@ def history(root: Path, source_id: str) -> list[Snapshot]:
     if not manifest.exists():
         return []
     out = []
-    for line in manifest.read_text(encoding="utf-8").splitlines():
-        rec = json.loads(line)
-        if rec["source_id"] == source_id:
-            out.append(
-                Snapshot(**rec | {"retrieved_at": datetime.fromisoformat(rec["retrieved_at"])})
-            )
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    for n, line in enumerate(lines, start=1):
+        # Never skipped: a line that cannot be read is a store fault, and skipping it
+        # would build silently from an older snapshot.
+        try:
+            rec = json.loads(line)
+            if rec["source_id"] == source_id:
+                at = datetime.fromisoformat(rec["retrieved_at"])
+                out.append(Snapshot(**rec | {"retrieved_at": at}))
+        except (ValueError, KeyError, TypeError) as e:
+            raise ValueError(f"{manifest}:{n}: not a snapshot record ({e!r})") from e
     return out
 
 

@@ -234,3 +234,15 @@ def test_healthy_life_years_are_part_of_their_own_life_expectancy(age):
     greek = both["geo_code"] == "EL"
     assert off.filter(greek).max() <= 0.2 + 1e-9
     assert off.max() <= 0.7 + 1e-9
+
+
+def test_latest_keeps_every_row_of_literal_dates():
+    # Parsers set retrieved_at with pl.lit; pl.max_horizontal of two such columns gives
+    # one row on Windows (Polars 1.44.2), which broke the builds that merge two tables.
+    early, late = datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 2, 1, tzinfo=UTC)
+    df = pl.DataFrame({"x": [1, 2, 3]}).with_columns(
+        a=pl.lit(early), b=pl.lit(late), v=pl.lit("2024-01"), w=pl.lit("2025-03")
+    )
+    out = df.select(at=indicators.latest("a", "b"), vintage=indicators.latest("v", "w"))
+    assert out["at"].to_list() == [late] * 3
+    assert out["vintage"].to_list() == ["2025-03"] * 3

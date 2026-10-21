@@ -43,3 +43,12 @@ def test_rejects_unknown_source_and_naive_time(tmp_path):
         put(tmp_path, b"a", source_id="nope")
     with pytest.raises(ValueError, match="timezone"):
         put(tmp_path, b"a", datetime(2026, 1, 1))
+
+
+def test_a_torn_manifest_line_is_named_not_skipped(tmp_path):
+    put(tmp_path, b"a")
+    manifest = tmp_path / "manifest.jsonl"
+    line = manifest.read_text(encoding="utf-8")
+    manifest.write_text(line + line[: len(line) // 2] + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=r"manifest\.jsonl:2: not a snapshot record"):
+        snapshots.history(tmp_path, SRC)

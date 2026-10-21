@@ -1,24 +1,15 @@
 // The site's only door to the data product (ADR 0005, layer L6: read, never compute).
 // Values and chart rows come from files that grpop-build listed in manifest.json, checked
 // against their sha256; every value must carry its provenance. Anything missing throws,
-// and the shortcodes in kohortes.lua turn that into a failed render.
+// and the shortcodes in kohortes.lua turn that into a failed render. Charts are drawn by
+// figure.js from what this module returns; this one loads neither jsdom nor the charts.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { csvParse } from "d3-dsv";
-import { JSDOM } from "jsdom";
-import { hexTokens } from "../../design/src/build.js";
 import { formatNumber } from "../../design/src/format.js";
 import { TEXT, vintageDate } from "../../charts/src/chart.js";
 import { style } from "../../charts/src/grammar.js";
-import { dumbbell } from "../../charts/src/dumbbell.js";
-import { line } from "../../charts/src/line.js";
-import { lexis } from "../../charts/src/lexis.js";
-import { choropleth, symbols } from "../../charts/src/map.js";
-import { pyramid } from "../../charts/src/pyramid.js";
-import { tiles } from "../../charts/src/tiles.js";
-import { waterfall } from "../../charts/src/waterfall.js";
-import { DEFINITIONS, REGISTRY } from "./repo.js";
 
 // Fields of pipeline/src/grpop/provenance.py a value must carry to be quoted.
 export const PROVENANCE = [
@@ -32,37 +23,6 @@ export const PROVENANCE = [
   "nature",
   "status",
 ];
-const TYPES = { line, lexis, pyramid, dumbbell, waterfall, tiles, choropleth, symbols };
-// Reference tables a spec may name (spec.layout), in data/reference.
-const REFERENCE = new URL("../../data/reference/", import.meta.url);
-const reference = (name) => {
-  if (!/^[a-z0-9_]+$/.test(name)) throw new Error(`layout ${name}: not a reference table name`);
-  return csvParse(readFileSync(new URL(`${name}.csv`, REFERENCE), "utf8"));
-};
-const LABELS = {
-  el: {
-    table: "Πίνακας δεδομένων",
-    csv: "Λήψη CSV",
-    svg: "Λήψη SVG",
-    panel: "Πηγή και ορισμός",
-    retrieved: "λήψη",
-    definition: "ορισμός",
-    transform: "μετασχηματισμός",
-    registry: "Μητρώο πηγών (άδειες και επαλήθευση)",
-    summary: "Σε αριθμούς",
-  },
-  en: {
-    table: "Data table",
-    csv: "Download CSV",
-    svg: "Download SVG",
-    panel: "Source and definition",
-    retrieved: "retrieved",
-    definition: "definition",
-    transform: "transformation",
-    registry: "Source registry (licences and verification)",
-    summary: "In numbers",
-  },
-};
 
 const typed = (r) => ({
   ...r,
@@ -81,7 +41,7 @@ function manifest(dir) {
 
 /** Decimals of a derived indicator (the official value's rounding), or undefined. */
 export const decimals = (dir, name) => manifest(dir)[name]?.decimals;
-const formatOf = (dir, name) => (decimals(dir, name) === undefined ? {} : { maximumFractionDigits: decimals(dir, name) });
+export const formatOf = (dir, name) => (decimals(dir, name) === undefined ? {} : { maximumFractionDigits: decimals(dir, name) });
 
 /** The bytes of one data product file, after checking it against the manifest. */
 function checked(dir, name, file) {
@@ -95,18 +55,28 @@ function checked(dir, name, file) {
 /** A map geometry of the data product (GeoJSON with its source and licence). */
 export const geometry = (dir, name) => JSON.parse(checked(dir, name, `${name}.geojson`).toString("utf8"));
 
+// One process reads the same file many times (pages.js: once per region and indicator).
+// Rows are cached under the sha256 the manifest lists, so a new manifest is a new key; only
+// once they pass every check; and frozen: a caller that changed a row would change it for
+// every later caller, so that throws.
+const files = new Map();
+
 /** The rows of one data product file, after checking it against the manifest. */
 export function load(dir, name) {
+  const key = `${dir}\0${name}\0${manifest(dir)[name]?.files?.[`${name}.csv`]}`;
+  if (files.has(key)) return files.get(key);
   const bytes = checked(dir, name, `${name}.csv`);
-  return csvParse(bytes.toString("utf8"), typed).map((r) => {
+  const rows = csvParse(bytes.toString("utf8"), typed).map((r) => {
     if (Number.isNaN(r.value)) throw new Error(`${name} ${r.geo_code} ${r.period}: value is not a number`);
     const missing = PROVENANCE.filter((k) => !r[k]);
     if (missing.length) throw new Error(`${name} ${r.geo_code} ${r.period}: no ${missing.join(", ")}`);
-    return r;
+    return Object.freeze(r);
   });
+  files.set(key, Object.freeze(rows));
+  return rows;
 }
 
-const escape = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+export const escape = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /**
  * One value as HTML: the formatted number, a visible note when it is provisional or not
@@ -126,67 +96,4 @@ export function fact(dir, name, geo, period, sex = "total", age = "total", local
   const text = formatNumber(r.value, formatOf(dir, name), locale) + (notes.length ? ` (${notes.join(", ")})` : "");
   const title = `${t.source}: ${r.source} · ${r.dataset_code} · ${t.vintage} ${vintageDate(r.vintage)}`;
   return `<span class="fact" title="${escape(title)}">${escape(text)}</span>`;
-}
-
-// What the source panel shows of each row (PROPOSAL §7A), one line per distinct set.
-const PANEL = ["source", "dataset_code", "source_url", "vintage", "retrieved_at", "definition_id", "transform_version"];
-
-/**
- * A chart's source panel: per source, its dataset (linked), vintage, retrieval date,
- * definition (linked to definitions.yaml) and transformation version, all from the rows,
- * and a link to the source registry. A details element, so the keyboard opens it.
- */
-export function panel(rows, l, t) {
-  const distinct = new Map(rows.map((r) => [PANEL.map((k) => r[k]).join("|"), r])).values();
-  const lines = [...distinct].map(
-    (r) =>
-      `<li>${escape(r.source)}, <a href="${escape(r.source_url)}">${escape(r.dataset_code)}</a> · ${t.vintage} ${escape(vintageDate(r.vintage))}` +
-      ` · ${l.retrieved} ${escape(r.retrieved_at.slice(0, 10))} · ${l.definition} <a href="${DEFINITIONS}">${escape(r.definition_id)}</a>` +
-      ` · ${l.transform} ${escape(r.transform_version)}</li>`,
-  );
-  return `<details class="kh-sources"><summary>${l.panel}</summary><ul>${lines.join("")}</ul><p><a href="${REGISTRY}">${l.registry}</a></p></details>`;
-}
-
-/**
- * A chart from a JSON spec: {type, data, geo: [...], sex?, age?, ...the chart's spec}. The
- * figure in the light and the dark mode (styles.css shows the one Quarto is in), its alt
- * text in view without the title, its data table, its CSV and the light mode as an SVG file.
- */
-export function chart(dir, spec) {
-  const { type, data, geo, sex = "total", age, ages, ...given } = spec;
-  const draw = TYPES[type];
-  if (!draw) throw new Error(`chart type ${type}: the site draws ${Object.keys(TYPES).join(", ")}`);
-  // "single": single years of age only, without the open classes (a Lexis surface)
-  if (ages !== undefined && ages !== "single") throw new Error(`ages ${ages}: only "single" is known`);
-  // A spec names its geometry (a data product file) and layout (a reference table).
-  const rest = {
-    format: formatOf(dir, data),
-    ...given,
-    ...(given.geometry && { geometry: geometry(dir, given.geometry) }),
-    ...(given.layout && { layout: reference(given.layout) }),
-  };
-  const rows = load(dir, data).filter(
-    (r) => geo.includes(r.geo_code) && r.sex === sex && (age === undefined || r.age === age) && (ages === undefined || /^\d+$/.test(r.age)),
-  );
-  const { window } = new JSDOM("");
-  try {
-    const modes = hexTokens();
-    const [light, dark] = ["light", "dark"].map((m) => draw(rows, rest, { tokens: modes[m], document: window.document }));
-    const l = LABELS[(rest.locale ?? "el").slice(0, 2)];
-    const href = `data:text/csv;charset=utf-8,${encodeURIComponent(light.csv)}`;
-    const svg = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(light.svg)}`;
-    const summary = light.alt.startsWith(`${rest.title}. `) ? light.alt.slice(rest.title.length + 2) : light.alt;
-    return [
-      `<div class="kh-chart">`,
-      `<div class="kh-light">${light.figure.outerHTML}</div>`,
-      `<div class="kh-dark">${dark.figure.outerHTML}</div>`,
-      `<p class="kh-summary"><strong>${l.summary}:</strong> ${escape(summary)}</p>`,
-      `<details><summary>${l.table}</summary>${light.table.outerHTML}</details>`,
-      panel(rows, l, TEXT[(rest.locale ?? "el").slice(0, 2)]),
-      `<p><a download="${escape(data)}.csv" href="${href}">${l.csv}</a> · <a download="${escape(data)}.svg" href="${svg}">${l.svg}</a></p>`,
-      `</div>`,
-    ].join("");
-  } finally {
-    window.close(); // a live jsdom window keeps node running
-  }
 }

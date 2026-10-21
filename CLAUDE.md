@@ -37,6 +37,19 @@ Decided in [ADR 0001](docs/decisions/0001-project-scope-and-stack.md) (scope, st
 - Every chart has a data-table view, a CSV download and data-derived alt text. Target WCAG 2.2 AA.
 - Playwright visual regression in light/dark/print. Inspect screenshots before every release.
 
+## Commands at a glance
+
+Each package is tested on its own; there is no root build. Node >= 22.
+
+| Package | Install | Test |
+|---|---|---|
+| `pipeline/` | `uv sync` | `uv run pytest -q`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy` |
+| `design/` | `npm ci` | `npm test`; `npm run build` writes `dist/` |
+| `charts/` | `npm ci` in `design/` then `charts/` | `npm test`; `npm run visual` |
+| `site/` | `npm ci` in `design/`, `charts/`, then `site/` | `npm test` |
+
+Single JS test: `node --test test/<file>.test.js` from the package folder.
+
 ## Working in `pipeline/` (Python package `grpop`)
 
 Current state: Phase 1 closed on 2026-10-03 (PROPOSAL §10); Phase 2 (approved 2026-10-03) is in progress, in parts Δ–Ζ of `docs/IMPLEMENTATION-PLAN.md`; the code is `pipeline/`, `design/`, `charts/` and the `site/` skeleton. The reports are planned (ADR 0005) and don't exist yet.

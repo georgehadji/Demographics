@@ -1,7 +1,7 @@
 # Audit fix plan (2026-10-21)
 
 - **Source:** the whole-repo audit of 2026-10-21 (findings 1–8), on `main` at `3310f46`.
-- **Status:** S1–S7 merged on 2026-10-21 (#91–#97), each after green CI; CI and Build green on `main` at `c5580d3`. Open: action O1, and the manual checks of S2 (an Ingest run with one source failing) and S3 (Publish with `target: sandbox`).
+- **Status:** S1–S7 merged on 2026-10-21 (#91–#97), each after green CI; CI and Build green on `main` at `c5580d3`. Manual checks of S2 and S3 run on 2026-10-22 (results under each step). Open: action O1, and with it the S3 checks that need the `zenodo` environment.
 - **Rule:** as in `IMPLEMENTATION-PLAN.md`, each step is one pull request with green CI. A step is done when its check passes, not when the code is written.
 - **Scope:** only the eight findings. No new features, layers or dependencies.
 
@@ -108,6 +108,8 @@ The `_DATES = ["vintage", "retrieved_at"]` constant is duplicated per module too
 - Tests green.
 - A manual `workflow_dispatch` run of Ingest with one registry entry temporarily pointed at a 404 URL, on a branch, never merged: the other objects and a manifest part are uploaded, and the job is red.
 
+**Result (2026-10-22):** Ingest run 39729719584 on the throwaway branch `s2-ingest-check` (deleted after the run), with `gisco_nuts2_2024_geo` pointed at a 404. The job is red; only that source failed (`404 Not Found`); the other 50 were downloaded. None had changed since the last run, so `snapshots.put` stored nothing, and the upload step ran after the failure and reported "No new snapshots." The upload of new objects after a failure was therefore not exercised by this run. The `snapshots` release is unchanged.
+
 ---
 
 ## S3. A Zenodo DOI only from `main`, behind the editor's approval (F3)
@@ -134,6 +136,8 @@ The `_DATES = ["vintage", "retrieved_at"]` constant is duplicated per module too
 - On a branch: `target: zenodo` is skipped, and `target: sandbox` runs.
 - On `main`: `target: zenodo` waits for approval.
 - Never test this step against the real Zenodo.
+
+**Result (2026-10-22):** Publish run 39733904015 from `main`, version 1.0.0, `target: sandbox`: both builds identical, deposited on sandbox.zenodo.org (test DOI 10.5072/zenodo.624596), the GitHub Release step skipped. The run created the `zenodo-sandbox` environment, without rules. Not yet checked: `target: zenodo` skipped on a branch, and waiting for approval on `main`; the second needs O1.
 
 ---
 

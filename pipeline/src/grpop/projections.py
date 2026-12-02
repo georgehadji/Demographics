@@ -87,11 +87,14 @@ def totals(projections: pl.DataFrame, observed: pl.DataFrame) -> pl.DataFrame:
 # of demo_pjan on 1 January of that year and the next (checked 2026-10-03 for 2024).
 # Every peer within 6% (Greece -3.1%, the widest PL +5.4% and MT -5.1%), except CY:
 # WPP covers the whole island, Eurostat the area under government control (+39%).
+# PT: demo_pjan was revised on 2026-11-26 (break in series 2022, 11 387 222 on
+# 1 January 2025); WPP 2024's mid-2024 median is 10 425 292 against the mean of
+# 11 295 784 (-7.7%, checked 2026-12-02). INFERENCE: WPP 2024 predates the revision.
 # INFERENCE for the rest: other reference date and population concept, and the UN's
 # own estimates of the base population and of migration. The build fails on a larger
 # difference not listed here, and on a listed one that is gone.
 WPP_TOLERANCE = 0.06
-WPP_KNOWN_DIFFERENCES = frozenset({"CY"})
+WPP_KNOWN_DIFFERENCES = frozenset({"CY", "PT"})
 
 
 def wpp_checked(wpp: pl.DataFrame, observed: pl.DataFrame) -> pl.DataFrame:

@@ -28,8 +28,10 @@ BASE_YEAR = "2025"
 # Base-year totals that differ from demo_pjan (checked 2026-10-03, demo_pjan of that
 # date): PL by 991,625 and SK by 131,528; EU27_2020 and EA21 by their sum.
 # INFERENCE: demo_pjan was revised for PL and SK after EUROPOP2025 took its base
-# population. The build fails if a difference appears or goes away.
-KNOWN_BASE_DIFFERENCES = frozenset({"PL", "SK", "EU27_2020", "EA21"})
+# population. PT by 637,587 since demo_pjan's revision of 2026-11-26 (break in series
+# 2022; 11,387,222 against 10,749,635, checked 2026-12-02), which EU27_2020 and EA21
+# now include. The build fails if a difference appears or goes away.
+KNOWN_BASE_DIFFERENCES = frozenset({"PL", "PT", "SK", "EU27_2020", "EA21"})
 
 
 def read(data: Data) -> pl.DataFrame:

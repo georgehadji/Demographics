@@ -1025,4 +1025,4 @@ sources:
       Tables 1 and 2 only (counts, never the % columns or the prose). ELSTAT moved
       this release from documentID 602115 (404 in Ingest from 2026-10-27) to 603182;
       the file is byte-identical (sha256 7d465036f42c…, checked 2026-12-02).
-    verification: {status: unverified}
+    verification: {status: verified, checked_at: 2026-12-02, evidence: 'Source probe run 46976475885: HTTP 200, application/pdf (834915 bytes, the size of the release parsed in Δ8a) at documentID 603182'}

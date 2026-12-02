@@ -53,6 +53,9 @@ class SourceEntry(BaseModel):
     # A file grpop-ingest stores as it is (the probe URL), checked as this format.
     # Eurostat datasets are ingested by their probe kind instead.
     ingest: Literal["geojson", "xlsx", "pdf", "gzip"] | None = None
+    # Eurostat only: filters kept in the download (e.g. "geo=EL"), for a dataset the API
+    # refuses whole (413). Without it the whole dataset is downloaded.
+    ingest_filter: str | None = Field(default=None, pattern=r"^\w+=[^&?=]+(&\w+=[^&?=]+)*$")
     # A new entry may start as "to_verify"; the shipped registry may not (test_registry).
     licence: Licence | Literal["to_verify"]
     licence_key: str  # key into the registry's `licences` section, or "to_verify"

@@ -57,3 +57,9 @@ def test_root_map_lists_root_files_and_links_every_folder_map():
     assert all(f"({m}/CONTEXT.md)" in text for m in maps), "a folder map is not linked"
     stale = rows - root_files - maps
     assert not stale, f"CONTEXT.md lists missing paths {sorted(stale)}"
+
+
+def test_entry_file_routes_and_stays_small():
+    """CLAUDE.md is the catalog: rules and routes, no module facts (those are in the maps)."""
+    lines = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").splitlines()
+    assert len(lines) <= 70, f"CLAUDE.md has {len(lines)} lines; move module detail to a CONTEXT.md"

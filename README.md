@@ -12,7 +12,7 @@
 | [`docs/decisions/`](docs/decisions/) | Αρχείο αποφάσεων (ADR) |
 | [`docs/REVIEW.md`](docs/REVIEW.md) | Κριτική της αρχικής πρότασης: έλεγχος ισχυρισμών, μεθοδολογικά ζητήματα |
 | [`docs/proposal-v1-original.md`](docs/proposal-v1-original.md) | Αρχική πρόταση, αμετάβλητη |
-| [`CLAUDE.md`](CLAUDE.md) | Κανόνες εργασίας για το Claude, που υλοποιεί το έργο |
+| [`CLAUDE.md`](CLAUDE.md) | Οι βασικοί κανόνες για το Claude, που υλοποιεί το έργο· οι κανόνες κάθε πακέτου είναι στο `CONTEXT.md` του |
 
 ## Απαιτούμενη ρύθμιση περιβάλλοντος
 

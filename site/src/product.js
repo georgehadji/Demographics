@@ -76,7 +76,13 @@ export function load(dir, name) {
   return rows;
 }
 
-export const escape = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Text as HTML text or a quoted attribute value. */
+export const escape = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** A link target from the data: https only, so a javascript: or data: URL never becomes a link. */
+export const safeUrl = (url) => {
+  if (!/^https:\/\//.test(url)) throw new Error(`not an https URL: ${url}`);
+  return escape(url);
+};
 
 /**
  * One value as HTML: the formatted number, a visible note when it is provisional or not

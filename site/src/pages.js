@@ -11,7 +11,9 @@ import { DEFINITIONS, REGISTRY } from "./repo.js";
 
 const ROOT = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
-const front = (title) => `---\ntitle: "${title.replace(/"/g, '\\"')}"\n---\n\n{{< include /_tier.md >}}\n\n`;
+// the description is what search results and link previews (Open Graph) show; JSON quotes it for YAML
+const front = (title, description) =>
+  `---\ntitle: ${JSON.stringify(title)}\n${description ? `description: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n` : ""}---\n\n{{< include /_tier.md >}}\n\n`;
 const anchor = (definitionId) => definitionId.replace(/[^a-z0-9]+/g, "-");
 /** The explanatory text of the pages (texts.yaml). */
 export const TEXTS = yaml.load(read("site/texts.yaml"));
@@ -134,7 +136,7 @@ function indicator(dir, catalog, manifest, names, item) {
   const def = DEFS[rows[0].definition_id];
   const regions = manifest[`${name}_regional`] ? regional(dir, catalog, item, names) : { text: "", files: {} };
   const page =
-    front(title) +
+    front(title, def.el.description) +
     kpis(facts) +
     explained(
       count ? "line_alone" : "line",

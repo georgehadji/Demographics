@@ -197,3 +197,9 @@ test("the link check finds a broken local link and ignores external ones", () =>
   writeFileSync(join(root, "indicators", "a.html"), '<a href="../missing.html">m</a><img src="data:image/png;base64,AA">');
   assert.deepEqual(brokenLinks(root).sort(), [join("indicators", "a.html") + ": ../missing.html", "index.html: /ai.html (absolute)"].sort());
 });
+
+test("an indicator page describes itself for search results and link previews", () => {
+  const page = pages(DIR, CATALOG)["indicators/population.qmd"];
+  const [, description] = page.match(/^---\ntitle: "Πληθυσμός"\ndescription: (".+")\n---\n/);
+  assert.match(JSON.parse(description), /^Ο μόνιμος πληθυσμός/);
+});

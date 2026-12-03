@@ -3,6 +3,8 @@
 | File | What it does |
 |---|---|
 | `cli.js` | Command line the shortcodes call (`fact`, `chart`), the pre-render steps (`brand`, writes `_brand/` from `design/tokens.json` with the self-hosted fonts; `pages`, writes the generated pages) and the link check (`links`); loads only the modules of its command, so a `fact` loads neither jsdom nor the charts; exits non-zero with the reason on any error |
+| `csp.js` | Post-render: hashes every inline script and inline event handler of the rendered pages and writes them into `_site/vercel.json`'s content security policy in place of `'unsafe-inline'`, so an injected script does not run |
+| `og.js` | Makes `og.png`, the social card, from `_quarto.yml`'s name and description in the brand's fonts and colours (Playwright); `npm run og` |
 | `fonts.js` | The site's fonts, served by the site itself (never from Google): `faces` lists the Fontsource files of the token families (Greek and Latin, the weights in use) with their character ranges; `writeFonts` copies them to `_brand/fonts/` and writes `_brand/fonts.css` |
 | `links.js` | `brokenLinks`: every local href and src in `_site` that points to no file |
 | `repo.js` | Links into the code repository, whose address is read from `CITATION.cff` |

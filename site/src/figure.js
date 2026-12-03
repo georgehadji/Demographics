@@ -13,7 +13,7 @@ import { choropleth, symbols } from "../../charts/src/map.js";
 import { pyramid } from "../../charts/src/pyramid.js";
 import { tiles } from "../../charts/src/tiles.js";
 import { waterfall } from "../../charts/src/waterfall.js";
-import { escape, formatOf, geometry, load } from "./product.js";
+import { escape, formatOf, geometry, load, safeUrl } from "./product.js";
 import { DEFINITIONS, REGISTRY } from "./repo.js";
 
 const TYPES = { line, lexis, pyramid, dumbbell, waterfall, tiles, choropleth, symbols };
@@ -60,7 +60,7 @@ export function panel(rows, l, t) {
   const distinct = new Map(rows.map((r) => [PANEL.map((k) => r[k]).join("|"), r])).values();
   const lines = [...distinct].map(
     (r) =>
-      `<li>${escape(r.source)}, <a href="${escape(r.source_url)}">${escape(r.dataset_code)}</a> · ${t.vintage} ${escape(vintageDate(r.vintage))}` +
+      `<li>${escape(r.source)}, <a href="${safeUrl(r.source_url)}">${escape(r.dataset_code)}</a> · ${t.vintage} ${escape(vintageDate(r.vintage))}` +
       ` · ${l.retrieved} ${escape(r.retrieved_at.slice(0, 10))} · ${l.definition} <a href="${DEFINITIONS}">${escape(r.definition_id)}</a>` +
       ` · ${l.transform} ${escape(r.transform_version)}</li>`,
   );

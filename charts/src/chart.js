@@ -215,14 +215,31 @@ export function seriesAlt(rows, s, { focusFirst = true } = {}) {
     const name = id ? `${s.label(part[0].geo_code)} (${s.text.nature.scenario}: ${s.label(id)})` : seriesName(s, part[0]);
     const drawn = byPeriod(part.filter((r) => r.value !== null));
     if (drawn.length === 0) return `${name}: ${s.text.missing}`;
-    const [a, b] = [drawn[0], drawn.at(-1)];
-    const end = b.nature === a.nature ? b.period : `${b.period}, ${s.text.nature[b.nature]}`;
+    const b = drawn.at(-1);
     const bound = (side) => rows.find((r) => seriesKey(r) === seriesKey(b) && r.period === b.period && r.interval === `95_${side}`);
     const [low, high] = [bound("lower"), bound("upper")];
     const band = low?.value != null && high?.value != null ? `, 95%: ${s.format(low.value)}–${s.format(high.value)}` : "";
-    return `${name}: ${s.text.from} ${s.format(a.value)} (${a.period}) ${s.text.to} ${s.format(b.value)} (${end}${band})`;
+    return `${name}: ${fromTo(s, drawn, band)}`;
   });
   return sentence(s, parts, rows);
+}
+
+/** "από 2,13 (1961) σε 1,24 (2024)": a series' first and last value; the end names its nature when it differs. */
+const fromTo = (s, drawn, band = "") => {
+  const [a, b] = [drawn[0], drawn.at(-1)];
+  const end = b.nature === a.nature ? b.period : `${b.period}, ${s.text.nature[b.nature]}`;
+  return `${s.text.from} ${s.format(a.value)} (${a.period}) ${s.text.to} ${s.format(b.value)} (${end}${band})`;
+};
+
+/**
+ * A title's {focus}: the focus' own series (its first, when the chart has several files)
+ * from its first to its last value, e.g. "Ελλάδα: από 2,13 (1961) σε 1,24 (2024)".
+ */
+export function focusSpan(rows, s) {
+  const own = central(rows).filter((r) => r.geo_code === s.focus && !r.scenario_id && r.value !== null);
+  const drawn = byPeriod(own.filter((r) => seriesKey(r) === seriesKey(own[0] ?? {})));
+  if (!drawn.length) throw new Error(`title {focus}: no value for ${s.focus}`);
+  return `${seriesName(s, drawn[0])}: ${fromTo(s, drawn)}`;
 }
 
 /** Title, parts, the focus' provisional periods and the breaks in series as one alt text. */
@@ -231,7 +248,7 @@ export function sentence(s, parts, rows) {
   if (provisional.length) parts.push(`${s.text.provisional}: ${provisional.join(", ")}`);
   const breaks = breaksIn(rows, s);
   if (breaks.length) parts.push(`${s.text.break}: ${breaks.join(", ")}`);
-  return `${s.title}. ${parts.join("; ")}.`;
+  return `${s.lead}. ${parts.join("; ")}.`;
 }
 
 /** RFC 4180 CSV of the rows as given, raw values, every column. */
@@ -280,12 +297,22 @@ export function table(rows, s, document) {
 
 /**
  * A chart type from its figure, (rows, settings, {tokens, document, caption}) -> figure
- * element, and its alt text, (rows, settings) -> string.
+ * element, its alt text, (rows, settings) -> string, and the findings its title may name:
+ * a title "{focus}" is filled from the rows (the finding, stated with its values), and
+ * the given title's subtitle then leads the alt text.
  */
-export function compose(figure, describe = seriesAlt) {
+export function compose(figure, describe = seriesAlt, findings = { focus: focusSpan }) {
   return (rows, spec, { tokens, document = globalThis.document }) => {
     if (!tokens) throw new Error("tokens of one mode are required (design/dist/tokens.js)");
     const s = settings(rows, spec);
+    s.lead = s.title;
+    if (/\{\w+\}/.test(s.title)) {
+      s.title = s.title.replace(/\{(\w+)\}/g, (_, k) => {
+        if (!findings[k]) throw new Error(`title {${k}}: this chart type states ${Object.keys(findings).join(", ")}`);
+        return findings[k](rows, s);
+      });
+      s.lead = spec.subtitle ?? s.title;
+    }
     const fig = figure(rows, s, { tokens, document, caption: footer(rows, s) });
     // Plot styles only the SVG; the title, subtitle, legend and footer sit around it.
     Object.assign(fig.style, {
@@ -294,6 +321,8 @@ export function compose(figure, describe = seriesAlt) {
       background: tokens["color-background"],
     });
     const alt = describe(rows, s);
+    // the alt text without its lead, for a page that shows the title already
+    const summary = alt.startsWith(`${s.lead}. `) ? alt.slice(s.lead.length + 2) : alt;
     // The plot is one image to assistive technology, described by the alt text; the
     // table carries the values.
     const svg = [...fig.querySelectorAll("svg")].at(-1);
@@ -305,7 +334,7 @@ export function compose(figure, describe = seriesAlt) {
       g.setAttribute("data-mark", g.getAttribute("aria-label"));
       g.removeAttribute("aria-label");
     }
-    return { figure: fig, table: table(rows, s, document), alt, csv: csv(rows), svg: standalone(fig, tokens, document) };
+    return { figure: fig, table: table(rows, s, document), alt, summary, csv: csv(rows), svg: standalone(fig, tokens, document) };
   };
 }
 
@@ -380,10 +409,24 @@ export function frame(s, { tokens, document, caption }) {
   };
 }
 
-/** "Ελλάδα 2012" for each break in series. */
-const breaksIn = (rows, s) => [
-  ...new Set(byPeriod(central(rows).filter((r) => r.break_in_series)).map((r) => `${s.label(r.geo_code)} ${r.period}`)),
-];
+/**
+ * The breaks in series per area, consecutive years as one span: "Ελλάδα 2012",
+ * "ΕΕ-27 2014–2021" (the EU-27 inherits every member's break, one a year).
+ */
+const breaksIn = (rows, s) => {
+  const byArea = Map.groupBy(byPeriod(central(rows).filter((r) => r.break_in_series)), (r) => s.label(r.geo_code));
+  return [...byArea].map(([area, part]) => `${area} ${spans(unique(part, "period")).join(", ")}`);
+};
+
+/** Sorted periods with runs of consecutive years joined: ["2014", "2015", "2016", "2020"] -> ["2014–2016", "2020"]. */
+export const spans = (periods) =>
+  periods
+    .reduce((runs, p) => {
+      const run = runs.at(-1);
+      const next = run && /^\d{4}$/.test(p) && /^\d{4}$/.test(run.at(-1)) && Number(p) === Number(run.at(-1)) + 1;
+      return next ? [...runs.slice(0, -1), [...run, p]] : [...runs, [p]];
+    }, [])
+    .map((run) => (run.length > 1 ? `${run[0]}–${run.at(-1)}` : run[0]));
 
 /** Plot options of a bar in the grammar: projected lighter with a dashed edge, provisional hollow. */
 export function barLook(r, color, tokens) {

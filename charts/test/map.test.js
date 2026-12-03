@@ -91,3 +91,11 @@ test("maps refuse geometry without attribution, unknown regions and intervals", 
   assert.throws(() => map(choropleth, [...rate(), row("EL99", "2024", 1, { unit: "per 1000 average population" })]), /no geometry for EL99/);
   assert.throws(() => map(choropleth, [...rate(), row("EL30", "2024", 1, { unit: "per 1000 average population", interval: "95_lower" })]), /central values/);
 });
+
+test("a map title {range} states the highest and lowest region from the rows", () => {
+  const { figure, alt, summary } = map(choropleth, rate(), { ...SPEC, title: "{range}", subtitle: "Δείκτης: Περιφέρειες, 2024" });
+  const title = figure.querySelector("h2").textContent;
+  assert.match(title, /^Υψηλότερη τιμή: .+ · χαμηλότερη τιμή: .+ \(2024\)$/);
+  assert.ok(alt.startsWith("Δείκτης: Περιφέρειες, 2024. "), alt);
+  assert.ok(!summary.startsWith("Δείκτης"), summary);
+});

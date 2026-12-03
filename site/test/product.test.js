@@ -80,7 +80,7 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   const [, svg] = html.match(/download="population.svg" href="data:image\/svg\+xml;charset=utf-8,([^"]+)">Λήψη SVG</);
   assert.ok(decodeURIComponent(svg).startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
   // the alt text in view, after the figure and without the title
-  assert.match(html, /<\/div><p class="kh-summary"><strong>Σε αριθμούς:<\/strong> Ελλάδα: από [^<]+\.<\/p>/);
+  assert.match(html, /<\/div><details class="kh-summary"><summary>Σε αριθμούς<\/summary><p>Ελλάδα: από [^<]+\.<\/p><\/details>/);
   assert.throws(() => chart(DIR, { type: "pie", data: "population", geo: ["EL"], title: "x" }), /the site draws line/);
   // the source panel: every field from the rows, the definition and the registry linked
   const [, panel] = html.split('<details class="kh-sources">');
@@ -94,7 +94,7 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
 
 test("a chart of several files draws each as its own series, named by its label", () => {
   const html = chart(DIR, { type: "line", data: ["population", "rounded"], geo: ["EL"], title: "Τίτλος", labels: { EL: "Ελλάδα", rounded: "άλλο" } });
-  const summary = html.match(/<p class="kh-summary">(.+?)<\/p>/)[1];
+  const summary = html.match(/<details class="kh-summary"><summary>[^<]+<\/summary><p>(.+?)<\/p>/)[1];
   assert.match(summary, /Ελλάδα: από /);
   assert.match(summary, /Ελλάδα \(άλλο\): από 46,667 \(2023\)/);
   assert.match(html, /download="population\+rounded.csv"/);

@@ -48,8 +48,12 @@ test("the latest period ignores scenarios and missing values", () => {
 test("an indicator page quotes its values through fact() and compares only areas with data", () => {
   const files = pages(DIR, CATALOG);
   const page = files["indicators/population.qmd"];
-  assert.match(page, /του 2024:/);
-  assert.match(page, /\{\{< fact population EL 2024 total total >\}\}/);
+  // the latest value first, large, with what it is under it
+  assert.match(page, /::: \{\.kh-kpi \.kh-focus\}\n\[\{\{< fact population EL 2024 total total >\}\}\]\{\.kh-kpi-value\}\n\[Ελλάδα, 2024\]\{\.kh-kpi-label\}/);
+  // the chart's title states the finding from the data; what it shows is the subtitle
+  const spec = JSON.parse(files["indicators/population.json"]);
+  assert.equal(spec.title, "{focus}");
+  assert.equal(spec.subtitle, "Πληθυσμός: Ελλάδα");
   assert.doesNotMatch(page, /fact population EU27_2020 2024/); // its latest year is 2023
   assert.doesNotMatch(page, /\d{2}\.\d/); // no value typed into the page
   // a count is drawn for Greece alone: beside the EU's it would lie flat
@@ -85,15 +89,18 @@ test("texts.yaml explains every indicator of the catalog, and types no value", (
   assert.throws(() => pages(DIR, { ...CATALOG, indicators: [{ name: "population_regional", title: "x" }] }), /no explanation/);
 });
 
-test("every chart has its explanation in plain words above it, every placeholder filled", () => {
+test("every chart has its explanation in plain words after it, every placeholder filled", () => {
   write("total_fertility_rate.csv", csv(row("EL", "2024", "1.3"), row("EU27_2020_MEDIAN", "2024", "1.4")).replaceAll(",persons,", ",live births per woman,"));
   const catalog = { ...CATALOG, indicators: [...CATALOG.indicators, { name: "total_fertility_rate", title: "Γονιμότητα" }] };
   const files = pages(DIR, catalog);
-  const charts = Object.values(files).flatMap((text) => text.match(/[^\n]*\n\n\{\{< chart /g) ?? []);
+  const about = /::: \{\.kh-about\}\n\*\*Τι δείχνει το διάγραμμα\.\*\*/g;
+  // each chart, then (past the wide column's end) its explanation
+  const charts = Object.values(files).flatMap((text) => text.match(/\{\{< chart [^\n]*\n(?::::\n)?\n::: \{\.kh-about\}/g) ?? []);
   assert.ok(charts.length >= 5, String(charts.length));
-  for (const c of charts) assert.match(c, /^:::\n\n\{\{< chart /);
   for (const [name, text] of Object.entries(files)) {
-    assert.equal(text.match(/\{\{< chart /g)?.length ?? 0, text.match(/callout-note title="Τι δείχνει το διάγραμμα"/g)?.length ?? 0, name);
+    // the home page shows an indicator's chart, which that indicator's page explains
+    const shown = name === "index.qmd" ? 1 : 0;
+    assert.equal((text.match(/\{\{< chart /g)?.length ?? 0) - shown, text.match(about)?.length ?? 0, name);
     assert.doesNotMatch(text, /«\{|\{(indicator|areas|region)\}/, name);
   }
   // a rate is drawn beside the EU, and the comparison areas are explained

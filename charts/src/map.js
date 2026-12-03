@@ -170,5 +170,17 @@ function describe(rows, s) {
   return sentence(s, parts, rows);
 }
 
-export const choropleth = compose(drawChoropleth, describe);
-export const symbols = compose(drawSymbols, describe);
+/** A title's {range}: "Υψηλότερη τιμή: Νότιο Αιγαίο 1,69 · χαμηλότερη τιμή: Αττική 1,14 (2024)". */
+function range(rows, s) {
+  const { period, features } = regions(rows, s);
+  const valued = features.filter((f) => f.row?.value != null);
+  if (!valued.length) throw new Error("title {range}: no region has a value");
+  const at = (f) => `${s.label(f.id)} ${s.format(f.row.value)}${natureNote(s, f.row)}`;
+  const high = valued.reduce((a, b) => (b.row.value > a.row.value ? b : a));
+  const low = valued.reduce((a, b) => (b.row.value < a.row.value ? b : a));
+  const first = s.text.highest[0].toLocaleUpperCase(s.locale) + s.text.highest.slice(1);
+  return `${first}: ${at(high)} · ${s.text.lowest}: ${at(low)} (${period})`;
+}
+
+export const choropleth = compose(drawChoropleth, describe, { range });
+export const symbols = compose(drawSymbols, describe, { range });

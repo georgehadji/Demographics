@@ -2,7 +2,7 @@
 // The rows are hand-written, not data.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { line } from "../src/line.js";
+import { line, recededScenarios } from "../src/line.js";
 import { NATURES, STATUSES, style } from "../src/grammar.js";
 import { MODES, document, marks, row, tokens } from "./rows.js";
 
@@ -302,4 +302,20 @@ test("the y axis leaves room for its longest tick label", () => {
   const longest = Math.max(...texts.map((t) => t.textContent.length));
   assert.equal(longest, "10.000.000".length);
   assert.ok(x >= longest * 6, `labels end at ${x}px, ${longest} characters need ${longest * 6}`);
+});
+
+test("with more than two scenarios, all but the highest and lowest end recede", () => {
+  const part = (id, value) => [`EL|${id}|`, [{ scenario_id: id, period: "2100", value }]];
+  const series = new Map([["EL||", [{ period: "2100", value: 5 }]], part("a", 3), part("b", 9), part("c", 6), part("d", 1)]);
+  assert.deepEqual([...recededScenarios(series)].sort(), ["EL|a|", "EL|c|"]);
+  assert.equal(recededScenarios(new Map([part("a", 3), part("b", 9)])).size, 0);
+});
+
+test("a title {focus} states the focus' first and last value, and the subtitle leads the alt text", () => {
+  const rows = [row("EL", "2011", 10816286), row("EL", "2024", 10400720), row("EU27_2020", "2024", 449000000)];
+  const spec = { title: "{focus}", subtitle: "Πληθυσμός: Ελλάδα, ΕΕ-27", labels: { EL: "Ελλάδα", EU27_2020: "ΕΕ-27" } };
+  const { figure, alt } = line(rows, spec, { tokens, document });
+  assert.equal(figure.querySelector("h2").textContent, "Ελλάδα: από 10.816.286 (2011) σε 10.400.720 (2024)");
+  assert.ok(alt.startsWith("Πληθυσμός: Ελλάδα, ΕΕ-27. Ελλάδα: από"), alt);
+  assert.throws(() => line(rows, { ...spec, title: "{range}" }, { tokens, document }), /title \{range\}/);
 });

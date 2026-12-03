@@ -1,9 +1,127 @@
+/* Site layout and type. Every value is a design token (design/tokens.json, written to
+   _brand/tokens.css before the render) or one of Bootstrap's own variables. */
+
 /* Each chart is drawn in the light and the dark mode; show the one Quarto is in. */
 body.quarto-dark .kh-light,
 body:not(.quarto-dark) .kh-dark {
   display: none;
 }
-.kh-chart figure svg {
-  width: 100%; /* the column's width, at any screen size */
+
+/* Only the plot scales to the column; a legend keeps its own size, so its text stays
+   the size of the chart's other text. */
+.kh-chart figure > svg:last-of-type {
+  width: 100%;
   height: auto;
+}
+.kh-chart figure > svg:not(:last-of-type) {
+  max-width: 100%;
+  height: auto;
+}
+/* A map at the size it is drawn at, never stretched to the column. */
+.kh-choropleth figure,
+.kh-symbols figure {
+  max-width: var(--font-measure);
+}
+
+/* Header: a quiet bar in the page's own colours, the accent kept for links and data. */
+.navbar {
+  background-color: var(--bs-body-bg) !important;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+.navbar .navbar-brand,
+.navbar .navbar-title,
+.navbar .nav-link,
+.navbar .bi {
+  color: var(--bs-body-color) !important;
+}
+.navbar .navbar-title {
+  font-family: var(--font-stack-heading);
+  font-weight: 700;
+}
+.navbar .nav-link.active {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+h1, h2, h3, .title {
+  font-family: var(--font-stack-heading);
+}
+.kh-chart figure h2,
+.kh-chart figure h3,
+.kh-chart figcaption {
+  font-family: var(--font-stack);
+}
+
+/* The review tier: one slim line under the title, not a box. */
+.kh-tier {
+  font-size: var(--font-size-small);
+  color: var(--bs-secondary-color);
+  border-bottom: 1px solid var(--bs-border-color);
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+/* Headline values: the number first, large; what it is under it. */
+.kh-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-8);
+}
+.kh-kpi {
+  border-top: 3px solid var(--bs-border-color);
+  padding-top: var(--space-2);
+}
+.kh-kpi.kh-focus {
+  border-top-color: var(--color-accent);
+}
+.kh-kpi-value {
+  display: block;
+  font-size: var(--font-size-display);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: var(--font-numeric);
+}
+.kh-kpi:not(.kh-focus) .kh-kpi-value {
+  font-size: var(--font-size-title);
+}
+.kh-kpi-label {
+  display: block;
+  font-size: var(--font-size-small);
+  color: var(--bs-secondary-color);
+}
+.kh-kpi-label a {
+  color: inherit;
+}
+
+/* The indicators as cards: the measure and Greece's latest value. */
+.kh-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.kh-card {
+  background: var(--bs-tertiary-bg);
+  border-radius: var(--space-1);
+  padding: var(--space-4);
+}
+.kh-card a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.kh-card .kh-kpi-value {
+  font-size: var(--font-size-title);
+  margin-top: var(--space-2);
+}
+
+/* What the chart shows, after it, in a quieter voice. */
+.kh-about {
+  font-size: var(--font-size-small);
+  color: var(--bs-secondary-color);
+  max-width: var(--font-measure);
+}
+.kh-summary {
+  font-size: var(--font-size-small);
 }

@@ -31,3 +31,9 @@ site/sources.qmd
 site/ai.qmd
 site/playwright-report/
 site/test-results/
+
+# local secrets and tool config; never commit
+.env
+.env.*
+.vercel/
+.claude/settings.local.json

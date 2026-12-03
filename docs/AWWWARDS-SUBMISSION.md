@@ -1,6 +1,7 @@
 # Awwwards submission (redesign phase 5)
 
-The last phase of the redesign: submitting https://kohortes.vercel.app/ to Awwwards. The
+The last phase of the redesign: submitting the site (its address is `site-url` in
+`site/_quarto.yml`) to Awwwards. The
 editor submits it from their own Awwwards account. Prices and the form are Awwwards' own: check https://www.awwwards.com/submit/ on the day.
 
 ## Before submitting (each a yes from the editor)
@@ -32,7 +33,9 @@ non-profit.
 **Colours:** from `design/tokens.json` (`color-accent`, `color-background`, `color-text`, per
 mode); copy the hex values from the built `_brand/tokens.css`, never from memory.
 
-**Licence and source:** code MIT, content CC BY 4.0; https://github.com/georgehadji/Demographics
+**Licence and source:** the licences as [`LICENSE`](../LICENSE) and
+[`LICENSE-CONTENT.md`](../LICENSE-CONTENT.md) state them; the repository's address is the
+GitHub link in the site's navbar (`site/_quarto.yml`).
 
 ## Screenshots
 

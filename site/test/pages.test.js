@@ -258,9 +258,19 @@ test("an indicator page describes itself for search results and link previews", 
   assert.match(JSON.parse(description), /^Ο μόνιμος πληθυσμός/);
 });
 
-test("every page has a description for search results and link previews, its own or the site's", () => {
+test("every page has its own description for search results and link previews", () => {
   const files = pages(DIR, CATALOG);
-  for (const [name, text] of Object.entries(files))
-    if (name.endsWith(".qmd")) assert.match(text, /^---\ntitle: .+\ndescription: ".+"\n---\n/, name);
+  const seen = new Map();
+  for (const [name, text] of Object.entries(files)) {
+    if (!name.endsWith(".qmd")) continue;
+    const [, description] = text.match(/^---\ntitle: .+\ndescription: (".+")\n---\n/) ?? [];
+    assert.ok(description, name);
+    assert.ok(!seen.has(description), `${name} repeats the description of ${seen.get(description)}`);
+    seen.set(description, name);
+  }
+  // the home page takes the site's
   assert.match(files["index.qmd"], /description: "Ανοιχτό παρατηρητήριο/);
+  // the pages written by hand too
+  for (const name of ["errata.qmd", "404.qmd"])
+    assert.match(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"), /^---\r?\ntitle: .+\r?\ndescription: ".+"\r?\n---/, name);
 });

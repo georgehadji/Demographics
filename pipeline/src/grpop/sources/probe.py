@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -33,16 +33,18 @@ class ProbeResult:
     detail: str
 
 
-def probe_entry(entry: SourceEntry, client: httpx.Client) -> ProbeResult:
+def probe_entry(entry: SourceEntry, client: httpx.Client, url: str | None = None) -> ProbeResult:
+    """Probe ``url`` (default: the entry's probe URL) and check it as the entry's kind."""
+    url = url or entry.probe_url
     try:
-        response = client.get(entry.probe_url)
+        response = client.get(url)
     except httpx.HTTPError as exc:
-        return ProbeResult(entry.id, entry.probe_url, False, None, None, None, repr(exc))
+        return ProbeResult(entry.id, url, False, None, None, None, repr(exc))
 
     ctype = response.headers.get("content-type")
     base = dict(
         id=entry.id,
-        url=entry.probe_url,
+        url=url,
         http_status=response.status_code,
         content_type=ctype,
         bytes=len(response.content),
@@ -79,6 +81,8 @@ def render_markdown(results: list[ProbeResult], started: datetime) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from grpop.sources.eurostat import dataset_url  # eurostat imports this module
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, default=Path("probe-report.md"))
     parser.add_argument("--json", type=Path, default=Path("probe-report.json"))
@@ -89,7 +93,14 @@ def main(argv: list[str] | None = None) -> int:
     with httpx.Client(
         timeout=60, follow_redirects=True, headers={"User-Agent": USER_AGENT}
     ) as client:
-        results = [probe_entry(e, client) for e in load_registry()]
+        entries = load_registry()
+        results = [probe_entry(e, client) for e in entries]
+        # The slice Ingest downloads (ingest_filter) is checked too, not only the probe cell.
+        results += [
+            replace(probe_entry(e, client, dataset_url(e)), id=f"{e.id} (ingest_filter)")
+            for e in entries
+            if e.ingest_filter
+        ]
 
     args.report.write_text(render_markdown(results, started), encoding="utf-8")
     args.json.write_text(

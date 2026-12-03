@@ -11,11 +11,13 @@ import { CHANGELOG, CITATION, DEFINITIONS, DOI, latestRelease, REGISTRY, SITE_UR
 
 const ROOT = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
-// the description is what search results and link previews (Open Graph) show; JSON quotes it for YAML.
-// A page without its own takes the site's (Quarto writes no meta description otherwise).
+// the description is what search results and link previews (Open Graph) show (Quarto writes
+// no meta description without one); JSON quotes it for YAML. Every page has its own.
 const SITE_DESCRIPTION = yaml.load(read("site/_quarto.yml")).website.description;
-const front = (title, description = SITE_DESCRIPTION) =>
-  `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n---\n\n{{< include /_tier.md >}}\n\n`;
+const front = (title, description) => {
+  if (!description) throw new Error(`page "${title}": no description (texts.yaml descriptions)`);
+  return `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n---\n\n`;
+};
 const anchor = (definitionId) => definitionId.replace(/[^a-z0-9]+/g, "-");
 /** The explanatory text of the pages (texts.yaml). */
 export const TEXTS = yaml.load(read("site/texts.yaml"));
@@ -205,7 +207,7 @@ function region(dir, catalog, manifest, { geo_code: geo, name }) {
     );
   }
   files[`regions/${geo}.qmd`] =
-    front(name) + `{{< locator ${catalog.regions.geometry} ${geo} >}}\n\nΚωδικός NUTS 2: \`${geo}\`.\n\n${TEXTS.pages.region}\n` + parts.join("\n");
+    front(name, TEXTS.descriptions.region.replace("{name}", name)) + `{{< locator ${catalog.regions.geometry} ${geo} >}}\n\nΚωδικός NUTS 2: \`${geo}\`.\n\n${TEXTS.pages.region}\n` + parts.join("\n");
   return files;
 }
 
@@ -219,7 +221,7 @@ function regions(dir, catalog, manifest, features) {
     return `- [${name}](${geo}.qmd)${period ? `<br>${period}: ${fact(data, geo, period, "total", "total")}` : ""}`;
   };
   const index =
-    front("Περιφέρειες") +
+    front("Περιφέρειες", TEXTS.descriptions.regions) +
     `${TEXTS.pages.regions}\n{{< locator ${catalog.regions.geometry} >}}\n\n::: {.kh-regions}\n${sorted.map(card).join("\n")}\n:::\n`;
   return Object.assign(
     { "regions/index.qmd": index },
@@ -250,7 +252,7 @@ function mortality(dir, catalog) {
       labels: { EL },
     }),
     "indicators/mortality_by_age.qmd":
-      front("Θνησιμότητα κατά ηλικία") +
+      front("Θνησιμότητα κατά ηλικία", TEXTS.descriptions.mortality) +
       `${TEXTS.pages.mortality}\n` +
       `## Πιθανότητα θανάτου μέσα στον επόμενο χρόνο, ${EL}, ${period}\n\n${facts.join("\n")}\n\n` +
       explained("lexis", "indicators/mortality_by_age.json") +
@@ -293,7 +295,7 @@ function projections(dir, catalog) {
       labels: { EL },
     }),
     "projections.qmd":
-      front("Προβολές πληθυσμού") +
+      front("Προβολές πληθυσμού", TEXTS.descriptions.projections) +
       `${TEXTS.pages.projections}\n` +
       `## Eurostat EUROPOP2025\n\nΒασική προβολή για ${EL}, ${span(europop, rows)}.\n\n` +
       `${TEXTS.pages.projections_europop}\n` +
@@ -325,7 +327,7 @@ function lifeExpectancy(dir, catalog, files) {
   const unnamed = [...new Set(load(dir, ours).map((r) => r.scenario_id).filter((id) => !scenarios[id]))];
   if (unnamed.length) throw new Error(`catalog.json: no Greek name for the scenarios ${unnamed.join(", ")}`);
   const EL = catalog.areas.EL;
-  let text = front("Διάρκεια ζωής") + `${TEXTS.pages.projections_life}\n`;
+  let text = front("Διάρκεια ζωής", TEXTS.descriptions.life_expectancy) + `${TEXTS.pages.projections_life}\n`;
   for (const age of Object.keys(observed))
     for (const sex of Object.keys(SEX_EL)) {
       const path = `projections/life-expectancy-${age}-${sex}.json`;
@@ -376,7 +378,7 @@ function home(dir, catalog) {
     hero = `:::: {.kh-hero}\n${explained("pyramid", "home-pyramid.json", { now, year })}::::\n\n{{< cohort ${observed} ${projected} ${year} >}}\n\n`;
   }
   files["index.qmd"] =
-    front("Κοόρτες: η δημογραφία της Ελλάδας") +
+    front("Κοόρτες: η δημογραφία της Ελλάδας", SITE_DESCRIPTION) +
     `${TEXTS.pages.home}\n` +
     hero +
     `${TEXTS.pages.home_balance}\n` +
@@ -426,7 +428,7 @@ function chapters(dir, catalog) {
     files[`chapters/${name}.qmd`] = front(title, c.description) + `${c.intro}\n::::: {.kh-story .column-page}\n${steps.map(step).join("")}:::::\n\n${c.after}`;
   }
   files["chapters/index.qmd"] =
-    front("Κεφάλαια") + `${t.index}\n` + catalog.chapters.map(({ name, title }) => `- [${title}](${name}.qmd): ${t[name].description}\n`).join("");
+    front("Κεφάλαια", TEXTS.descriptions.chapters) + `${t.index}\n` + catalog.chapters.map(({ name, title }) => `- [${title}](${name}.qmd): ${t[name].description}\n`).join("");
   return files;
 }
 
@@ -442,7 +444,7 @@ function definitions(dir, names) {
   const items = Object.values(DEFS)
     .filter((d) => used.has(d.id))
     .map((d) => `## ${d.el.title} {#${anchor(d.id)}}\n\n\`${d.id}\` · μονάδα: ${TEXT.el.units[d.unit]}\n\n${d.el.description}\n`);
-  return front("Ορισμοί") + `${TEXTS.pages.definitions.replace("{definitions}", DEFINITIONS)}\n` + items.join("\n");
+  return front("Ορισμοί", TEXTS.descriptions.definitions) + `${TEXTS.pages.definitions.replace("{definitions}", DEFINITIONS)}\n` + items.join("\n");
 }
 
 function sources(manifest) {
@@ -455,16 +457,8 @@ function sources(manifest) {
       const credit = l.attribution.replace("{dataset_code}", s.dataset_code);
       return `## ${s.title_el}\n\n- ${s.provider}, \`${s.dataset_code}\`\n- Άδεια: [${l.name}](${l.terms_url})\n- Αναφορά: ${credit}\n`;
     });
-  return front("Πηγές") + `${TEXTS.pages.sources.replace("{registry}", REGISTRY)}\n` + items.join("\n");
+  return front("Πηγές", TEXTS.descriptions.sources) + `${TEXTS.pages.sources.replace("{registry}", REGISTRY)}\n` + items.join("\n");
 }
-
-/** The Greek part of AI_USE.md, between its EL and EN paragraphs. */
-const greekAiUse = () => {
-  const text = read("AI_USE.md");
-  const [start, end] = [text.indexOf("**EL.** "), text.indexOf("**EN.**")];
-  if (start < 0 || end < start) throw new Error("AI_USE.md: no EL part before the EN part");
-  return text.slice(start + "**EL.** ".length, end);
-};
 
 /** Every generated file, path relative to site/ -> content. */
 export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog.json", import.meta.url), "utf8"))) {
@@ -477,7 +471,7 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
     return `::: {.kh-card}\n[${title}](${name}.qmd)\n\n[${fact(name, "EL", period, sex, age)}]{.kh-kpi-value}\n[${catalog.areas.EL}, ${period}]{.kh-kpi-label}\n:::\n`;
   };
   files["indicators/index.qmd"] =
-    front("Δείκτες") +
+    front("Δείκτες", TEXTS.descriptions.indicators) +
     `${TEXTS.pages.indicators}\n` +
     `:::: {.kh-cards}\n${catalog.indicators.map(card).join("")}::::\n` +
     (catalog.life_table ? "\n[Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)\n" : "");
@@ -489,7 +483,6 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
   const lifeTable = catalog.life_table ? [catalog.life_table.rate, catalog.life_table.probability] : [];
   files["definitions.qmd"] = definitions(dir, [...catalog.indicators.map((i) => i.name), europop, wpp, ...lifeTable]);
   files["sources.qmd"] = sources(manifest);
-  files["ai.qmd"] = front("Χρήση τεχνητής νοημοσύνης") + greekAiUse();
   // each chart spec names the page that draws it (the first, for a spec drawn twice): its citation links there
   for (const [path, text] of Object.entries(files))
     if (path.endsWith(".qmd"))

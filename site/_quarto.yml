@@ -27,7 +27,6 @@ project:
     - life-expectancy.qmd
     - definitions.qmd
     - sources.qmd
-    - ai.qmd
     - errata.qmd
     - 404.qmd
 
@@ -62,8 +61,6 @@ website:
       - href: sources.qmd
         text: Πηγές
     right:
-      - href: ai.qmd
-        text: Χρήση AI
       - href: errata.qmd
         text: Διορθώσεις
       - icon: github

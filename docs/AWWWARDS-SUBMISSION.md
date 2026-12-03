@@ -1,14 +1,13 @@
 # Awwwards submission (redesign phase 5)
 
-The last phase of the redesign: submitting https://kohortes.vercel.app/ to Awwwards. The
-editor submits it from their own Awwwards account; Claude prepares this package and submits
-nothing. Prices and the form are Awwwards' own: check https://www.awwwards.com/submit/ on the day.
+The last phase of the redesign: submitting the site (its address is `site-url` in
+`site/_quarto.yml`) to Awwwards. The
+editor submits it from their own Awwwards account. Prices and the form are Awwwards' own: check https://www.awwwards.com/submit/ on the day.
 
 ## Before submitting (each a yes from the editor)
 
 - [ ] The editor approves the submission (the plan's condition for this phase).
-- [ ] Every page shows its review tier, and nothing in the submission calls the site reviewed.
-      `site/src/pages.js` puts the tier on every generated page; check the live pages too.
+- [ ] Nothing in the submission calls the content reviewed.
 - [ ] The redesign's pull requests are merged and main is deployed, with the fonts loading
       (`site/test/axe.spec.js`, "the site's own fonts load").
 - [ ] Light and dark mode, desktop and mobile, checked on the live site by eye.
@@ -20,17 +19,10 @@ nothing. Prices and the form are Awwwards' own: check https://www.awwwards.com/s
 
 **Short description (English):**
 An open observatory of the demography of Greece. Every number comes from official data
-(Eurostat, ELSTAT) through published code, and carries its source, definition and review tier.
+(Eurostat, ELSTAT) through published code, and carries its source and definition.
 The home page opens on the population pyramid now and in a projected year, with a finder for
 your own birth cohort; chapters tell births, lives and migration as scrolling stories with a
 chart that stays in place.
-
-**What to say about AI:** the English paragraph of [`AI_USE.md`](../AI_USE.md), as it stands
-on the day (its one home; do not paraphrase it here). Credit Claude (Anthropic) for design and
-development and the editor as the responsible editor.
-
-**Review status:** quote `AI_USE.md` on external review as it stands on the day. Never
-describe the content as reviewed or peer-reviewed.
 
 **Technologies:** Quarto, Observable Plot, CSS scroll-driven animations, cross-document View
 Transitions, self-hosted Literata and Commissioner (Fontsource), Python data pipeline, Vercel.
@@ -41,7 +33,9 @@ non-profit.
 **Colours:** from `design/tokens.json` (`color-accent`, `color-background`, `color-text`, per
 mode); copy the hex values from the built `_brand/tokens.css`, never from memory.
 
-**Licence and source:** code MIT, content CC BY 4.0; https://github.com/georgehadji/Demographics
+**Licence and source:** the licences as [`LICENSE`](../LICENSE) and
+[`LICENSE-CONTENT.md`](../LICENSE-CONTENT.md) state them; the repository's address is the
+GitHub link in the site's navbar (`site/_quarto.yml`).
 
 ## Screenshots
 

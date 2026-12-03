@@ -77,7 +77,7 @@ test("an indicator page quotes its values through fact() and compares only areas
   assert.doesNotMatch(files["sources.qmd"], /demo_find/); // only the sources the product reads
 });
 
-test("every page explains itself in Greek: indicators, definitions, sources, AI use", () => {
+test("every page explains itself in Greek: indicators, definitions, sources", () => {
   const files = pages(DIR, CATALOG);
   const page = files["indicators/population.qmd"];
   assert.ok(page.includes(TEXTS.indicators.population));
@@ -86,7 +86,6 @@ test("every page explains itself in Greek: indicators, definitions, sources, AI 
   assert.match(files["definitions.qmd"], /## Πληθυσμός την 1η Ιανουαρίου \{#population-1jan-v1\}\n\n`population_1jan@v1` · μονάδα: άτομα/);
   assert.match(files["sources.qmd"], /## Πληθυσμός την 1η Ιανουαρίου κατά ηλικία και φύλο/);
   assert.match(files["sources.qmd"], /Αναφορά: Source: Eurostat, dataset demo_pjan\n/); // the provider's credit line, filled in
-  assert.doesNotMatch(files["ai.qmd"], /\*\*E[LN]\.\*\*|The code/);
   for (const name of ["index.qmd", "indicators/index.qmd", "regions/index.qmd", "regions/EL30.qmd", "projections.qmd"])
     assert.doesNotMatch(files[name], /data product|registry\]/, name);
 });
@@ -247,10 +246,10 @@ test("a chapter is a story of indicators: each its chart, what it shows and its 
 test("the link check finds a broken local link or an unrendered shortcode and ignores external links", () => {
   const root = mkdtempSync(join(tmpdir(), "kohortes-site-"));
   mkdirSync(join(root, "indicators"));
-  writeFileSync(join(root, "index.html"), '<a href="indicators/a.html#x">a</a><a href="https://x.org">x</a><a href="#top">t</a><a href="/ai.html">r</a><a href="/indicators/a.html">r</a>');
+  writeFileSync(join(root, "index.html"), '<a href="indicators/a.html#x">a</a><a href="https://x.org">x</a><a href="#top">t</a><a href="/gone.html">r</a><a href="/indicators/a.html">r</a>');
   writeFileSync(join(root, "indicators", "a.html"), '<a href="../missing.html">m</a><img src="data:image/png;base64,AA"><p>{{&lt; locator g &gt;}}</p>');
   // a root-absolute link is resolved from the site's root
-  assert.deepEqual(brokenLinks(root).sort(), [join("indicators", "a.html") + ": ../missing.html", join("indicators", "a.html") + ": unrendered {{&lt; locator g &gt;}}", "index.html: /ai.html"].sort());
+  assert.deepEqual(brokenLinks(root).sort(), [join("indicators", "a.html") + ": ../missing.html", join("indicators", "a.html") + ": unrendered {{&lt; locator g &gt;}}", "index.html: /gone.html"].sort());
 });
 
 test("an indicator page describes itself for search results and link previews", () => {
@@ -259,9 +258,19 @@ test("an indicator page describes itself for search results and link previews", 
   assert.match(JSON.parse(description), /^Ο μόνιμος πληθυσμός/);
 });
 
-test("every page has a description for search results and link previews, its own or the site's", () => {
+test("every page has its own description for search results and link previews", () => {
   const files = pages(DIR, CATALOG);
-  for (const [name, text] of Object.entries(files))
-    if (name.endsWith(".qmd")) assert.match(text, /^---\ntitle: .+\ndescription: ".+"\n---\n/, name);
+  const seen = new Map();
+  for (const [name, text] of Object.entries(files)) {
+    if (!name.endsWith(".qmd")) continue;
+    const [, description] = text.match(/^---\ntitle: .+\ndescription: (".+")\n---\n/) ?? [];
+    assert.ok(description, name);
+    assert.ok(!seen.has(description), `${name} repeats the description of ${seen.get(description)}`);
+    seen.set(description, name);
+  }
+  // the home page takes the site's
   assert.match(files["index.qmd"], /description: "Ανοιχτό παρατηρητήριο/);
+  // the pages written by hand too
+  for (const name of ["errata.qmd", "404.qmd"])
+    assert.match(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"), /^---\r?\ntitle: .+\r?\ndescription: ".+"\r?\n---/, name);
 });

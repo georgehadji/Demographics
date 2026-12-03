@@ -110,3 +110,18 @@ test("a locator links every region to its page, named, with the focus apart", ()
   assert.equal(focus[0].getAttribute("href"), "EL30.html");
   assert.equal(svg.querySelectorAll(".kh-region a").length, CODES.length - 1);
 });
+
+test("a choropleth names its highest and lowest region on the map, the value under the name", () => {
+  const spec = { ...SPEC, labels: { [CODES[0]]: "Χαμηλή", [CODES.at(-1)]: "Υψηλή" } };
+  const texts = [...map(choropleth, rate(), spec).figure.querySelectorAll(".kh-extreme text")].map((t) => t.textContent);
+  assert.equal(texts.length, 2);
+  assert.ok(texts.some((t) => t.startsWith("Χαμηλή") && t.includes("8")));
+  assert.ok(texts.some((t) => t.startsWith("Υψηλή")));
+});
+
+test("areas with the same break share one entry, and every area is named once", () => {
+  const broken = (codes) => Object.fromEntries(codes.map((c) => [c, { break_in_series: true }]));
+  const footer = (rows) => map(choropleth, rows).figure.querySelector("figcaption").textContent;
+  assert.match(footer(rate(broken(CODES))), /διακοπή σειράς: όλες οι περιοχές 2024/);
+  assert.match(footer(rate(broken(["EL30", "EL41"]))), /διακοπή σειράς: (Αττική, Βόρειο Αιγαίο|Βόρειο Αιγαίο, Αττική) 2024/);
+});

@@ -38,6 +38,7 @@ export const TEXT = {
     to: "σε",
     provisional: "προσωρινές τιμές",
     break: "διακοπή σειράς",
+    everywhere: "όλες οι περιοχές",
     lastObserved: "τελευταία παρατήρηση",
     largest: "μεγαλύτερη ομάδα",
     outline: "περίγραμμα",
@@ -118,6 +119,7 @@ export const TEXT = {
     to: "to",
     provisional: "provisional values",
     break: "break in series",
+    everywhere: "all areas",
     lastObserved: "last observation",
     largest: "largest group",
     outline: "outline",
@@ -415,7 +417,10 @@ export function frame(s, { tokens, document, caption }) {
  */
 const breaksIn = (rows, s) => {
   const byArea = Map.groupBy(byPeriod(central(rows).filter((r) => r.break_in_series)), (r) => s.label(r.geo_code));
-  return [...byArea].map(([area, part]) => `${area} ${spans(unique(part, "period")).join(", ")}`);
+  // areas with the same breaks share one entry: "Αττική, Κρήτη 2014", or every area of several
+  const bySpan = Map.groupBy([...byArea].map(([area, part]) => [area, spans(unique(part, "period")).join(", ")]), ([, when]) => when);
+  const areas = unique(central(rows), "geo_code").length;
+  return [...bySpan].map(([when, group]) => `${group.length === areas && areas > 1 ? s.text.everywhere : group.map(([area]) => area).join(", ")} ${when}`);
 };
 
 /** Sorted periods with runs of consecutive years joined: ["2014", "2015", "2016", "2020"] -> ["2014–2016", "2020"]. */

@@ -62,6 +62,12 @@ function base(features, s, tokens) {
   };
 }
 
+/** The regions with the highest and the lowest value, first found on a tie. */
+const extremes = (valued) => [
+  valued.reduce((a, b) => (b.row.value > a.row.value ? b : a)),
+  valued.reduce((a, b) => (b.row.value < a.row.value ? b : a)),
+];
+
 const caption = (options, s) => `${options.caption} · ${s.geometry.attribution}`;
 
 function drawChoropleth(rows, s, options) {
@@ -93,6 +99,20 @@ function drawChoropleth(rows, s, options) {
       Plot.geo(valued, { fill: (f) => f.row.value, stroke: tokens["color-boundary"], strokeWidth: tokens["stroke-width-boundary"], title: (f) => tip(s, f.row) }),
       ...over,
       Plot.dot(hollow, Plot.centroid({ r: 3.5, fill: tokens["color-background"], stroke: tokens["color-text"] })),
+      // the two ends named on the map, the value under the name, on a halo of the background
+      Plot.text(
+        [...new Set(extremes(valued))],
+        Plot.centroid({
+          text: (f) => `${s.label(f.id)}
+${s.format(f.row.value)}`,
+          fill: tokens["color-text"],
+          stroke: tokens["color-background"],
+          strokeWidth: 3,
+          paintOrder: "stroke",
+          fontWeight: 600,
+          className: "kh-extreme",
+        }),
+      ),
     ],
   });
 }
@@ -161,8 +181,7 @@ function describe(rows, s) {
   const at = (f) => `${name(f)} ${s.format(f.row.value)}${natureNote(s, f.row)}`;
   const parts = [];
   if (valued.length) {
-    const high = valued.reduce((a, b) => (b.row.value > a.row.value ? b : a));
-    const low = valued.reduce((a, b) => (b.row.value < a.row.value ? b : a));
+    const [high, low] = extremes(valued);
     parts.push(`${period}: ${s.text.highest} ${at(high)}`, `${s.text.lowest} ${at(low)}`);
   }
   const missing = features.filter((f) => f.row?.value == null);
@@ -176,8 +195,7 @@ function range(rows, s) {
   const valued = features.filter((f) => f.row?.value != null);
   if (!valued.length) throw new Error("title {range}: no region has a value");
   const at = (f) => `${s.label(f.id)} ${s.format(f.row.value)}${natureNote(s, f.row)}`;
-  const high = valued.reduce((a, b) => (b.row.value > a.row.value ? b : a));
-  const low = valued.reduce((a, b) => (b.row.value < a.row.value ? b : a));
+  const [high, low] = extremes(valued);
   const first = s.text.highest[0].toLocaleUpperCase(s.locale) + s.text.highest.slice(1);
   return `${first}: ${at(high)} · ${s.text.lowest}: ${at(low)} (${period})`;
 }

@@ -15,7 +15,7 @@ const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
 // A page without its own takes the site's (Quarto writes no meta description otherwise).
 const SITE_DESCRIPTION = yaml.load(read("site/_quarto.yml")).website.description;
 const front = (title, description = SITE_DESCRIPTION) =>
-  `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n---\n\n{{< include /_tier.md >}}\n\n`;
+  `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n---\n\n`;
 const anchor = (definitionId) => definitionId.replace(/[^a-z0-9]+/g, "-");
 /** The explanatory text of the pages (texts.yaml). */
 export const TEXTS = yaml.load(read("site/texts.yaml"));
@@ -458,14 +458,6 @@ function sources(manifest) {
   return front("Πηγές") + `${TEXTS.pages.sources.replace("{registry}", REGISTRY)}\n` + items.join("\n");
 }
 
-/** The Greek part of AI_USE.md, between its EL and EN paragraphs. */
-const greekAiUse = () => {
-  const text = read("AI_USE.md");
-  const [start, end] = [text.indexOf("**EL.** "), text.indexOf("**EN.**")];
-  if (start < 0 || end < start) throw new Error("AI_USE.md: no EL part before the EN part");
-  return text.slice(start + "**EL.** ".length, end);
-};
-
 /** Every generated file, path relative to site/ -> content. */
 export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog.json", import.meta.url), "utf8"))) {
   const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
@@ -489,7 +481,6 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
   const lifeTable = catalog.life_table ? [catalog.life_table.rate, catalog.life_table.probability] : [];
   files["definitions.qmd"] = definitions(dir, [...catalog.indicators.map((i) => i.name), europop, wpp, ...lifeTable]);
   files["sources.qmd"] = sources(manifest);
-  files["ai.qmd"] = front("Χρήση τεχνητής νοημοσύνης") + greekAiUse();
   // each chart spec names the page that draws it (the first, for a spec drawn twice): its citation links there
   for (const [path, text] of Object.entries(files))
     if (path.endsWith(".qmd"))

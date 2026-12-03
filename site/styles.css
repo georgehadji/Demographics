@@ -23,6 +23,14 @@ body:not(.quarto-dark) .kh-dark {
   max-width: var(--font-measure);
 }
 
+/* One focus ring for every control, in the link colour, the moment the keyboard reaches it. */
+:focus-visible {
+  /* over Bootstrap's own (.nav-link, .btn: no outline, a soft shadow) */
+  outline: 2px solid var(--bs-link-color) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
 /* Header: a quiet bar in the page's own colours, the accent kept for links and data. */
 .navbar {
   background-color: var(--bs-body-bg) !important;
@@ -161,9 +169,6 @@ h1, h2, h3, .title {
 .kh-locator a:focus-visible path {
   fill: var(--bs-secondary-color);
 }
-.kh-locator a:focus-visible {
-  outline: 2px solid var(--bs-link-color);
-}
 .kh-locator .kh-focus path {
   fill: var(--bs-link-color);
 }
@@ -241,10 +246,6 @@ h1, h2, h3, .title {
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
 }
-.kh-cohort-form input:focus-visible {
-  outline: 2px solid var(--bs-link-color);
-  outline-offset: 1px;
-}
 .kh-cohort-out {
   font-size: var(--font-size-lead);
   min-height: 1lh;
@@ -305,5 +306,32 @@ h1, h2, h3, .title {
   }
   .kh-step-chart {
     position: static;
+  }
+}
+
+/* Motion (redesign phase 4), only for readers who have not asked their system for less.
+   Moving from page to page cross-fades (cross-document View Transitions); the header
+   stays put. In a chapter each step's text comes up as it scrolls into view. Every
+   effect is CSS: without support, or with reduced motion, the page is simply still,
+   and no text ever starts invisible. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  #quarto-header {
+    view-transition-name: kh-header;
+  }
+  @supports (animation-timeline: view()) {
+    .kh-step-text > * {
+      animation: kh-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes kh-rise {
+  from {
+    opacity: 0.25;
+    transform: translateY(1.5rem);
   }
 }

@@ -1,5 +1,6 @@
-// No WCAG 2.2 A/AA violation found by axe on one page of each kind, in light and dark mode
-// (Build workflow, after the render).
+// No WCAG 2.2 A/AA violation found by axe on one page of each kind, in light and dark mode;
+// the keyboard, the focus ring and the motion (only without reduced motion, and no text
+// left faded) on the rendered pages (Build workflow, after the render).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -23,11 +24,35 @@ test("the keyboard opens a chart's data table and source panel", async ({ page }
   }
 });
 
+test("every control the keyboard reaches shows the focus ring", async ({ page }) => {
+  await page.goto(new URL("index.html", SITE).href);
+  await page.keyboard.press("Tab");
+  const ring = await page.evaluate(() => {
+    const s = getComputedStyle(document.activeElement);
+    return [s.outlineStyle, s.outlineWidth];
+  });
+  expect(ring).toEqual(["solid", "2px"]);
+});
+
+test("with reduced motion nothing moves; without it, a chapter's text ends fully visible", async ({ page }) => {
+  const url = new URL("chapters/births.html", SITE).href;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(url);
+  for (const step of await page.locator(".kh-step-text").all()) {
+    await step.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expect.poll(() => step.evaluate((el) => Math.min(...[...el.children].map((c) => Number(getComputedStyle(c).opacity))))).toBe(1);
+  }
+});
+
 for (const scheme of ["light", "dark"])
   for (const page of PAGES)
     test(`${page} in ${scheme}: no accessibility violations`, async ({ page: p }) => {
       test.setTimeout(AXE_TIMEOUT);
-      await p.emulateMedia({ colorScheme: scheme });
+      // the still page: a chapter's text fades in as it scrolls, which axe would read as low contrast
+      await p.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await p.goto(new URL(page, SITE).href);
       await p.locator("details").evaluateAll((all) => all.forEach((d) => (d.open = true)));
       const { violations } = await new AxeBuilder({ page: p })

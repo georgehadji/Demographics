@@ -69,7 +69,7 @@ Every tracked folder that holds files has its own `CONTEXT.md`, with one line pe
 |---|---|
 | `.gitignore` | Build outputs, caches, virtual environments and generated files kept out of git |
 | `AGENTS.md` | Entry point for coding agents other than Claude Code: read this map, follow `CLAUDE.md` |
-| `AI_USE.md` | How AI is used in the project and the review tier every publication must state |
+| `AI_USE.md` | How AI is used in the project; kept in the repository, not shown on the website |
 | `CITATION.cff` | How to cite the project |
 | `CLAUDE.md` | Entry file: identity, the non-negotiable rules, commands, and where each package's rules live (kept under 70 lines by `pipeline/tests/test_context.py`) |
 | `LICENSE` | MIT licence for the code |

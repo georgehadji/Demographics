@@ -21,7 +21,7 @@ try {
     process.stdout.write(fact(dir, ...args));
   } else if (command === "chart") {
     const { chart } = await import("./figure.js");
-    process.stdout.write(chart(dir, JSON.parse(readFileSync(new URL(args[0], SITE), "utf8"))));
+    process.stdout.write(chart(dir, JSON.parse(readFileSync(new URL(args[0], SITE), "utf8")), args[0]));
   } else if (command === "brand") {
     const { brand, css } = await import("../../design/src/build.js");
     mkdirSync(new URL("_brand/", SITE), { recursive: true });

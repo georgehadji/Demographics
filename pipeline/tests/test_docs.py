@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = [
     "README.md",
     "CLAUDE.md",
+    "CONTEXT.md",
+    *(str(p.relative_to(ROOT)) for p in sorted(ROOT.glob("*/CONTEXT.md"))),
     "docs/PROPOSAL.md",
     "docs/IMPLEMENTATION-PLAN.md",
     "docs/landscape.md",

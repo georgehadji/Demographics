@@ -7,7 +7,7 @@ import { join } from "node:path";
 import yaml from "js-yaml";
 import { TEXT } from "../../charts/src/chart.js";
 import { geometry, load } from "./product.js";
-import { DEFINITIONS, REGISTRY } from "./repo.js";
+import { CHANGELOG, CITATION, DEFINITIONS, DOI, latestRelease, REGISTRY, SITE_URL } from "./repo.js";
 
 const ROOT = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -17,6 +17,7 @@ const front = (title, description) =>
 const anchor = (definitionId) => definitionId.replace(/[^a-z0-9]+/g, "-");
 /** The explanatory text of the pages (texts.yaml). */
 export const TEXTS = yaml.load(read("site/texts.yaml"));
+const SOURCES = yaml.load(read("pipeline/src/grpop/sources/registry.yaml"));
 const DEFS = Object.fromEntries(yaml.load(read("pipeline/src/grpop/definitions.yaml")).map((d) => [d.id, d]));
 // a native <details>: Quarto's collapsible callout puts aria-expanded on a div, which axe rejects
 const collapsed = (title, body) => `<details class="kh-guide"><summary>${title}</summary>\n\n${body}\n</details>\n\n`;
@@ -107,6 +108,31 @@ function regional(dir, catalog, { name, title, sex = "total", age = "total" }, n
   };
 }
 
+/**
+ * Schema.org Dataset metadata of an indicator's page, for search engines and citation
+ * managers: its definition, author, DOI, the licences of its sources and its coverage.
+ */
+function dataset(rows, def, sources, { title, page, area, sex, age }) {
+  const years = periods(rows, "EL", sex, age);
+  const used = SOURCES.sources.filter((s) => sources.includes(s.id));
+  const meta = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: title,
+    description: def.el.description,
+    url: `${SITE_URL}${page}`,
+    creator: CITATION.authors.map((a) => ({ "@type": "Person", givenName: a["given-names"], familyName: a["family-names"] })),
+    identifier: `https://doi.org/${DOI}`,
+    license: [...new Set(used.map((s) => SOURCES.licences[s.licence].terms_url))],
+    isBasedOn: [...new Set(rows.map((r) => r.source_url))],
+    temporalCoverage: `${years[0]}/${years.at(-1)}`,
+    spatialCoverage: { "@type": "Place", name: area },
+    inLanguage: "el",
+  };
+  // "<" escaped, so no value can close the script element
+  return `\n\`\`\`{=html}\n<script type="application/ld+json">${JSON.stringify(meta).replace(/</g, "\\u003c")}</script>\n\`\`\`\n`;
+}
+
 /** An indicator's page and chart specs; `names` maps each region's code to its name. */
 function indicator(dir, catalog, manifest, names, item) {
   const { name, title, sex = "total", age = "total" } = item;
@@ -148,7 +174,8 @@ function indicator(dir, catalog, manifest, names, item) {
     collapsed("Πώς διαβάζεται το γράφημα", TEXTS.pages.chart) +
     `${text}\n` +
     `## Ορισμός\n\n${def.el.description} ([Όλοι οι ορισμοί](/definitions.qmd#${anchor(def.id)}))\n\n` +
-    regions.text;
+    regions.text +
+    dataset(rows, def, manifest[name].sources.map((s) => s.source_id), { title, page: `indicators/${name}.html`, area: catalog.areas.EL, sex, age });
   return { [`indicators/${name}.qmd`]: page, [`indicators/${name}.json`]: json(spec), ...regions.files };
 }
 
@@ -317,9 +344,17 @@ function home(dir, catalog) {
     `${TEXTS.pages.home}\n` +
     kpis(values) +
     `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n` +
-    TEXTS.pages.home_after
+    TEXTS.pages.home_after +
+    release()
   );
 }
+
+/** The newest data release, its DOI and the changelog (texts.yaml pages.release). */
+const release = () => {
+  const { version, date } = latestRelease();
+  const vars = { version, date, doi: `[${DOI}](https://doi.org/${DOI})`, changelog: CHANGELOG };
+  return "\n" + TEXTS.pages.release.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? `{${k}}`);
+};
 
 function definitions(dir, names) {
   const used = new Set(names.map((n) => load(dir, n)[0]?.definition_id));
@@ -330,7 +365,7 @@ function definitions(dir, names) {
 }
 
 function sources(manifest) {
-  const registry = yaml.load(read("pipeline/src/grpop/sources/registry.yaml"));
+  const registry = SOURCES;
   const used = new Set(Object.values(manifest).flatMap((e) => e.sources.map((s) => s.source_id)));
   const items = registry.sources
     .filter((s) => used.has(s.id))
@@ -373,6 +408,13 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
   files["definitions.qmd"] = definitions(dir, [...catalog.indicators.map((i) => i.name), europop, wpp, ...lifeTable]);
   files["sources.qmd"] = sources(manifest);
   files["ai.qmd"] = front("Χρήση τεχνητής νοημοσύνης") + greekAiUse();
+  // each chart spec names the page that draws it (the first, for a spec drawn twice): its citation links there
+  for (const [path, text] of Object.entries(files))
+    if (path.endsWith(".qmd"))
+      for (const [, spec] of text.matchAll(/\{\{< chart (\S+) >\}\}/g)) {
+        const parsed = JSON.parse(files[spec]);
+        if (!parsed.page) files[spec] = json({ ...parsed, page: path.replace(/\.qmd$/, ".html") });
+      }
   return files;
 }
 

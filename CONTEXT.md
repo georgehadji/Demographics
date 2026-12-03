@@ -71,7 +71,7 @@ Every tracked folder that holds files has its own `CONTEXT.md`, with one line pe
 | `AGENTS.md` | Entry point for coding agents other than Claude Code: read this map, follow `CLAUDE.md` |
 | `AI_USE.md` | How AI is used in the project and the review tier every publication must state |
 | `CITATION.cff` | How to cite the project |
-| `CLAUDE.md` | Working rules for Claude Code (non-negotiable rules, design system, how to work in each package) |
+| `CLAUDE.md` | Entry file: identity, the non-negotiable rules, commands, and where each package's rules live (kept under 70 lines by `pipeline/tests/test_context.py`) |
 | `LICENSE` | MIT licence for the code |
 | `LICENSE-CONTENT.md` | CC BY 4.0 for text, charts and derived data, subject to each source's terms |
 | `README.md` | Public overview in Greek: status, structure, required network access, licences |

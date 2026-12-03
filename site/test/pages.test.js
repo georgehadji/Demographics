@@ -55,7 +55,19 @@ test("an indicator page quotes its values through fact() and compares only areas
   assert.equal(spec.title, "{focus}");
   assert.equal(spec.subtitle, "Πληθυσμός: Ελλάδα");
   assert.doesNotMatch(page, /fact population EU27_2020 2024/); // its latest year is 2023
-  assert.doesNotMatch(page, /\d{2}\.\d/); // no value typed into the page
+  const [prose, ld] = page.split("```{=html}\n");
+  assert.doesNotMatch(prose, /\d{2}\.\d/); // no value typed into the page
+  // its Dataset metadata, computed from the rows and CITATION.cff
+  const meta = JSON.parse(ld.match(/<script type="application\/ld\+json">(.+)<\/script>/)[1]);
+  assert.equal(meta["@type"], "Dataset");
+  assert.equal(meta.identifier, "https://doi.org/10.5281/zenodo.23139190");
+  assert.match(meta.url, /\/indicators\/population\.html$/);
+  assert.match(meta.temporalCoverage, /^\d{4}\/2024$/);
+  assert.deepEqual(meta.license, ["https://ec.europa.eu/eurostat/help/copyright-notice"]);
+  assert.equal(meta.creator[0].familyName, "Chatzivantsidis");
+  // each spec names the page that draws it, for its citation; the home page reuses the indicator's
+  assert.equal(spec.page, "indicators/population.html");
+  assert.match(files["index.qmd"], /## Εκδόσεις των δεδομένων\n\n[^{]*\[10\.5281\/zenodo\.23139190\]\(https:\/\/doi\.org\/[^)]+\)/);
   // a count is drawn for Greece alone: beside the EU's it would lie flat
   assert.deepEqual(JSON.parse(files["indicators/population.json"]).geo, ["EL"]);
   assert.ok(page.includes(TEXTS.charts.line_alone.replace("{indicator}", "Πληθυσμός")));

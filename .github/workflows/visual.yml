@@ -30,7 +30,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - run: apt-get update && apt-get install -y --no-install-recommends git fonts-noto-core
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: npm ci
         working-directory: design
       - run: npm ci
@@ -40,7 +40,7 @@ jobs:
         env:
           HOME: /root
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-report
           path: |

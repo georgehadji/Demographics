@@ -1,9 +1,10 @@
 # docs/decisions/
 
-Architecture decision records (ADR), dated. A new decision is a new file.
+Architecture decision records (ADR), dated. A new decision is a new file, copied from `_template.md` with the next number.
 
 | File | What it does |
 |---|---|
+| `_template.md` | The shape of every ADR (date, status, context, decision, alternatives rejected): copy it for a new decision |
 | `0001-project-scope-and-stack.md` | Scope (static output, no server) and stack |
 | `0002-governance-naming-licensing.md` | Governance, naming and licences |
 | `0003-project-name.md` | The name Κοόρτες / Kohortes |

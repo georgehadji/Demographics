@@ -2,7 +2,8 @@
 
 | File | What it does |
 |---|---|
-| `cli.js` | Command line the shortcodes call (`fact`, `chart`), the pre-render steps (`brand`, writes `_brand/` from `design/tokens.json`; `pages`, writes the generated pages) and the link check (`links`); loads only the modules of its command, so a `fact` loads neither jsdom nor the charts; exits non-zero with the reason on any error |
+| `cli.js` | Command line the shortcodes call (`fact`, `chart`), the pre-render steps (`brand`, writes `_brand/` from `design/tokens.json` with the self-hosted fonts; `pages`, writes the generated pages) and the link check (`links`); loads only the modules of its command, so a `fact` loads neither jsdom nor the charts; exits non-zero with the reason on any error |
+| `fonts.js` | The site's fonts, served by the site itself (never from Google): `faces` lists the Fontsource files of the token families (Greek and Latin, the weights in use) with their character ranges; `writeFonts` copies them to `_brand/fonts/` and writes `_brand/fonts.css` |
 | `links.js` | `brokenLinks`: every local href and src in `_site` that points to no file |
 | `repo.js` | Links into the code repository, whose address is read from `CITATION.cff` |
 | `figure.js` | `chart` draws a `charts/` type from rows that `product.js` loads (`data`: one file, or a list drawn side by side, each row tagged with its file as `series`), in light and dark with its alt text in view ("Σε αριθμούς"), its table, CSV, SVG file (light mode) and source panel (`panel`: source, dataset, vintage, retrieval, definition, transformation, from the rows); takes `ages: "single"` (single years of age only, for a Lexis surface) and a spec's geometry (a product file) and layout (a `data/reference` table) by name. The only module that loads jsdom and the charts |

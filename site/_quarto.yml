@@ -1,5 +1,9 @@
 project:
   type: website
+  # served as they are: the font files the brand step copies, Vercel's headers
+  resources:
+    - _brand/fonts/*.woff2
+    - vercel.json
   # brand files from design/tokens.json, then the pages made from the data product
   # (src/pages.js); neither is committed
   pre-render:
@@ -15,10 +19,11 @@ project:
     - sources.qmd
     - ai.qmd
     - errata.qmd
+    - 404.qmd
 
 website:
   title: Κοόρτες
-  site-url: https://georgehadji.github.io/Demographics/
+  site-url: https://kohortes.vercel.app/
   navbar:
     left:
       - href: index.qmd
@@ -55,4 +60,4 @@ shortcodes:
 
 format:
   html:
-    css: [_brand/tokens.css, styles.css]
+    css: [_brand/fonts.css, _brand/tokens.css, styles.css]

@@ -1,6 +1,7 @@
 // Generates dist/ from tokens.json (ADR 0006: derived files are generated, never edited):
 // tokens.css (CSS variables in OKLCH), tokens.js (per-mode hex values for scales) and
-// Quarto's _brand.yml / _brand-dark.yml.
+// Quarto's _brand.yml / _brand-dark.yml. The brand files name the font families only:
+// the site serves the font files itself (site/src/fonts.js), never from Google.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { formatHex } from "culori";
@@ -71,7 +72,6 @@ export function brand(mode, modes = resolve()) {
         primary: "accent",
       },
       typography: {
-        fonts: [family, heading].map((f) => ({ family: f, source: "google" })),
         base: { family },
         headings: { family: heading },
       },

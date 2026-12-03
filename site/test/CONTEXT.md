@@ -3,6 +3,8 @@
 | File | What it does |
 |---|---|
 | `axe.spec.js` | Playwright + axe (WCAG 2.2 A/AA) on one rendered page of each kind, light and dark, and the keyboard opening a chart's data table and source panel; run by the `Build` workflow after the render |
+| `csp.test.js` | The security headers of `vercel.json`, and the content security policy that lists the hashes of the inline scripts and handlers, not JSON or external scripts |
+| `fonts.test.js` | The self-hosted fonts: the token families, Greek in every weight, each file present with its character range |
 | `missing.qmd` | Deliberately wrong page: asks for a value the data product lacks; the `Build` workflow checks that its render fails |
 | `product.test.js` | The gateway on a minimal product written at test time: formatting and source, provisional and projected notes, missing values, files outside the manifest or with a wrong sha256, rows without a source, the chart output |
 | `pages.test.js` | The generated pages on a minimal product: latest period, facts as shortcodes only, areas without data left out, region pages, the regional map and tile grid, projections with named scenarios, definitions and sources; the link check on a hand-made `_site` |

@@ -59,6 +59,7 @@ Every tracked folder that holds files has its own `CONTEXT.md`, with one line pe
 | `pipeline/tests/fixtures` | [`pipeline/tests/fixtures/CONTEXT.md`](pipeline/tests/fixtures/CONTEXT.md) |
 | `publish` | [`publish/CONTEXT.md`](publish/CONTEXT.md) |
 | `site` | [`site/CONTEXT.md`](site/CONTEXT.md) |
+| `site/.well-known` | [`site/.well-known/CONTEXT.md`](site/.well-known/CONTEXT.md) |
 | `site/src` | [`site/src/CONTEXT.md`](site/src/CONTEXT.md) |
 | `site/test` | [`site/test/CONTEXT.md`](site/test/CONTEXT.md) |
 

@@ -205,7 +205,14 @@ test("the mortality page quotes the probability of dying at each age and draws t
 test("the link check finds a broken local link and ignores external ones", () => {
   const root = mkdtempSync(join(tmpdir(), "kohortes-site-"));
   mkdirSync(join(root, "indicators"));
-  writeFileSync(join(root, "index.html"), '<a href="indicators/a.html#x">a</a><a href="https://x.org">x</a><a href="#top">t</a><a href="/ai.html">r</a>');
+  writeFileSync(join(root, "index.html"), '<a href="indicators/a.html#x">a</a><a href="https://x.org">x</a><a href="#top">t</a><a href="/ai.html">r</a><a href="/indicators/a.html">r</a>');
   writeFileSync(join(root, "indicators", "a.html"), '<a href="../missing.html">m</a><img src="data:image/png;base64,AA">');
-  assert.deepEqual(brokenLinks(root).sort(), [join("indicators", "a.html") + ": ../missing.html", "index.html: /ai.html (absolute)"].sort());
+  // a root-absolute link is resolved from the site's root
+  assert.deepEqual(brokenLinks(root).sort(), [join("indicators", "a.html") + ": ../missing.html", "index.html: /ai.html"].sort());
+});
+
+test("an indicator page describes itself for search results and link previews", () => {
+  const page = pages(DIR, CATALOG)["indicators/population.qmd"];
+  const [, description] = page.match(/^---\ntitle: "Πληθυσμός"\ndescription: (".+")\n---\n/);
+  assert.match(JSON.parse(description), /^Ο μόνιμος πληθυσμός/);
 });

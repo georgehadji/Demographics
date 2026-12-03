@@ -81,6 +81,10 @@ jobs:
           quarto render
           grep -q 'class="fact"' _site/index.html || { echo "::error::no value from the data product in index.html"; exit 1; }
           node src/cli.js links
+          # the deployed policy runs only the inline scripts the pages hold; link previews have their card
+          if grep -q "script-src[^;]*unsafe-inline" _site/vercel.json; then echo "::error::script-src still allows 'unsafe-inline'"; exit 1; fi
+          grep -q 'property="og:image" content="https://' _site/index.html || { echo "::error::no Open Graph image in index.html"; exit 1; }
+          test -f _site/og.png && test -f _site/.well-known/security.txt || { echo "::error::og.png or security.txt not in _site"; exit 1; }
       - name: Accessibility of each kind of page (axe)
         working-directory: site
         run: |

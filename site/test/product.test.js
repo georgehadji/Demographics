@@ -130,3 +130,10 @@ test("a file is read once per process, and its rows cannot be changed", () => {
   // a read that fails its checks is not cached: it fails every time
   for (let i = 0; i < 2; i++) assert.throws(() => load(DIR, "tampered"), /sha256 differs/);
 });
+
+test("text and data URLs are escaped, and only https URLs become links", async () => {
+  const { escape, safeUrl } = await import("../src/product.js");
+  assert.equal(escape(`<a href="x" onclick='y'>&`), "&#60;a href=&#34;x&#34; onclick=&#39;y&#39;&#62;&#38;");
+  assert.equal(safeUrl("https://example.org/?a=1&b=2"), "https://example.org/?a=1&#38;b=2");
+  for (const url of ["javascript:alert(1)", "data:text/html,x", "http://example.org", " https://x"]) assert.throws(() => safeUrl(url), /not an https URL/);
+});

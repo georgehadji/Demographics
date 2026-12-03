@@ -1,10 +1,19 @@
 project:
   type: website
+  # served as they are: the font files the brand step copies, Vercel's headers
+  resources:
+    - _brand/fonts/*.woff2
+    - vercel.json
+    - og.png
+    - .well-known/security.txt
   # brand files from design/tokens.json, then the pages made from the data product
   # (src/pages.js); neither is committed
   pre-render:
     - node src/cli.js brand
     - node src/cli.js pages
+  # the deployed Content-Security-Policy allows only the inline scripts the pages hold
+  post-render:
+    - node src/cli.js csp
   render:
     - index.qmd
     - indicators/*.qmd
@@ -15,10 +24,20 @@ project:
     - sources.qmd
     - ai.qmd
     - errata.qmd
+    - 404.qmd
 
 website:
   title: Κοόρτες
-  site-url: https://georgehadji.github.io/Demographics/
+  site-url: https://kohortes.vercel.app/
+  description: "Ανοιχτό παρατηρητήριο για τη δημογραφία της Ελλάδας, από τα επίσημα δεδομένα, με την πηγή κάθε αριθμού."
+  image: og.png
+  open-graph:
+    locale: el_GR
+    site-name: Κοόρτες
+    image-width: 1200
+    image-height: 630
+  twitter-card:
+    card-style: summary_large_image
   navbar:
     left:
       - href: index.qmd
@@ -55,4 +74,4 @@ shortcodes:
 
 format:
   html:
-    css: [_brand/tokens.css, styles.css]
+    css: [_brand/fonts.css, _brand/tokens.css, styles.css]

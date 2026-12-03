@@ -1,0 +1,5 @@
+# Report a security problem privately through GitHub's security advisories.
+Contact: https://github.com/georgehadji/Demographics/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: el, en
+Canonical: https://kohortes.vercel.app/.well-known/security.txt

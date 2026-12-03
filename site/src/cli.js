@@ -2,9 +2,11 @@
 // which stops the render. The data product directory is $KOHORTES_DATA.
 //   node src/cli.js fact <name> <geo> <period> [sex] [age]
 //   node src/cli.js chart <spec.json, relative to site/>
-//   node src/cli.js brand   (writes _brand/light.yml, dark.yml and tokens.css from design/tokens.json)
+//   node src/cli.js brand   (writes _brand/light.yml, dark.yml and tokens.css from design/tokens.json,
+//                            and the self-hosted fonts with fonts.css)
 //   node src/cli.js pages   (writes the pages made from the data product, src/pages.js)
 //   node src/cli.js links   (fails on a broken local link in _site)
+//   node src/cli.js csp     (post-render: the rendered vercel.json allows only the inline scripts the pages hold)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -26,9 +28,14 @@ try {
     writeFileSync(new URL("_brand/light.yml", SITE), brand("light"));
     writeFileSync(new URL("_brand/dark.yml", SITE), brand("dark"));
     writeFileSync(new URL("_brand/tokens.css", SITE), css()); // the tokens styles.css reads
+    const { writeFonts } = await import("./fonts.js");
+    writeFonts(new URL("_brand/", SITE));
   } else if (command === "pages") {
     const { writePages } = await import("./pages.js");
     writePages(dir);
+  } else if (command === "csp") {
+    const { writeCsp } = await import("./csp.js");
+    writeCsp(process.env.QUARTO_PROJECT_OUTPUT_DIR ?? fileURLToPath(new URL("_site", SITE)));
   } else if (command === "links") {
     const { brokenLinks } = await import("./links.js");
     const broken = brokenLinks(fileURLToPath(new URL("_site", SITE)));

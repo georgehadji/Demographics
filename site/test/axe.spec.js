@@ -50,8 +50,10 @@ test("with reduced motion nothing moves; without it, a chapter's text ends fully
 // axe does not judge an SVG fill or an icon drawn as a CSS background image.
 for (const scheme of ["light", "dark"])
   test(`in ${scheme}, the map's regions and the theme toggle stand out from the page`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme });
     await page.goto(new URL("regions/index.html", SITE).href);
+    // Quarto opens in light whatever the system asks; its toggle switches the mode
+    if (scheme === "dark") await page.evaluate(() => window.quartoToggleColorScheme());
+    await expect(page.locator("body")).toHaveClass(scheme === "dark" ? /quarto-dark/ : /quarto-light/);
     const [region, icon] = await page.evaluate(() => {
       // contrast of two computed colours, rgb() or color(srgb …) (what color-mix computes to)
       const rgb = (c) => c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : v));
@@ -59,9 +61,11 @@ for (const scheme of ["light", "dark"])
       const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
       const bg = getComputedStyle(document.body).backgroundColor;
       const fill = getComputedStyle(document.querySelector(".kh-locator path")).fill;
-      const svg = decodeURIComponent(getComputedStyle(document.querySelector(".quarto-color-scheme-toggle .bi"), "::before").backgroundImage);
+      // the icon is an image recoloured by a filter: brightness(0) makes it black, invert(1) then white
+      const filter = getComputedStyle(document.querySelector(".quarto-color-scheme-toggle .bi"), "::before").filter;
+      const icon = !filter.includes("brightness(0)") ? "rgb(128, 128, 128)" : filter.includes("invert(1)") ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)";
       const navbar = getComputedStyle(document.querySelector(".navbar")).backgroundColor;
-      return [ratio(fill, bg), ratio(svg.match(/fill=\\?["']([^"'\\]+)/)[1], navbar)];
+      return [ratio(fill, bg), ratio(icon, navbar)];
     });
     expect(region).toBeGreaterThanOrEqual(3);
     expect(icon).toBeGreaterThanOrEqual(3);

@@ -41,9 +41,5 @@ test("the brand files name a palette colour for each theme role", () => {
     assert.equal(brand.color.palette.accent.length, 7);
     assert.equal(brand.typography.base.family, modes[mode]["font-family"]);
     assert.equal(brand.typography.headings.family, modes[mode]["font-family-heading"]);
-    // the navbar is in the page's colours, so the icons Quarto draws there are too
-    const navbar = brand.defaults.bootstrap.defaults;
-    assert.equal(navbar["navbar-bg"], brand.color.palette.background, `${file} navbar-bg`);
-    assert.equal(navbar["navbar-fg"], brand.color.palette.text, `${file} navbar-fg`);
   }
 });

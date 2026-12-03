@@ -54,6 +54,8 @@ for (const scheme of ["light", "dark"])
     // Quarto opens in light whatever the system asks; its toggle switches the mode
     if (scheme === "dark") await page.evaluate(() => window.quartoToggleColorScheme());
     await expect(page.locator("body")).toHaveClass(scheme === "dark" ? /quarto-dark/ : /quarto-light/);
+    // the class changes at once, the dark stylesheet applies a moment later
+    if (scheme === "dark") await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe("rgb(255, 255, 255)");
     const [region, icon] = await page.evaluate(() => {
       // contrast of two computed colours, rgb() or color(srgb …) (what color-mix computes to)
       const rgb = (c) => c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : v));

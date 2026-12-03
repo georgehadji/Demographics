@@ -205,6 +205,24 @@ test("the mortality page quotes the probability of dying at each age and draws t
   assert.match(files["definitions.qmd"], /\{#age-specific-death-rate-v1\}/);
 });
 
+test("the home page opens on the pyramid now and in the projected year, then the cohort finder", () => {
+  const files = pages(DIR, { ...CATALOG, hero: { observed: "population", projected: "projection", year: "2050" } });
+  const spec = JSON.parse(files["home-pyramid.json"]);
+  assert.deepEqual([spec.type, spec.data, spec.sex, spec.ages, spec.focus, spec.period], ["pyramid", ["population", "projection"], ["male", "female"], "open", "EL", "2024"]);
+  assert.deepEqual(spec.periods, { population: "2024", projection: "2050" });
+  assert.equal(spec.page, "index.html");
+  const page = files["index.qmd"];
+  const at = (s) => page.indexOf(s);
+  // the hero, its reading, the finder, then the demographic balance and its headline values
+  assert.match(page, /:::: \{\.kh-hero\}\n::: \{\.column-body-outset\}\n\{\{< chart home-pyramid\.json >\}\}\n:::\n\n::: \{\.kh-about\}\n/);
+  assert.ok(at("{{< chart home-pyramid.json >}}") < at("{{< cohort population projection 2050 >}}"));
+  assert.ok(at("{{< cohort population projection 2050 >}}") < at(TEXTS.pages.home_balance.split("\n")[0]));
+  assert.ok(at(TEXTS.pages.home_balance.split("\n")[0]) < at(":::: {.kh-kpis}"));
+  assert.doesNotMatch(page, /\{(now|year)\}/);
+  // without a hero the home page has neither
+  assert.doesNotMatch(pages(DIR, CATALOG)["index.qmd"], /kh-hero|cohort/);
+});
+
 test("the link check finds a broken local link or an unrendered shortcode and ignores external links", () => {
   const root = mkdtempSync(join(tmpdir(), "kohortes-site-"));
   mkdirSync(join(root, "indicators"));

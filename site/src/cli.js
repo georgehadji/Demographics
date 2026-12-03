@@ -3,6 +3,7 @@
 //   node src/cli.js fact <name> <geo> <period> [sex] [age]
 //   node src/cli.js chart <spec.json, relative to site/>
 //   node src/cli.js locator <geometry> [focus]   (the regions as links, the focus in the accent)
+//   node src/cli.js cohort <observed> <projected> <year>   (the cohort finder, src/cohort.js)
 //   node src/cli.js brand   (writes _brand/light.yml, dark.yml and tokens.css from design/tokens.json,
 //                            and the self-hosted fonts with fonts.css)
 //   node src/cli.js pages   (writes the pages made from the data product, src/pages.js)
@@ -27,6 +28,9 @@ try {
   } else if (command === "locator") {
     const { locator } = await import("./figure.js");
     process.stdout.write(locator(dir, ...args));
+  } else if (command === "cohort") {
+    const { cohort } = await import("./cohort.js");
+    process.stdout.write(cohort(dir, ...args));
   } else if (command === "brand") {
     const { brand, css } = await import("../../design/src/build.js");
     mkdirSync(new URL("_brand/", SITE), { recursive: true });

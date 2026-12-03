@@ -350,14 +350,39 @@ function home(dir, catalog) {
   });
   // the first indicator's chart, drawn from the spec of its own page
   const [first] = catalog.home;
-  return (
+  const files = {};
+  let hero = "";
+  if (catalog.hero) {
+    // the pyramid now (bars) against the projected year (outline), then the cohort finder over both
+    const { observed, projected, year } = catalog.hero;
+    const now = latest(load(dir, observed), "EL", "total", "total");
+    const EL = catalog.areas.EL;
+    files["home-pyramid.json"] = json({
+      type: "pyramid",
+      data: [observed, projected],
+      geo: ["EL"],
+      sex: ["male", "female"],
+      ages: "open",
+      periods: { [observed]: now, [projected]: year },
+      focus: "EL",
+      period: now,
+      title: `${EL}: ο πληθυσμός κατά ηλικία, ${now} και ${year}`,
+      subtitle: `Eurostat: πληθυσμός την 1η Ιανουαρίου ${now} και βασική προβολή EUROPOP2025 για το ${year}`,
+      labels: { EL },
+    });
+    // four colons: the chart inside sits in a three-colon div of its own
+    hero = `:::: {.kh-hero}\n${explained("pyramid", "home-pyramid.json", { now, year })}::::\n\n{{< cohort ${observed} ${projected} ${year} >}}\n\n`;
+  }
+  files["index.qmd"] =
     front("Κοόρτες: η δημογραφία της Ελλάδας") +
     `${TEXTS.pages.home}\n` +
+    hero +
+    `${TEXTS.pages.home_balance}\n` +
     kpis(values) +
     `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n` +
     TEXTS.pages.home_after +
-    release()
-  );
+    release();
+  return files;
 }
 
 /** The newest data release, its DOI and the changelog (texts.yaml pages.release). */
@@ -413,7 +438,7 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
     (catalog.life_table ? "\n[Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)\n" : "");
   Object.assign(files, regions(dir, catalog, manifest, features), projections(dir, catalog));
   if (catalog.life_table) Object.assign(files, mortality(dir, catalog));
-  files["index.qmd"] = home(dir, catalog);
+  Object.assign(files, home(dir, catalog));
   const { europop, wpp } = catalog.projections;
   const lifeTable = catalog.life_table ? [catalog.life_table.rate, catalog.life_table.probability] : [];
   files["definitions.qmd"] = definitions(dir, [...catalog.indicators.map((i) => i.name), europop, wpp, ...lifeTable]);

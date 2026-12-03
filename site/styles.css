@@ -199,3 +199,70 @@ h1, h2, h3, .title {
   font-size: 1rem;
   font-weight: 600;
 }
+
+/* The home page's hero: the pyramid, its reading, then the cohort finder beside it in
+   the page's flow. The pyramid is the first thing below the introduction. */
+.kh-hero {
+  margin: var(--space-6) 0 var(--space-4);
+}
+.kh-hero .kh-pyramid figure {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+/* The cohort finder: a year in, a sentence out. Without scripts the form stays hidden
+   and the table of every cohort is the finder. */
+.kh-cohort {
+  border-top: 3px solid var(--color-accent);
+  padding-top: var(--space-3);
+  margin: var(--space-6) 0 var(--space-8);
+  max-width: var(--font-measure);
+}
+.kh-cohort h2 {
+  margin-top: 0;
+}
+.kh-cohort-form {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.kh-cohort-form label {
+  font-weight: 600;
+}
+.kh-cohort-form input {
+  width: 7ch;
+  box-sizing: content-box;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-title);
+  font-variant-numeric: var(--font-numeric);
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+.kh-cohort-form input:focus-visible {
+  outline: 2px solid var(--bs-link-color);
+  outline-offset: 1px;
+}
+.kh-cohort-out {
+  font-size: var(--font-size-lead);
+  min-height: 1lh;
+  margin: var(--space-3) 0;
+}
+.kh-cohort-out [data-slot] {
+  font-weight: 700;
+  font-variant-numeric: var(--font-numeric);
+}
+.kh-cohort-all table {
+  font-size: var(--font-size-small);
+  font-variant-numeric: var(--font-numeric);
+}
+.kh-cohort-all summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.kh-cohort tr.kh-current td {
+  background: var(--bs-tertiary-bg);
+  font-weight: 600;
+}

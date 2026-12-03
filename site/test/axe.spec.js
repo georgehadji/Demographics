@@ -47,6 +47,26 @@ test("with reduced motion nothing moves; without it, a chapter's text ends fully
   }
 });
 
+// axe does not judge an SVG fill or an icon drawn as a CSS background image.
+for (const scheme of ["light", "dark"])
+  test(`in ${scheme}, the map's regions and the theme toggle stand out from the page`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto(new URL("regions/index.html", SITE).href);
+    const [region, icon] = await page.evaluate(() => {
+      // contrast of two computed colours, rgb() or color(srgb …) (what color-mix computes to)
+      const rgb = (c) => c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : v));
+      const lum = (c) => rgb(c).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+      const bg = getComputedStyle(document.body).backgroundColor;
+      const fill = getComputedStyle(document.querySelector(".kh-locator path")).fill;
+      const svg = decodeURIComponent(getComputedStyle(document.querySelector(".quarto-color-scheme-toggle .bi"), "::before").backgroundImage);
+      const navbar = getComputedStyle(document.querySelector(".navbar")).backgroundColor;
+      return [ratio(fill, bg), ratio(svg.match(/fill=\\?["']([^"'\\]+)/)[1], navbar)];
+    });
+    expect(region).toBeGreaterThanOrEqual(3);
+    expect(icon).toBeGreaterThanOrEqual(3);
+  });
+
 for (const scheme of ["light", "dark"])
   for (const page of PAGES)
     test(`${page} in ${scheme}: no accessibility violations`, async ({ page: p }) => {

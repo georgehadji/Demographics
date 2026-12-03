@@ -75,6 +75,13 @@ export function brand(mode, modes = resolve()) {
         base: { family },
         headings: { family: heading },
       },
+      // The navbar is drawn in the page's own colours (site/styles.css); Quarto colours the
+      // icons it draws there itself (the theme toggle) from these, so they must match.
+      defaults: {
+        bootstrap: {
+          defaults: { "navbar-bg": colors.background, "navbar-fg": colors.text },
+        },
+      },
     },
     null,
     2,

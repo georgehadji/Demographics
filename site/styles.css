@@ -42,6 +42,12 @@ body:not(.quarto-dark) .kh-dark {
 .navbar .bi {
   color: var(--bs-body-color) !important;
 }
+/* The navbar is Bootstrap's dark scope (data-bs-theme="dark") in both modes, but Quarto
+   draws the theme toggle as an image coloured for the accent: dark navy in dark mode,
+   invisible here. White, like the navbar's other icons. */
+.quarto-color-scheme-toggle .bi::before {
+  filter: brightness(0) invert(1);
+}
 .navbar .navbar-title {
   font-family: var(--font-stack-heading);
   font-weight: 700;
@@ -150,15 +156,18 @@ h1, h2, h3, .title {
   width: 12rem;
   margin: 0 0 var(--space-4) var(--space-6);
 }
+/* Each region is a link, so its shape keeps 3:1 against the page in both modes (WCAG
+   1.4.11): the accent mixed into the page, stronger hovered or focused, full on the
+   region's own page. */
 .kh-locator path {
-  fill: var(--bs-tertiary-bg);
+  fill: color-mix(in srgb, var(--bs-link-color) 60%, var(--bs-body-bg));
   stroke: var(--bs-body-bg);
-  stroke-width: 0.75;
+  stroke-width: 1;
   transition: fill 150ms ease-out;
 }
 .kh-locator a:hover path,
 .kh-locator a:focus-visible path {
-  fill: var(--bs-secondary-color);
+  fill: color-mix(in srgb, var(--bs-link-color) 80%, var(--bs-body-bg));
 }
 .kh-locator .kh-focus path {
   fill: var(--bs-link-color);

@@ -2,7 +2,8 @@
 
 Only bytes are fetched and stored; parsing happens in ``grpop.parse``. The download
 URL is the registry's probe URL without its filters, i.e. the whole dataset as
-JSON-stat. Registry entries with ``ingest`` set (e.g. GISCO boundaries) are files
+JSON-stat, or the slice set by its ``ingest_filter`` when the API refuses the whole
+dataset (413). Registry entries with ``ingest`` set (e.g. GISCO boundaries) are files
 stored as they are, from their probe URL. Run by the Ingest workflow, which keeps the
 store as release assets. A source that fails does not stop the others; the run fails
 at the end, after the others are stored.
@@ -30,7 +31,8 @@ RETRY_STATUS = {429, 500, 502, 503, 504}
 def dataset_url(entry: SourceEntry) -> str:
     if entry.ingest:
         return entry.probe_url
-    return entry.probe_url.split("?")[0] + "?format=JSON&lang=EN"
+    url = entry.probe_url.split("?")[0] + "?format=JSON&lang=EN"
+    return f"{url}&{entry.ingest_filter}" if entry.ingest_filter else url
 
 
 def _check(entry: SourceEntry, data: bytes) -> None:

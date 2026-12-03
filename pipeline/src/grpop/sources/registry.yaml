@@ -572,9 +572,14 @@ sources:
     access: api
     probe_kind: eurostat_jsonstat
     probe_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/proj_25naasmr?format=JSON&lang=EN&geo=EL&projection=BSL&sex=F&age=Y80&lastTimePeriod=1
+    ingest_filter: geo=EL
     licence: eurostat
     used_for: [simulator_reproduction_test]
     phase: 2
+    notes: >-
+      Ingested for Greece only: the API answered the whole dataset with 413 Request
+      Entity Too Large in Ingest run 46778558326 (2026-12-02), and cohort.py reads
+      Greece only.
     verification: {status: verified, checked_at: 2026-10-10, evidence: 'Source probe run 38082354226: HTTP 200, JSON-stat with the latest Greek baseline value, dataset updated 2026-06-11; confirms the code exists'}
 
   - id: eurostat_proj_25nanmig
@@ -1008,7 +1013,7 @@ sources:
     title_el: "Φυσική κίνηση πληθυσμού, 2025 (ανακοίνωση της 1ης Οκτωβρίου 2026)"
     access: pdf
     probe_kind: http
-    probe_url: https://www.statistics.gr/el/statistics?p_p_id=documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&p_p_col_id=column-2&p_p_col_count=4&p_p_col_pos=1&_documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN_javax.faces.resource=document&_documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN_ln=downloadResources&_documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN_documentID=602115&_documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN_locale=el
+    probe_url: https://www.statistics.gr/el/statistics?p_p_id=documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_cacheability=cacheLevelPage&p_p_col_id=column-2&p_p_col_count=4&p_p_col_pos=1&_documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN_javax.faces.resource=document&_documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN_ln=downloadResources&_documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN_documentID=603182&_documents_WAR_publicationsportlet_INSTANCE_qDQ8fBKKo4lN_locale=el
     ingest: pdf
     licence: elstat
     used_for: [births, deaths, natural_change, reconciliation]
@@ -1017,5 +1022,7 @@ sources:
       The only file on the SPO03/2025 publication page besides monthly provisional
       births (checked 2026-10-06); the 2025 xlsx tables are not out yet. One entry per
       edition: each year's release has its own documentID. parse/elstat_pdf.py reads
-      Tables 1 and 2 only (counts, never the % columns or the prose).
-    verification: {status: verified, checked_at: 2026-10-06, evidence: 'Source probe run 37475442497: HTTP 200, application/pdf (834915 bytes, the size of the release parsed in Δ8a)'}
+      Tables 1 and 2 only (counts, never the % columns or the prose). ELSTAT moved
+      this release from documentID 602115 (404 in Ingest from 2026-10-27) to 603182;
+      the file is byte-identical (sha256 7d465036f42c…, checked 2026-12-02).
+    verification: {status: verified, checked_at: 2026-12-02, evidence: 'Source probe run 46976475885: HTTP 200, application/pdf (834915 bytes, the size of the release parsed in Δ8a) at documentID 603182'}

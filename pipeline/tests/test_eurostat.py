@@ -45,6 +45,11 @@ def test_download_url_is_whole_dataset():
     assert "geo=" not in url
 
 
+def test_download_url_keeps_ingest_filter():
+    entry = ENTRY.model_copy(update={"ingest_filter": "geo=EL"})
+    assert eurostat.dataset_url(entry).endswith("/demo_find?format=JSON&lang=EN&geo=EL")
+
+
 def test_retries_network_errors_and_5xx_then_succeeds():
     c, seen = client(
         [httpx.ConnectError("down"), httpx.Response(503), httpx.Response(200, content=b"ok")]

@@ -20,6 +20,7 @@ function cssVars(flat) {
 export function css(modes = resolve()) {
   const { light } = modes;
   const font = `"${light["font-family"]}", ${light["font-fallback"]}`;
+  const heading = `"${light["font-family-heading"]}", ${light["font-fallback-heading"]}`;
   const changed = (mode) =>
     Object.fromEntries(
       Object.entries(modes[mode]).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(light[k])),
@@ -29,7 +30,7 @@ export function css(modes = resolve()) {
   const dark = changed("dark");
   return [
     "/* Generated from design/tokens.json by src/build.js. Do not edit. */",
-    block(":root", { ...light, "font-stack": font }),
+    block(":root", { ...light, "font-stack": font, "font-stack-heading": heading }),
     `@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])', dark, "  ")}\n}`,
     block(':root[data-theme="dark"]', dark),
     `@media print {\n${block(":root", changed("print"), "  ")}\n}`,
@@ -60,6 +61,7 @@ export function brand(mode, modes = resolve()) {
       .map(([k, v]) => [k.slice("color-".length), hex(v)]),
   );
   const family = flat["font-family"];
+  const heading = flat["font-family-heading"];
   return JSON.stringify(
     {
       color: {
@@ -69,9 +71,9 @@ export function brand(mode, modes = resolve()) {
         primary: "accent",
       },
       typography: {
-        fonts: [{ family, source: "google" }],
+        fonts: [family, heading].map((f) => ({ family: f, source: "google" })),
         base: { family },
-        headings: { family },
+        headings: { family: heading },
       },
     },
     null,

@@ -5,7 +5,7 @@ Quarto website (ADR 0005, layer L6): it reads the data product and computes noth
 | File | What it does |
 |---|---|
 | `_quarto.yml` | Quarto project: website, Greek, menu, pre-render steps (brand files, generated pages), the shortcodes, the pages to render |
-| `_tier.md` | The review-tier notice every page includes |
+| `_tier.md` | The review-tier line every page includes under its title |
 | `_quarto-wrong.yml` | Profile `wrong`: adds the deliberately wrong pages of `test/` to the render list, for the `Build` workflow |
 | `catalog.json` | Page text of the generated pages: Greek title, data product file, sex and age of each indicator page; the areas compared and their labels; the home page's indicators; the life table files and the ages whose probability of dying the mortality page quotes; the geometry whose regions get a page and the tile layout; the projection files and the Greek name of each scenario, and the life expectancy files (observed by age, the UN's, ours) with the names of our scenarios |
 | `errata.qmd` | Διορθώσεις (errata): every correction with its date (none yet) |
@@ -15,5 +15,5 @@ Quarto website (ADR 0005, layer L6): it reads the data product and computes noth
 | `package.json` | Package manifest: script `test`; d3-dsv (CSV), js-yaml (definitions and registry), jsdom (charts drawn at render time); Playwright and axe for `test/axe.spec.js` |
 | `playwright.config.js` | Runs `test/*.spec.js` (axe) on the rendered `_site` |
 | `src` | The gateway to the data product: see `src/CONTEXT.md` |
-| `styles.css` | Shows each chart in the mode (light or dark) the page is in |
+| `styles.css` | Layout and type of the site from the design tokens (`_brand/tokens.css`): the header, the review-tier line, headline values, indicator cards, chart sizes (a legend keeps its size, a map its width) and each chart in the mode (light or dark) the page is in |
 | `test` | Unit tests and the deliberately wrong pages: see `test/CONTEXT.md` |

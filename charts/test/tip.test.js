@@ -2,7 +2,7 @@
 // status and source, all taken from the row. Runs over the gallery's illustrative rows.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { TEXT, tip } from "../src/chart.js";
+import { TEXT, spans, tip } from "../src/chart.js";
 import { CHARTS } from "../visual/gallery.js";
 import { document, row, tokens } from "./rows.js";
 
@@ -27,3 +27,8 @@ for (const [name, [type, rows, spec]] of Object.entries(CHARTS))
       assert.ok(natures.some((n) => t.includes(n)) && statuses.some((x) => t.includes(x)), t);
     }
   });
+
+test("breaks in consecutive years are one span", () => {
+  assert.deepEqual(spans(["2011", "2014", "2015", "2016", "2020"]), ["2011", "2014–2016", "2020"]);
+  assert.deepEqual(spans(["2020-01", "2020-02"]), ["2020-01", "2020-02"]); // only years join
+});

@@ -20,15 +20,28 @@ const DEFS = Object.fromEntries(yaml.load(read("pipeline/src/grpop/definitions.y
 const collapsed = (title, body) => `<details class="kh-guide"><summary>${title}</summary>\n\n${body}\n</details>\n\n`;
 const list = new Intl.ListFormat("el", { type: "conjunction" });
 
-/** A chart with its explanation in plain words above it (texts.yaml charts.<kind>). */
+// Kinds of chart drawn at the text's width; the others (charts over time) run wider.
+const NARROW = new Set(["choropleth", "symbols", "tiles", "lexis"]);
+
+/**
+ * A chart, then its explanation in plain words (texts.yaml charts.<kind>): the finding
+ * and the data first, how to read them after.
+ */
 function explained(kind, path, vars = {}, after = "") {
   if (!TEXTS.charts[kind]) throw new Error(`texts.yaml: no explanation of the chart ${kind}`);
   const text = TEXTS.charts[kind].replace(/\{(\w+)\}/g, (_, k) => {
     if (vars[k] === undefined) throw new Error(`texts.yaml charts.${kind}: nothing fills {${k}}`);
     return vars[k];
   });
-  return `::: {.callout-note title="Τι δείχνει το διάγραμμα"}\n${text}${after}:::\n\n{{< chart ${path} >}}\n`;
+  const chart = NARROW.has(kind) ? `{{< chart ${path} >}}\n` : `::: {.column-body-outset}\n{{< chart ${path} >}}\n:::\n`;
+  return `${chart}\n::: {.kh-about}\n**Τι δείχνει το διάγραμμα.** ${text}${after}:::\n`;
 }
+
+/** Headline values: the first large (the focus), the others beside it; [value, label] each. */
+const kpis = (items) =>
+  ":::: {.kh-kpis}\n" +
+  items.map(([value, label], i) => `::: {.kh-kpi${i ? "" : " .kh-focus"}}\n[${value}]{.kh-kpi-value}\n[${label}]{.kh-kpi-label}\n:::\n`).join("") +
+  "::::\n\n";
 
 /** The periods with a central value for geo, sex and age, sorted. */
 const periods = (rows, geo, sex = "total", age = "total") =>
@@ -65,7 +78,8 @@ function regional(dir, catalog, { name, title, sex = "total", age = "total" }, n
       period,
       focus: null,
       geometry: catalog.regions.geometry,
-      title: `${title}: Περιφέρειες, ${period}`,
+      title: "{range}",
+      subtitle: `${title}: Περιφέρειες, ${period}`,
     }),
   };
   if (!count)
@@ -78,8 +92,10 @@ function regional(dir, catalog, { name, title, sex = "total", age = "total" }, n
       title: `${title}: Περιφέρειες και ${catalog.areas.EL}`,
     });
   const charts = Object.entries(files).map(([path, spec]) => explained(JSON.parse(spec).type, path, { indicator: title }));
+  // the map beside the tile grid, which shows every region at the same size
+  const side = charts.length > 1 ? `:::: {.columns .column-page}\n${charts.map((c) => `::: {.column width="50%"}\n${c}:::\n`).join("")}::::\n` : charts.join("\n");
   return {
-    text: `## Περιφέρειες\n\n${TEXTS.pages.regional}\n${charts.join("\n")}\n[Η σελίδα κάθε Περιφέρειας](../regions/index.qmd)\n`,
+    text: `## Περιφέρειες\n\n${TEXTS.pages.regional}\n${side}\n[Η σελίδα κάθε Περιφέρειας](../regions/index.qmd)\n`,
     files,
   };
 }
@@ -96,7 +112,7 @@ function indicator(dir, catalog, manifest, names, item) {
   const drawn = count ? ["EL"] : areas;
   const facts = areas
     .filter((g) => latest(rows, g, sex, age) === period)
-    .map((g) => `- ${catalog.areas[g]}: ${fact(name, g, period, sex, age)}`);
+    .map((g) => [fact(name, g, period, sex, age), `${catalog.areas[g]}, ${period}`]);
   const spec = {
     type: "line",
     data: name,
@@ -104,7 +120,8 @@ function indicator(dir, catalog, manifest, names, item) {
     sex,
     age,
     focus: "EL",
-    title: `${title}: ${drawn.map((g) => catalog.areas[g]).join(", ")}`,
+    title: "{focus}",
+    subtitle: `${title}: ${drawn.map((g) => catalog.areas[g]).join(", ")}`,
     labels: Object.fromEntries(drawn.map((g) => [g, catalog.areas[g]])),
   };
   const text = TEXTS.indicators[name];
@@ -113,7 +130,7 @@ function indicator(dir, catalog, manifest, names, item) {
   const regions = manifest[`${name}_regional`] ? regional(dir, catalog, item, names) : { text: "", files: {} };
   const page =
     front(title) +
-    `Η πιο πρόσφατη τιμή για την Ελλάδα είναι του ${period}:\n\n${facts.join("\n")}\n\n` +
+    kpis(facts) +
     explained(
       count ? "line_alone" : "line",
       `indicators/${name}.json`,
@@ -144,7 +161,7 @@ function region(dir, catalog, manifest, { geo_code: geo, name }) {
     const alone = rows[0].unit === "persons";
     const geos = alone ? [geo] : [geo, "EL"];
     const labels = { [geo]: name, EL: catalog.areas.EL };
-    files[path] = json({ type: "line", data, geo: geos, sex, age, focus: geo, title: `${title}: ${geos.map((g) => labels[g]).join(", ")}`, labels });
+    files[path] = json({ type: "line", data, geo: geos, sex, age, focus: geo, title: "{focus}", subtitle: `${title}: ${geos.map((g) => labels[g]).join(", ")}`, labels });
     parts.push(
       `## ${title}\n\n${period}: ${fact(data, geo, period, sex, age)}${el}. ` +
         `[Όλες οι χώρες](../indicators/${n}.qmd)\n\n` +
@@ -215,7 +232,8 @@ function projections(dir, catalog) {
       data: europop,
       geo: ["EL"],
       age: "total",
-      title: `Πληθυσμός: ${EL}, EUROPOP2025, βασική προβολή και σενάρια`,
+      title: "{focus}",
+      subtitle: `Πληθυσμός: ${EL}, EUROPOP2025, βασική προβολή και σενάρια`,
       labels: { EL, ...scenarios },
     }),
     "projections/wpp.json": json({
@@ -223,7 +241,8 @@ function projections(dir, catalog) {
       data: wpp,
       geo: ["EL"],
       age: "total",
-      title: `Πληθυσμός: ${EL}, UN WPP 2024, διάμεσος με διαστήματα 80% και 95%`,
+      title: "{focus}",
+      subtitle: `Πληθυσμός: ${EL}, UN WPP 2024, διάμεσος με διαστήματα 80% και 95%`,
       labels: { EL },
     }),
     "projections.qmd":
@@ -269,7 +288,8 @@ function lifeExpectancy(dir, catalog, files) {
         geo: ["EL"],
         sex,
         age,
-        title: `Προσδόκιμο ζωής ${AT_EL[age]}, ${SEX_EL[sex]}: ${EL}, παρατήρηση, UN WPP 2024 και σενάριο τάσης`,
+        title: "{focus}",
+        subtitle: `Προσδόκιμο ζωής ${AT_EL[age]}, ${SEX_EL[sex]}: ${EL}, παρατήρηση, UN WPP 2024 και σενάριο τάσης`,
         labels: { EL, [wpp]: "ΟΗΕ", ...scenarios },
       });
       text += `\n## ${SEX_EL[sex][0].toUpperCase()}${SEX_EL[sex].slice(1)}, ${AT_EL[age]}\n\n` + explained("life_expectancy", path);
@@ -279,14 +299,17 @@ function lifeExpectancy(dir, catalog, files) {
 
 function home(dir, catalog) {
   const byName = Object.fromEntries(catalog.indicators.map((i) => [i.name, i]));
-  const lines = catalog.home.map((name) => {
+  const values = catalog.home.map((name) => {
     const period = latest(load(dir, name), "EL");
-    return `- [${byName[name].title}](indicators/${name}.qmd), ${period}: ${fact(name, "EL", period, "total", "total")}`;
+    return [fact(name, "EL", period, "total", "total"), `[${byName[name].title}](indicators/${name}.qmd), ${period}`];
   });
+  // the first indicator's chart, drawn from the spec of its own page
+  const [first] = catalog.home;
   return (
     front("Κοόρτες: η δημογραφία της Ελλάδας") +
     `${TEXTS.pages.home}\n` +
-    `${lines.join("\n")}\n\n` +
+    kpis(values) +
+    `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n` +
     TEXTS.pages.home_after
   );
 }
@@ -326,12 +349,15 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
   const features = geometry(dir, catalog.regions.geometry).features.map((f) => f.properties);
   const names = Object.fromEntries(features.map((p) => [p.geo_code, p.name]));
   const files = Object.assign({}, ...catalog.indicators.map((item) => indicator(dir, catalog, manifest, names, item)));
+  const card = ({ name, title, sex = "total", age = "total" }) => {
+    const period = latest(load(dir, name), "EL", sex, age);
+    return `::: {.kh-card}\n[${title}](${name}.qmd)\n\n[${fact(name, "EL", period, sex, age)}]{.kh-kpi-value}\n[${catalog.areas.EL}, ${period}]{.kh-kpi-label}\n:::\n`;
+  };
   files["indicators/index.qmd"] =
     front("Δείκτες") +
     `${TEXTS.pages.indicators}\n` +
-    catalog.indicators.map((i) => `- [${i.title}](${i.name}.qmd)`).join("\n") +
-    (catalog.life_table ? "\n- [Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)" : "") +
-    "\n";
+    `:::: {.kh-cards}\n${catalog.indicators.map(card).join("")}::::\n` +
+    (catalog.life_table ? "\n[Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)\n" : "");
   Object.assign(files, regions(dir, catalog, manifest, features), projections(dir, catalog));
   if (catalog.life_table) Object.assign(files, mortality(dir, catalog));
   files["index.qmd"] = home(dir, catalog);

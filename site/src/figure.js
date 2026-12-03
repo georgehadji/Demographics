@@ -99,12 +99,11 @@ export function chart(dir, spec) {
     const l = LABELS[(rest.locale ?? "el").slice(0, 2)];
     const href = `data:text/csv;charset=utf-8,${encodeURIComponent(light.csv)}`;
     const svg = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(light.svg)}`;
-    const summary = light.alt.startsWith(`${rest.title}. `) ? light.alt.slice(rest.title.length + 2) : light.alt;
     return [
-      `<div class="kh-chart">`,
+      `<div class="kh-chart kh-${type}">`,
       `<div class="kh-light">${light.figure.outerHTML}</div>`,
       `<div class="kh-dark">${dark.figure.outerHTML}</div>`,
-      `<p class="kh-summary"><strong>${l.summary}:</strong> ${escape(summary)}</p>`,
+      `<details class="kh-summary"><summary>${l.summary}</summary><p>${escape(light.summary)}</p></details>`,
       `<details><summary>${l.table}</summary>${light.table.outerHTML}</details>`,
       panel(rows, l, TEXT[(rest.locale ?? "el").slice(0, 2)]),
       `<p><a download="${escape(files.join("+"))}.csv" href="${href}">${l.csv}</a> · <a download="${escape(files.join("+"))}.svg" href="${svg}">${l.svg}</a></p>`,

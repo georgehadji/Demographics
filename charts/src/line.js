@@ -4,6 +4,8 @@
 // a comparator runs through it, since aggregates such as the EU-27 inherit the breaks
 // of every member state and would fall apart. Every break carries the footnote mark. A scenario is its own series (an area's scenarios share colour and dash
 // and are told apart by their labels) and starts at the area's last value before it.
+// With more than two scenarios, the two that end highest and lowest stay in full colour
+// and the rest recede, so the range is read first and every line is still there.
 // Where the grammar asks for bands and the rows carry interval bounds, the chart is a
 // fan chart: 95% and 80% bands open from the last value before them, and a thin rule
 // marks the focus' last observation.
@@ -67,7 +69,7 @@ function scenarioStart(part, rows, gaps) {
  * that start; `facet` adds fx/fy channels in small multiples; `gaps` cuts the line at a
  * break in series (the focus' line, not a comparator's).
  */
-export function seriesMarks(part, rows, { color, width, tokens, facet = {}, gaps = true, title }) {
+export function seriesMarks(part, rows, { color, width, tokens, facet = {}, gaps = true, title, opacity = 1 }) {
   const parts = segments(part, gaps);
   const from = scenarioStart(part, rows, gaps);
   if (from) parts[0].rows.unshift(from);
@@ -78,6 +80,7 @@ export function seriesMarks(part, rows, { color, width, tokens, facet = {}, gaps
       ...at,
       stroke: color(seg.nature),
       strokeWidth: width,
+      strokeOpacity: opacity,
       strokeDasharray: dash ? tokens[dash] : null,
       strokeLinecap: "round",
     });
@@ -139,6 +142,7 @@ function draw(all, s, options) {
   const under = [Plot.gridY({ stroke: tokens["color-gridline"], strokeOpacity: 1 })];
   const marks = [];
   const labels = [];
+  const receded = recededScenarios(series);
   for (const [key, part] of series) {
     const focus = part[0].geo_code === s.focus;
     const base = focus ? tokens["color-accent"] : tokens["color-comparator"];
@@ -147,11 +151,13 @@ function draw(all, s, options) {
     const gaps = part[0].geo_code === s.focus;
     const from = scenarioStart(part, rows, gaps);
     under.push(...bands(part, all.filter((r) => r.interval && seriesKey(r) === key), color, tokens, from));
-    marks.push(...seriesMarks(part, rows, { color, width, tokens, gaps: part[0].geo_code === s.focus, title: (r) => tip(s, r) }));
+    const back = receded.has(key);
+    const opacity = back ? tokens["opacity-receded"] : 1;
+    marks.push(...seriesMarks(part, rows, { color, width, tokens, gaps: part[0].geo_code === s.focus, title: (r) => tip(s, r), opacity }));
     const end = byPeriod(part.filter((r) => r.value !== null)).at(-1);
     if (end) {
       const name = seriesName(s, end);
-      labels.push({ x: date(end.period), y: end.value, name, fill: focus ? color(end.nature) : tokens["color-text-muted"] });
+      labels.push({ x: date(end.period), y: end.value, name, fill: focus && !back ? color(end.nature) : tokens["color-text-muted"] });
     }
   }
   let domain = {};
@@ -194,6 +200,16 @@ function dodge(labels, x, y) {
   }
   const shift = Math.max(0, ...placed.map((l) => l.px - bottom));
   return placed.map(({ px, ...l }) => ({ ...l, y: y.invert(px - shift) }));
+}
+
+/** Keys of the scenarios that recede: all but the two ending highest and lowest, when there are more than two. */
+export function recededScenarios(series) {
+  const ends = [...series]
+    .filter(([, part]) => part[0].scenario_id)
+    .map(([key, part]) => [key, byPeriod(part.filter((r) => r.value !== null)).at(-1)?.value])
+    .filter(([, v]) => v !== undefined)
+    .sort((a, b) => a[1] - b[1]);
+  return new Set(ends.length > 2 ? ends.slice(1, -1).map(([key]) => key) : []);
 }
 
 export const line = compose(draw);

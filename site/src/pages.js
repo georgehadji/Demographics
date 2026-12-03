@@ -11,9 +11,11 @@ import { CHANGELOG, CITATION, DEFINITIONS, DOI, latestRelease, REGISTRY, SITE_UR
 
 const ROOT = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
-// the description is what search results and link previews (Open Graph) show; JSON quotes it for YAML
-const front = (title, description) =>
-  `---\ntitle: ${JSON.stringify(title)}\n${description ? `description: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n` : ""}---\n\n{{< include /_tier.md >}}\n\n`;
+// the description is what search results and link previews (Open Graph) show; JSON quotes it for YAML.
+// A page without its own takes the site's (Quarto writes no meta description otherwise).
+const SITE_DESCRIPTION = yaml.load(read("site/_quarto.yml")).website.description;
+const front = (title, description = SITE_DESCRIPTION) =>
+  `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n---\n\n{{< include /_tier.md >}}\n\n`;
 const anchor = (definitionId) => definitionId.replace(/[^a-z0-9]+/g, "-");
 /** The explanatory text of the pages (texts.yaml). */
 export const TEXTS = yaml.load(read("site/texts.yaml"));

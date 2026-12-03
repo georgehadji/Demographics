@@ -258,3 +258,10 @@ test("an indicator page describes itself for search results and link previews", 
   const [, description] = page.match(/^---\ntitle: "Πληθυσμός"\ndescription: (".+")\n---\n/);
   assert.match(JSON.parse(description), /^Ο μόνιμος πληθυσμός/);
 });
+
+test("every page has a description for search results and link previews, its own or the site's", () => {
+  const files = pages(DIR, CATALOG);
+  for (const [name, text] of Object.entries(files))
+    if (name.endsWith(".qmd")) assert.match(text, /^---\ntitle: .+\ndescription: ".+"\n---\n/, name);
+  assert.match(files["index.qmd"], /description: "Ανοιχτό παρατηρητήριο/);
+});

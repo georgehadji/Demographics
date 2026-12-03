@@ -25,7 +25,7 @@ Quarto website (ADR 0005, layer L6): it reads the data product and computes noth
 | `package.json` | Package manifest: script `test`; d3-dsv (CSV), js-yaml (definitions and registry), jsdom (charts drawn at render time); Playwright and axe for `test/axe.spec.js` and `npm run og` |
 | `playwright.config.js` | Runs `test/*.spec.js` (axe) on the rendered `_site` |
 | `src` | The gateway to the data product: see `src/CONTEXT.md` |
-| `styles.css` | Layout and type of the site from the design tokens (`_brand/tokens.css`): the header, the review-tier line, headline values, indicator cards, the home page's hero and cohort finder, the chapters (a chart sticky beside its scrolling text), chart sizes (a legend keeps its size, a map its width) and each chart in the mode (light or dark) the page is in |
+| `styles.css` | Layout and type of the site from the design tokens (`_brand/tokens.css`): the header, the review-tier line, headline values, indicator cards, the home page's hero and cohort finder, the chapters (a chart sticky beside its scrolling text), one focus ring for every control, and the motion (page-to-page cross-fade, a chapter's text rising into view; none with reduced motion), chart sizes (a legend keeps its size, a map its width) and each chart in the mode (light or dark) the page is in |
 | `test` | Unit tests and the deliberately wrong pages: see `test/CONTEXT.md` |
 
 ## Rules for working here

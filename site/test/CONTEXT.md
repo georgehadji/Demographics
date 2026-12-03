@@ -2,7 +2,7 @@
 
 | File | What it does |
 |---|---|
-| `axe.spec.js` | Playwright + axe (WCAG 2.2 A/AA) on one rendered page of each kind, light and dark, and the keyboard opening a chart's data table and source panel; run by the `Build` workflow after the render |
+| `axe.spec.js` | Playwright + axe (WCAG 2.2 A/AA) on one rendered page of each kind, light and dark, the keyboard opening a chart's data table and source panel, the focus ring, and the motion (none with reduced motion, no chapter text left faded); run by the `Build` workflow after the render |
 | `search.test.js` | The search index without the charts' figures and tables, on a hand-written page |
 | `cohort.test.js` | The cohort finder on a minimal product: every single-age cohort of the latest year with its count now and in the projected year, the open class and scenarios left out; the browser script filling the sentence in jsdom |
 | `csp.test.js` | The security headers of `vercel.json`, and the content security policy that lists the hashes of the inline scripts and handlers, not JSON or external scripts |

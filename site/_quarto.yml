@@ -22,6 +22,7 @@ project:
     - index.qmd
     - indicators/*.qmd
     - regions/*.qmd
+    - chapters/*.qmd
     - projections.qmd
     - life-expectancy.qmd
     - definitions.qmd
@@ -46,6 +47,8 @@ website:
     left:
       - href: index.qmd
         text: Αρχική
+      - href: chapters/index.qmd
+        text: Κεφάλαια
       - href: indicators/index.qmd
         text: Δείκτες
       - href: regions/index.qmd

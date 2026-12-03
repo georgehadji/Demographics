@@ -266,3 +266,44 @@ h1, h2, h3, .title {
   background: var(--bs-tertiary-bg);
   font-weight: 600;
 }
+
+/* A chapter: each step's text scrolls past its chart, which stays in place (sticky)
+   until the step ends and the next step's chart takes its place. No script. On a narrow
+   screen the text and the chart follow each other. */
+.kh-story {
+  margin: var(--space-8) 0;
+}
+.kh-step {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+.kh-step + .kh-step {
+  border-top: 1px solid var(--bs-border-color);
+}
+.kh-step-text {
+  /* room to scroll while the chart stays */
+  padding-block: var(--space-8) 40vh;
+  max-width: var(--font-measure);
+}
+.kh-step-text h2 {
+  margin-top: 0;
+  font-size: var(--font-size-title);
+}
+.kh-step-chart {
+  position: sticky;
+  top: calc(var(--space-8) + 3rem);
+  padding-block: var(--space-6);
+}
+@media (max-width: 991.98px) {
+  .kh-step {
+    display: block;
+  }
+  .kh-step-text {
+    padding-block: var(--space-6) 0;
+  }
+  .kh-step-chart {
+    position: static;
+  }
+}

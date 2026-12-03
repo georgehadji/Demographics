@@ -385,6 +385,49 @@ function home(dir, catalog) {
   return files;
 }
 
+/**
+ * The chapters (catalog.json chapters): a story per chapter in which the text scrolls
+ * past a chart that stays in place until the next step's chart replaces it (styles.css,
+ * no script). Each step is an indicator: its own chart spec, what it shows (the first
+ * section of its texts.yaml text, the one home of that prose) and its first and latest
+ * value for Greece. The chapter's own prose is texts.yaml chapters.<name>.
+ */
+function chapters(dir, catalog) {
+  const t = TEXTS.chapters;
+  const byName = Object.fromEntries(catalog.indicators.map((i) => [i.name, i]));
+  const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? `{${k}}`);
+  // an indicator page's links are relative to indicators/
+  const relink = (text) => text.replace(/\]\(([a-z0-9_]+\.qmd)\)/g, "](../indicators/$1)");
+  const step = (name) => {
+    const item = byName[name];
+    if (!item) throw new Error(`catalog.json chapters: ${name} is not an indicator`);
+    const { sex = "total", age = "total" } = item;
+    const shows = TEXTS.indicators[name]?.match(/## Τι δείχνει\n\n([\s\S]*?)\n\n##/)?.[1];
+    if (!shows) throw new Error(`texts.yaml indicators.${name}: no "Τι δείχνει" section`);
+    const years = periods(load(dir, name), "EL", sex, age);
+    const line = fill(t.line, {
+      first: years[0],
+      first_value: fact(name, "EL", years[0], sex, age),
+      last: years.at(-1),
+      last_value: fact(name, "EL", years.at(-1), sex, age),
+    });
+    return (
+      // the section answers its heading «Τι δείχνει» ("Τη διαφορά…"); on its own it says so
+      `:::: {.kh-step}\n::: {.kh-step-text}\n## [${item.title}](../indicators/${name}.qmd)\n\nΔείχνει ${shows[0].toLocaleLowerCase("el")}${relink(shows.slice(1))}\n\n${line}\n:::\n` +
+      `::: {.kh-step-chart}\n{{< chart indicators/${name}.json >}}\n:::\n::::\n`
+    );
+  };
+  const files = {};
+  for (const { name, title, steps } of catalog.chapters) {
+    const c = t[name];
+    if (!c) throw new Error(`texts.yaml chapters.${name}: missing`);
+    files[`chapters/${name}.qmd`] = front(title, c.description) + `${c.intro}\n::::: {.kh-story .column-page}\n${steps.map(step).join("")}:::::\n\n${c.after}`;
+  }
+  files["chapters/index.qmd"] =
+    front("Κεφάλαια") + `${t.index}\n` + catalog.chapters.map(({ name, title }) => `- [${title}](${name}.qmd): ${t[name].description}\n`).join("");
+  return files;
+}
+
 /** The newest data release, its DOI and the changelog (texts.yaml pages.release). */
 const release = () => {
   const { version, date } = latestRelease();
@@ -439,6 +482,7 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
   Object.assign(files, regions(dir, catalog, manifest, features), projections(dir, catalog));
   if (catalog.life_table) Object.assign(files, mortality(dir, catalog));
   Object.assign(files, home(dir, catalog));
+  if (catalog.chapters) Object.assign(files, chapters(dir, catalog));
   const { europop, wpp } = catalog.projections;
   const lifeTable = catalog.life_table ? [catalog.life_table.rate, catalog.life_table.probability] : [];
   files["definitions.qmd"] = definitions(dir, [...catalog.indicators.map((i) => i.name), europop, wpp, ...lifeTable]);

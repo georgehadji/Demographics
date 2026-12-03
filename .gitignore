@@ -22,6 +22,8 @@ site/render.log
 site/index.qmd
 site/indicators/
 site/regions/
+site/chapters/
+site/home-pyramid.json
 site/projections/
 site/projections.qmd
 site/definitions.qmd

@@ -1,8 +1,13 @@
 {
-  "_comment": "Pages the site makes from the data product (src/pages.js): Greek title of each indicator page, the data product file it reads, its sex and age, and the areas compared; the home page's hero (a pyramid of the observed population file at its latest year against the projected file at `year`, and the cohort finder over both); the life table files and the ages whose probability of dying the mortality page quotes; the map geometry whose regions get a page (names from GISCO) and the tile layout of data/reference; the projection files and the Greek name of each scenario_id. Page text only; every value comes from the data product.",
+  "_comment": "Pages the site makes from the data product (src/pages.js): Greek title of each indicator page, the data product file it reads, its sex and age, and the areas compared; the home page's hero (a pyramid of the observed population file at its latest year against the projected file at `year`, and the cohort finder over both); the chapters, each a story of indicators in order (`steps`); the life table files and the ages whose probability of dying the mortality page quotes; the map geometry whose regions get a page (names from GISCO) and the tile layout of data/reference; the projection files and the Greek name of each scenario_id. Page text only; every value comes from the data product.",
   "areas": { "EL": "Ελλάδα", "EU27_2020": "ΕΕ-27", "EU27_2020_MEDIAN": "Διάμεσος ΕΕ-27" },
   "home": ["population", "natural_change", "net_migration"],
   "hero": { "observed": "population", "projected": "population_projection", "year": "2050" },
+  "chapters": [
+    { "name": "births", "title": "Γεννήσεις", "steps": ["total_fertility_rate", "mean_age_first_birth", "crude_birth_rate"] },
+    { "name": "lives", "title": "Πόσο ζούμε", "steps": ["life_expectancy_0", "infant_mortality_rate", "life_expectancy_65"] },
+    { "name": "migration", "title": "Πώς αλλάζει ο πληθυσμός", "steps": ["natural_change", "net_migration", "crude_net_migration_rate"] }
+  ],
   "indicators": [
     { "name": "population", "title": "Πληθυσμός την 1η Ιανουαρίου" },
     { "name": "natural_change", "title": "Φυσική μεταβολή (γεννήσεις μείον θάνατοι)" },

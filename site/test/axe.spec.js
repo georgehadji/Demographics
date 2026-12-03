@@ -50,6 +50,8 @@ test("with reduced motion nothing moves; without it, a chapter's text ends fully
 // axe does not judge an SVG fill or an icon drawn as a CSS background image.
 for (const scheme of ["light", "dark"])
   test(`in ${scheme}, the map's regions and the theme toggle stand out from the page`, async ({ page }) => {
+    // no fill transition: mid-transition the fill computes to oklab(), not its final colour
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(new URL("regions/index.html", SITE).href);
     // Quarto opens in light whatever the system asks; its toggle switches the mode
     if (scheme === "dark") await page.evaluate(() => window.quartoToggleColorScheme());

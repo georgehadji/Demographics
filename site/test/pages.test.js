@@ -132,7 +132,10 @@ test("a region page compares the region with Greece, by its GISCO name; regions 
   // a count shows the region alone: beside the country's it would only show the country's scale
   assert.deepEqual([spec.focus, spec.geo, spec.labels.EL30], ["EL30", ["EL30"], "Αττική"]);
   assert.doesNotMatch(files["regions/EL43.qmd"], /fact/);
-  assert.match(files["regions/index.qmd"], /\[Αττική\]\(EL30\.qmd\)\n- \[Κρήτη\]\(EL43\.qmd\)/);
+  // the atlas, then a card per region in Greek order, its population where it has one
+  const index = files["regions/index.qmd"];
+  assert.match(index, /\{\{< locator geometry_el_nuts2 >\}\}\n\n::: \{\.kh-regions\}\n- \[Αττική\]\(EL30\.qmd\)<br>2024: \{\{< fact population_regional EL30 2024 total total >\}\}\n- \[Κρήτη\]\(EL43\.qmd\)\n:::/);
+  assert.match(page, /^\{\{< locator geometry_el_nuts2 EL30 >\}\}$/m);
 });
 
 test("a regional count gets proportional symbols; a regional rate a choropleth beside the tile grid", () => {

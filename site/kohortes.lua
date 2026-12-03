@@ -3,6 +3,7 @@
 -- and the render fails.
 --   {{< fact population EL 2024 >}}            optional sex and age after the period
 --   {{< chart fertility.json >}}       a spec relative to site/
+--   {{< locator geometry_el_nuts2 EL30 >}}   the regions as links; the focus is optional
 local cli = quarto.utils.resolve_path("src/cli.js")
 
 local function run(command, args)

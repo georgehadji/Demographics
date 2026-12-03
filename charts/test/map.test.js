@@ -1,7 +1,7 @@
 // Choropleth and proportional symbols on illustrative square "regions" (not GISCO data).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { choropleth, symbols } from "../src/map.js";
+import { choropleth, locator, symbols } from "../src/map.js";
 import { GEOMETRY } from "../visual/gallery.js";
 import { attr, document, marks, row, tokens } from "./rows.js";
 
@@ -98,4 +98,15 @@ test("a map title {range} states the highest and lowest region from the rows", (
   assert.match(title, /^Υψηλότερη τιμή: .+ · χαμηλότερη τιμή: .+ \(2024\)$/);
   assert.ok(alt.startsWith("Δείκτης: Περιφέρειες, 2024. "), alt);
   assert.ok(!summary.startsWith("Δείκτης"), summary);
+});
+
+test("a locator links every region to its page, named, with the focus apart", () => {
+  const svg = locator(GEOMETRY, { focus: "EL30", href: (id) => `${id}.html`, label: (id) => `name ${id}` }, { tokens, document });
+  const links = [...svg.querySelectorAll("a")];
+  assert.deepEqual(links.map((a) => a.getAttribute("href")).sort(), CODES.map((c) => `${c}.html`).sort());
+  for (const a of links) assert.match(a.querySelector("path").getAttribute("aria-label"), /^name EL/);
+  const focus = svg.querySelectorAll(".kh-focus a");
+  assert.equal(focus.length, 1);
+  assert.equal(focus[0].getAttribute("href"), "EL30.html");
+  assert.equal(svg.querySelectorAll(".kh-region a").length, CODES.length - 1);
 });

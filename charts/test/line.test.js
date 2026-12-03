@@ -113,7 +113,7 @@ test("a scenario starts at the area's last value before it", () => {
 
 test("title, subtitle and footer take the design font and colours", () => {
   const { style } = chart().figure;
-  assert.match(style.fontFamily, /Noto Sans/);
+  assert.match(style.fontFamily, /Commissioner/);
   assert.ok(style.background);
 });
 

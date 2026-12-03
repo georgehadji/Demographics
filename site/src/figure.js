@@ -1,7 +1,7 @@
 // A chart of the data product as HTML (ADR 0005, layer L6). Its rows come only through
 // product.js, the gateway; this module draws them with the charts/ types in jsdom. It is
 // loaded only for a chart: a fact needs neither jsdom nor the charts.
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { csvParse } from "d3-dsv";
 import { JSDOM } from "jsdom";
 import { hexTokens } from "../../design/src/build.js";
@@ -115,7 +115,15 @@ function closedSource(fig, label) {
   return fig.outerHTML;
 }
 
-export function chart(dir, spec, path = "chart.json") {
+// Where a chart's CSV and SVG files go (site/downloads/, copied to _site as a resource,
+// git-ignored), and the address they are served at.
+export const DOWNLOADS = new URL("../downloads/", import.meta.url);
+
+/**
+ * A chart from a JSON spec (see above); its CSV and its SVG file are written to `out`
+ * as <anchor>.csv and <anchor>.svg and linked from /downloads/, not inlined in the page.
+ */
+export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
   const { type, data, geo, sex = "total", age, ages, page = "", ...given } = spec;
   const draw = TYPES[type];
   if (!draw) throw new Error(`chart type ${type}: the site draws ${Object.keys(TYPES).join(", ")}`);
@@ -139,9 +147,12 @@ export function chart(dir, spec, path = "chart.json") {
     const modes = hexTokens();
     const [light, dark] = ["light", "dark"].map((m) => draw(rows, rest, { tokens: modes[m], document: window.document }));
     const l = LABELS[(rest.locale ?? "el").slice(0, 2)];
-    const href = `data:text/csv;charset=utf-8,${encodeURIComponent(light.csv)}`;
-    const svg = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(light.svg)}`;
     const id = anchorOf(path);
+    mkdirSync(out, { recursive: true });
+    writeFileSync(new URL(`${id}.csv`, out), light.csv);
+    writeFileSync(new URL(`${id}.svg`, out), light.svg);
+    const href = `/downloads/${id}.csv`;
+    const svg = `/downloads/${id}.svg`;
     const t = TEXT[(rest.locale ?? "el").slice(0, 2)];
     return [
       `<div class="kh-chart kh-${type}" id="${id}">`,

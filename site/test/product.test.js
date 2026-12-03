@@ -5,8 +5,9 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { chart } from "../src/figure.js";
+import { chart as draw } from "../src/figure.js";
 import { fact, load, PROVENANCE } from "../src/product.js";
 
 const HEADER =
@@ -30,6 +31,9 @@ const FILES = {
 // a derived indicator carries the official value's decimals in the manifest
 const DECIMALS = { rounded: 1 };
 const DIR = mkdtempSync(join(tmpdir(), "kohortes-"));
+// a chart writes its CSV and SVG files here, not into site/downloads
+const OUT = pathToFileURL(mkdtempSync(join(tmpdir(), "kohortes-downloads-")) + "/");
+const chart = (dir, spec, path) => draw(dir, spec, path, OUT);
 const manifest = {};
 for (const [name, rows] of Object.entries(FILES)) {
   const text = [HEADER, ...rows].join("\n") + "\n";
@@ -76,14 +80,18 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   assert.match(html, /class="kh-light"/);
   assert.match(html, /class="kh-dark"/);
   assert.match(html, /<details><summary>Πίνακας δεδομένων<\/summary><table>/);
-  assert.match(html, /download="population.csv" href="data:text\/csv/);
-  const [, svg] = html.match(/download="population.svg" href="data:image\/svg\+xml;charset=utf-8,([^"]+)">Λήψη SVG</);
-  assert.ok(decodeURIComponent(svg).startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
+  // the CSV and the SVG are files beside the site, named by the chart's anchor, not inlined
+  assert.match(html, /download="population.csv" href="\/downloads\/fig-chart.csv">Λήψη CSV</);
+  assert.match(html, /download="population.svg" href="\/downloads\/fig-chart.svg">Λήψη SVG</);
+  assert.doesNotMatch(html, /href="data:/);
+  const svg = readFileSync(new URL("fig-chart.svg", OUT), "utf8");
+  assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
+  assert.match(readFileSync(new URL("fig-chart.csv", OUT), "utf8"), /^metric,/);
   // the source under each figure is closed until the reader opens it; the SVG file keeps it open
   const closed = html.match(/<figcaption[^>]*><details class="kh-source"><summary>Πηγή<\/summary>Eurostat · demo_pjan · έκδοση 2026-09-15/g);
   assert.equal(closed?.length, 2);
   assert.doesNotMatch(html, /<details class="kh-source" open/);
-  assert.match(decodeURIComponent(svg), /Πηγή: Eurostat/);
+  assert.match(svg, /Πηγή: Eurostat/);
   // the alt text in view, after the figure and without the title
   assert.match(html, /<\/div><details class="kh-summary"><summary>Σε αριθμούς<\/summary><p>Ελλάδα: από [^<]+\.<\/p><\/details>/);
   assert.throws(() => chart(DIR, { type: "pie", data: "population", geo: ["EL"], title: "x" }), /the site draws line/);
@@ -141,4 +149,16 @@ test("text and data URLs are escaped, and only https URLs become links", async (
   assert.equal(escape(`<a href="x" onclick='y'>&`), "&#60;a href=&#34;x&#34; onclick=&#39;y&#39;&#62;&#38;");
   assert.equal(safeUrl("https://example.org/?a=1&b=2"), "https://example.org/?a=1&#38;b=2");
   for (const url of ["javascript:alert(1)", "data:text/html,x", "http://example.org", " https://x"]) assert.throws(() => safeUrl(url), /not an https URL/);
+});
+
+test("a chart's parts come in the order src/search.js cuts from the search index", async () => {
+  const { PARTS } = await import("../src/search.js");
+  const html = chart(DIR, { type: "line", data: "population", geo: ["EL"], title: "x", labels: { EL: "EL" } });
+  let at = 0;
+  for (const [open, close] of PARTS) {
+    const start = html.indexOf(open, at);
+    assert.ok(start >= at, open);
+    at = html.indexOf(close, start);
+    assert.ok(at > start, close);
+  }
 });

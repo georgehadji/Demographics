@@ -14,3 +14,4 @@ Architecture decision records (ADR), dated. A new decision is a new file, copied
 | `0007-uncertainty-intervals.md` | Interval bounds as rows: the `interval` column of the provenance contract |
 | `0008-europop-variants.md` | EUROPOP2025: the baseline is `projected`, each sensitivity test a `scenario` with its `scenario_id` |
 | `0009-multi-source-provenance.md` | A derived value from several tables: `dataset_code` joins their codes with `+`, numerator first; the manifest keeps every snapshot |
+| `0010-website-without-tier-or-ai-page.md` | The website shows no review-tier line and no AI-use page; nothing is presented as reviewed |

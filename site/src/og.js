@@ -10,7 +10,7 @@ import { css } from "../../design/src/build.js";
 
 const SITE = new URL("../", import.meta.url);
 const { website } = yaml.load(readFileSync(new URL("_quarto.yml", SITE), "utf8"));
-const fonts = readFileSync(new URL("_brand/fonts.css", SITE), "utf8").replaceAll("/_brand/fonts/", pathToFileURL(fileURLToPath(new URL("_brand/fonts/", SITE))).href + "/");
+const fonts = readFileSync(new URL("_brand/fonts.css", SITE), "utf8").replaceAll('url("fonts/', `url("${pathToFileURL(fileURLToPath(new URL("_brand/fonts/", SITE))).href}/`);
 const escape = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const host = new URL(website["site-url"]).host;
 

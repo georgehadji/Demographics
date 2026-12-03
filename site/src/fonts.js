@@ -43,7 +43,8 @@ export function writeFonts(dir) {
       "  font-style: normal;",
       `  font-weight: ${weight};`,
       "  font-display: swap;",
-      `  src: url("/_brand/fonts/${file}") format("woff2");`,
+      // relative to fonts.css: Quarto rewrites a root path in a CSS file under _brand/ to ".._brand/…", a 404
+      `  src: url("fonts/${file}") format("woff2");`,
       `  unicode-range: ${range};`,
       "}",
     ].join("\n");

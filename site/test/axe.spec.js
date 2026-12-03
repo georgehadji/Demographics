@@ -9,7 +9,7 @@ const SITE = new URL("../_site/", import.meta.url);
 const MAX_TABS = 80;
 // With every table open, axe takes more than Playwright's default 30 s on the life expectancy page.
 const AXE_TIMEOUT = 120_000;
-const PAGES = ["index.html", "indicators/index.html", "indicators/total_fertility_rate.html", "regions/index.html", "chapters/births.html", "regions/EL30.html", "projections.html", "life-expectancy.html","definitions.html", "sources.html", "ai.html", "errata.html"];
+const PAGES = ["index.html", "indicators/index.html", "indicators/total_fertility_rate.html", "regions/index.html", "chapters/births.html", "regions/EL30.html", "projections.html", "life-expectancy.html","definitions.html", "sources.html", "errata.html"];
 
 // The tooltips are SVG titles, shown under the pointer; the keyboard reaches the same
 // fields through the source panel and the data table, both details elements.
@@ -32,6 +32,17 @@ test("every control the keyboard reaches shows the focus ring", async ({ page })
     return [s.outlineStyle, s.outlineWidth];
   });
   expect(ring).toEqual(["solid", "2px"]);
+});
+
+test("the site's own fonts load, none fails", async ({ page }) => {
+  await page.goto(new URL("chapters/births.html", SITE).href);
+  const status = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const faces = [...document.fonts];
+    return { loaded: faces.filter((f) => f.status === "loaded").length, failed: faces.filter((f) => f.status === "error").map((f) => `${f.family} ${f.weight}`) };
+  });
+  expect(status.failed).toEqual([]);
+  expect(status.loaded).toBeGreaterThan(0);
 });
 
 test("with reduced motion nothing moves; without it, a chapter's text ends fully visible", async ({ page }) => {

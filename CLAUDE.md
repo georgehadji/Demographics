@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Κοόρτες / Kohortes** (open demographic analysis of Greece; see ADR 0003): a non-commercial research and publication project on the demography of Greece. Goal: public credibility.
 Claude builds everything (code, analysis, text, design). The responsible editor is **Georgios-Chrysovalantis Chatzivantsidis**, who approves every publication.
-There is **no external reviewer yet**. Publications must carry their review tier (PROPOSAL §1B) and must never be presented as reviewed. See `AI_USE.md`.
+There is **no external reviewer yet**. Publications must never be presented as reviewed. The website shows no review-tier line and no AI-use page, and its text does not mention AI ([ADR 0010](docs/decisions/0010-website-without-tier-or-ai-page.md)).
 Licences: code MIT, content and derived data CC BY 4.0, subject to the source terms.
 The authoritative plan is `docs/PROPOSAL.md` (Greek). Decisions live in `docs/decisions/`. Read both before starting a new phase. The current phase and its progress: `docs/IMPLEMENTATION-PLAN.md`.
 

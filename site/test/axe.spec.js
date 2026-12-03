@@ -34,6 +34,17 @@ test("every control the keyboard reaches shows the focus ring", async ({ page })
   expect(ring).toEqual(["solid", "2px"]);
 });
 
+test("the site's own fonts load, none fails", async ({ page }) => {
+  await page.goto(new URL("chapters/births.html", SITE).href);
+  const status = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const faces = [...document.fonts];
+    return { loaded: faces.filter((f) => f.status === "loaded").length, failed: faces.filter((f) => f.status === "error").map((f) => `${f.family} ${f.weight}`) };
+  });
+  expect(status.failed).toEqual([]);
+  expect(status.loaded).toBeGreaterThan(0);
+});
+
 test("with reduced motion nothing moves; without it, a chapter's text ends fully visible", async ({ page }) => {
   const url = new URL("chapters/births.html", SITE).href;
   await page.emulateMedia({ reducedMotion: "reduce" });

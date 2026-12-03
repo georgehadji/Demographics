@@ -1,9 +1,12 @@
 // The fonts the site serves itself: the token families, Greek and Latin, each file there.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { resolve } from "../../design/src/tokens.js";
-import { faces } from "../src/fonts.js";
+import { faces, writeFonts } from "../src/fonts.js";
 
 test("every font face is a token family, Greek and Latin, with its file and character range", () => {
   const tokens = resolve().light;
@@ -17,4 +20,16 @@ test("every font face is a token family, Greek and Latin, with its file and char
   for (const family of new Set(all.map((f) => f.family)))
     for (const weight of new Set(all.filter((f) => f.family === family).map((f) => f.weight)))
       assert.ok(all.some((f) => f.family === family && f.weight === weight && f.range.includes("U+0370")), `${family} ${weight}`);
+});
+
+// Quarto rewrites a root path ("/_brand/…") in a CSS file under _brand/ into ".._brand/…", a 404
+test("fonts.css points at its files relative to itself", () => {
+  const dir = pathToFileURL(mkdtempSync(join(tmpdir(), "fonts-")) + "/");
+  writeFonts(dir);
+  const urls = [...readFileSync(new URL("fonts.css", dir), "utf8").matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
+  assert.ok(urls.length > 0);
+  for (const url of urls) {
+    assert.match(url, /^fonts\/[^/]+\.woff2$/);
+    assert.ok(existsSync(new URL(url, dir)), url);
+  }
 });

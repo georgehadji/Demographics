@@ -223,6 +223,27 @@ test("the home page opens on the pyramid now and in the projected year, then the
   assert.doesNotMatch(pages(DIR, CATALOG)["index.qmd"], /kh-hero|cohort/);
 });
 
+test("a chapter is a story of indicators: each its chart, what it shows and its first and latest value", () => {
+  const chapters = [{ name: "births", title: "Γεννήσεις", steps: ["population"] }];
+  const files = pages(DIR, { ...CATALOG, chapters });
+  const page = files["chapters/births.qmd"];
+  assert.ok(page.startsWith('---\ntitle: "Γεννήσεις"\ndescription: '));
+  assert.ok(page.includes(TEXTS.chapters.births.intro) && page.includes(TEXTS.chapters.births.after));
+  // the step: the indicator's own text (its one home), its facts, its chart beside it
+  assert.match(
+    page,
+    /::::: \{\.kh-story \.column-page\}\n:::: \{\.kh-step\}\n::: \{\.kh-step-text\}\n## \[Πληθυσμός\]\(\.\.\/indicators\/population\.qmd\)\n\nΔείχνει πόσοι άνθρωποι ζουν μόνιμα/,
+  );
+  assert.ok(page.includes("Στην Ελλάδα: {{< fact population EL 2023 total total >}} το 2023, {{< fact population EL 2024 total total >}} το 2024."));
+  assert.match(page, /::: \{\.kh-step-chart\}\n\{\{< chart indicators\/population\.json >\}\}\n:::\n::::\n:::::/);
+  // the chart cites the indicator's page, where it is explained
+  assert.equal(JSON.parse(files["indicators/population.json"]).page, "indicators/population.html");
+  assert.match(files["chapters/index.qmd"], /- \[Γεννήσεις\]\(births\.qmd\): /);
+  assert.doesNotMatch(page, /\{(first|last|first_value|last_value)\}/);
+  assert.throws(() => pages(DIR, { ...CATALOG, chapters: [{ name: "births", title: "x", steps: ["nope"] }] }), /nope is not an indicator/);
+  assert.throws(() => pages(DIR, { ...CATALOG, chapters: [{ name: "nope", title: "x", steps: [] }] }), /chapters\.nope: missing/);
+});
+
 test("the link check finds a broken local link or an unrendered shortcode and ignores external links", () => {
   const root = mkdtempSync(join(tmpdir(), "kohortes-site-"));
   mkdirSync(join(root, "indicators"));

@@ -4,6 +4,7 @@ project:
   resources:
     - _brand/fonts/*.woff2
     - downloads/*
+    - cohort.js
     - vercel.json
     - og.png
     - .well-known/security.txt

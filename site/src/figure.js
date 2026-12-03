@@ -124,11 +124,18 @@ export const DOWNLOADS = new URL("../downloads/", import.meta.url);
  * as <anchor>.csv and <anchor>.svg and linked from /downloads/, not inlined in the page.
  */
 export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
-  const { type, data, geo, sex = "total", age, ages, page = "", ...given } = spec;
+  const { type, data, geo, sex = "total", age, ages, periods, page = "", ...given } = spec;
   const draw = TYPES[type];
   if (!draw) throw new Error(`chart type ${type}: the site draws ${Object.keys(TYPES).join(", ")}`);
-  // "single": single years of age only, without the open classes (a Lexis surface)
-  if (ages !== undefined && ages !== "single") throw new Error(`ages ${ages}: only "single" is known`);
+  // "single": single years of age only, without the open classes (a Lexis surface);
+  // "open": single years and the open class at the top ("100+"), every age once (a pyramid)
+  const AGES = { single: /^\d+$/, open: /^\d+\+?$/ };
+  if (ages !== undefined && !AGES[ages]) throw new Error(`ages ${ages}: only ${Object.keys(AGES).join(", ")} are known`);
+  // sex: one value, or a list (a pyramid: ["male", "female"])
+  const sexes = [sex].flat();
+  // periods: per file, the one period it contributes ({population: "2025", population_projection: "2050"}),
+  // without scenarios; a file not listed contributes every period
+  const keep = (r) => !periods?.[r.series] || (r.period === periods[r.series] && !r.scenario_id);
   // A spec names its geometry (a data product file) and layout (a reference table).
   // several files side by side, each row tagged with its file so it stays its own series
   const files = [data].flat();
@@ -139,9 +146,11 @@ export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
     ...(given.layout && { layout: reference(given.layout) }),
   };
   const all = Array.isArray(data) ? files.flatMap((f) => load(dir, f).map((r) => ({ ...r, series: f }))) : load(dir, data);
-  const rows = all.filter(
-    (r) => geo.includes(r.geo_code) && r.sex === sex && (age === undefined || r.age === age) && (ages === undefined || /^\d+$/.test(r.age)),
-  );
+  if (periods && !Array.isArray(data)) throw new Error("periods: name each file of a list of data files");
+  // the open class is the one just above the oldest single age, not a broad group ("65+")
+  const top = all.reduce((m, r) => (AGES.single.test(r.age) ? Math.max(m, Number(r.age)) : m), -1) + 1;
+  const ageOk = (a) => ages === undefined || AGES.single.test(a) || (ages === "open" && a === `${top}+`);
+  const rows = all.filter((r) => geo.includes(r.geo_code) && sexes.includes(r.sex) && (age === undefined || r.age === age) && ageOk(r.age) && keep(r));
   const { window } = new JSDOM("");
   try {
     const modes = hexTokens();

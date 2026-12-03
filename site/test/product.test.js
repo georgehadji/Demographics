@@ -27,6 +27,17 @@ const FILES = {
   unlisted: [row("EL", "2023", "1.0", "observed", "final")],
   rounded: [row("EL", "2023", "46.667", "derived", "final")],
   byAge: ["0", "1", "95+"].map((a) => row("EL", "2023", "0.5", "official_estimate", "final").replace(",total,total,", `,total,${a},`)),
+  // a pyramid's two files: men and women by age, a broad group, another year and a scenario to leave out
+  now: ["male", "female"].flatMap((s) =>
+    ["0", "1", "2+", "0-14"].flatMap((a) => ["2024", "2025"].map((p) => row("EL", p, "5.0", "official_estimate", "final").replace(",total,total,", `,${s},${a},`))),
+  ),
+  then: ["male", "female"].flatMap((s) =>
+    ["0", "1", "2+"].flatMap((a) => [
+      row("EL", "2050", "4.0", "projected", "final").replace(",total,total,", `,${s},${a},`),
+      row("EL", "2050", "3.0", "scenario", "final").replace(",total,total,", `,${s},${a},`).replace(/,false,,$/, ",false,s1,"),
+      row("EL", "2060", "2.0", "projected", "final").replace(",total,total,", `,${s},${a},`),
+    ]),
+  ),
 };
 // a derived indicator carries the official value's decimals in the manifest
 const DECIMALS = { rounded: 1 };
@@ -130,7 +141,17 @@ test("ages single keeps the single years of age only, for a Lexis surface", () =
   assert.throws(() => chart(DIR, spec), /single years of age, not 95\+/);
   const [, table] = chart(DIR, { ...spec, ages: "single" }).split("<table>");
   assert.doesNotMatch(table, /95\+/);
-  assert.throws(() => chart(DIR, { ...spec, ages: "all" }), /only "single"/);
+  assert.throws(() => chart(DIR, { ...spec, ages: "all" }), /only single, open are known/);
+});
+
+test("a pyramid takes both sexes, every age once, and one period of each file", () => {
+  const spec = { type: "pyramid", data: ["now", "then"], geo: ["EL"], sex: ["male", "female"], ages: "open", periods: { now: "2025", then: "2050" }, focus: "EL", period: "2025", title: "x", labels: { EL: "Ελλάδα" } };
+  chart(DIR, spec, "pyr.json");
+  const rows = readFileSync(new URL("fig-pyr.csv", OUT), "utf8").trim().split("\n").slice(1);
+  // 2 files x 2 sexes x 3 ages: no broad group (0-14), no other year, no scenario
+  assert.equal(rows.length, 12);
+  assert.ok(rows.every((r) => /,EL,NUTS2024,(2025|2050),(male|female),(0|1|2\+),/.test(r)), rows.join("\n"));
+  assert.throws(() => chart(DIR, { ...spec, data: "now", periods: { now: "2025" } }), /name each file of a list/);
 });
 
 test("a file is read once per process, and its rows cannot be changed", () => {

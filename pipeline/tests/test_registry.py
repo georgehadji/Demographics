@@ -1,7 +1,7 @@
 import pydantic
 import pytest
 
-from grpop.sources.registry import get_source, load_registry
+from grpop.sources.registry import SourceEntry, get_source, load_registry
 
 ENTRY = """
 - id: x
@@ -90,3 +90,25 @@ def test_get_source_returns_shipped_entry():
     assert get_source("eurostat_demo_pjan").dataset_code == "demo_pjan"
     with pytest.raises(KeyError):
         get_source("no_such_source")
+
+
+@pytest.mark.parametrize(
+    ("update", "ok"),
+    [
+        ({"ingest_filter": "geo=EL"}, True),
+        ({"ingest_filter": "geo=EL&projection=BSL"}, True),
+        ({"ingest_filter": "?geo=EL"}, False),
+        ({"ingest_filter": "geo=EL&"}, False),
+        ({"ingest_filter": "geo"}, False),
+        ({"ingest_filter": "geo=EL#x"}, False),
+        ({"ingest_filter": "geo=EL", "ingest": "xlsx"}, False),
+        ({"ingest_filter": "geo=EL", "probe_kind": "http"}, False),
+    ],
+)
+def test_ingest_filter_is_a_query_slice_of_a_eurostat_dataset(update, ok):
+    entry = {**get_source("eurostat_demo_find").model_dump(), **update}
+    if ok:
+        assert SourceEntry.model_validate(entry).ingest_filter == update["ingest_filter"]
+    else:
+        with pytest.raises(pydantic.ValidationError):
+            SourceEntry.model_validate(entry)

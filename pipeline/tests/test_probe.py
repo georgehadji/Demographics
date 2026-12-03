@@ -67,3 +67,15 @@ def test_markdown_report_escapes_pipes():
     report = render_markdown([result], datetime(2026, 1, 1, tzinfo=UTC))
     assert "a\\|b" in report
     assert "0 of 1 sources OK" in report
+
+
+def test_probe_uses_the_given_url():
+    seen = []
+
+    def handler(request):
+        seen.append(str(request.url))
+        return httpx.Response(200, text="ok")
+
+    result = probe_entry(entry("http"), client(handler), "https://example.org/slice?geo=EL")
+    assert seen == ["https://example.org/slice?geo=EL"] == [result.url]
+    assert result.ok

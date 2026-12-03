@@ -55,7 +55,7 @@ class SourceEntry(BaseModel):
     ingest: Literal["geojson", "xlsx", "pdf", "gzip"] | None = None
     # Eurostat only: filters kept in the download (e.g. "geo=EL"), for a dataset the API
     # refuses whole (413). Without it the whole dataset is downloaded.
-    ingest_filter: str | None = Field(default=None, pattern=r"^\w+=[^&?=]+(&\w+=[^&?=]+)*$")
+    ingest_filter: str | None = Field(default=None, pattern=r"^\w+=[\w.-]+(&\w+=[\w.-]+)*$")
     # A new entry may start as "to_verify"; the shipped registry may not (test_registry).
     licence: Licence | Literal["to_verify"]
     licence_key: str  # key into the registry's `licences` section, or "to_verify"
@@ -63,6 +63,12 @@ class SourceEntry(BaseModel):
     phase: int = Field(ge=0, le=3)
     notes: str | None = None
     verification: Verification
+
+    @model_validator(mode="after")
+    def ingest_filter_only_for_eurostat_datasets(self) -> SourceEntry:
+        if self.ingest_filter and (self.probe_kind != "eurostat_jsonstat" or self.ingest):
+            raise ValueError("ingest_filter applies only to Eurostat datasets without `ingest`")
+        return self
 
 
 @cache  # parsed once per process; callers must not mutate the result

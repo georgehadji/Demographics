@@ -334,7 +334,7 @@ export function compose(figure, describe = seriesAlt, findings = { focus: focusS
       g.setAttribute("data-mark", g.getAttribute("aria-label"));
       g.removeAttribute("aria-label");
     }
-    return { figure: fig, table: table(rows, s, document), alt, summary, csv: csv(rows), svg: standalone(fig, tokens, document) };
+    return { figure: fig, table: table(rows, s, document), alt, summary, lead: s.lead, csv: csv(rows), svg: standalone(fig, tokens, document) };
   };
 }
 

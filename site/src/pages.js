@@ -65,9 +65,14 @@ const fact = (name, geo, period, sex, age) => `{{< fact ${name} ${geo} ${period}
 function regional(dir, catalog, { name, title, sex = "total", age = "total" }, names) {
   const data = `${name}_regional`;
   const rows = load(dir, data);
-  const period = latest(rows, "EL", sex, age);
-  if (!period) return { text: "", files: {} };
   const codes = Object.keys(names);
+  // the latest period the regions have a value for (Greece's may be later)
+  const period = codes
+    .map((g) => latest(rows, g, sex, age))
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  if (!period) return { text: "", files: {} };
   const common = { data, sex, age, labels: { EL: catalog.areas.EL, ...names } };
   const count = rows[0].unit === "persons";
   const files = {

@@ -16,6 +16,7 @@ Quarto website (ADR 0005, layer L6): it reads the data product and computes noth
 | `errata.qmd` | Διορθώσεις (errata): every correction with its date (none yet) |
 | `vercel.json` | Vercel's response headers for the deployed site: content security policy (nothing from other hosts; its script-src `'unsafe-inline'` is replaced in `_site`'s copy by the hashes of the inline scripts, `src/csp.js`), HSTS, no sniffing, no framing, cross-origin isolation, referrer and permissions policies, long caching of the font files; copied into `_site` as a resource |
 | `og.png` | The social card that link previews show (Open Graph, Twitter): the site's name and description, made by `npm run og` (`src/og.js`); no value of the data |
+| `.gitignore` | Keeps out `downloads/`: the CSV and SVG file of every chart, written during the render and copied to `_site` as a resource |
 | `.well-known` | `security.txt`: see `.well-known/CONTEXT.md` |
 | `texts.yaml` | Explanatory Greek prose of the generated pages: what each page and each indicator shows, how to read it and what to watch for, how to read a chart, and above every chart what it shows in plain words (`charts`, one per kind of chart, and `areas`, the comparison areas). Never a value of the data (tested) |
 | `kohortes.lua` | The `fact`, `chart` and `locator` shortcodes: run `src/cli.js`, and fail the render when it fails |

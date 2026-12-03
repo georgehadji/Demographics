@@ -21,7 +21,7 @@ test("every token is a CSS variable, with its dark and print values where they d
     }
   assert.ok(css.includes(`--color-accent: ${modes.dark["color-accent"]};`));
   assert.ok(css.includes(`--color-accent: ${modes.print["color-accent"]};`));
-  assert.ok(css.includes('--font-stack: "Noto Sans", system-ui, sans-serif;'));
+  assert.ok(css.includes('--font-stack: "Commissioner", system-ui, sans-serif;'));
 });
 
 test("the JS module gives every token in every mode, colours as hex", async () => {

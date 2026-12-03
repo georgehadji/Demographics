@@ -2,6 +2,8 @@
 // visual regression and accessibility tests (visual/charts.spec.js) and for looking at
 // the charts. The rows are hand-written illustrations, not data.
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { JSDOM } from "jsdom";
 import { hexTokens } from "../../design/src/build.js";
 import { line } from "../src/line.js";
@@ -156,6 +158,21 @@ export const CHARTS = {
   tiles: [tiles, TILES, { title: "Όλες οι περιφέρειες χάνουν πληθυσμό", subtitle: "Πληθυσμός, 2011 = 100", layout: LAYOUT, format: { maximumFractionDigits: 0 } }],
 };
 
+// The body face as the site serves it (Fontsource, Greek and Latin), inlined so the
+// screenshots do not depend on the fonts the machine has installed.
+const require = createRequire(import.meta.url);
+function faces(family) {
+  const root = dirname(require.resolve(`@fontsource/${family.toLowerCase().replaceAll(" ", "-")}/package.json`));
+  const inline = (_, file) => `url(data:font/woff2;base64,${readFileSync(join(root, "files", file)).toString("base64")})`;
+  return [400, 600, 700]
+    .map((w) => readFileSync(join(root, `${w}.css`), "utf8"))
+    .join("\n")
+    .split(/(?=\/\* )/)
+    .filter((rule) => /-(greek|latin)-\d+-normal \*\//.test(rule))
+    .map((rule) => rule.replace(/url\(\.\/files\/([^)]+\.woff2)\)/, inline).replace(/,\s*url\([^)]+\.woff\)[^;]*/, ""))
+    .join("\n");
+}
+
 /** The page for one mode (light, dark or print). */
 export function page(mode) {
   const tokens = hexTokens()[mode];
@@ -169,6 +186,7 @@ export function page(mode) {
   return `<!doctype html>
 <html lang="el"><head><meta charset="utf-8"><title>Charts, ${mode}</title>
 <style>
+${faces(tokens["font-family"])}
 body { margin: 0; background: ${tokens["color-background"]}; color: ${tokens["color-text"]}; font-family: "${tokens["font-family"]}", ${tokens["font-fallback"]}; }
 main { padding: 16px; }
 section { margin: 0 0 32px; width: max-content; }

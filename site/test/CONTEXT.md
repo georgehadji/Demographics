@@ -3,6 +3,7 @@
 | File | What it does |
 |---|---|
 | `axe.spec.js` | Playwright + axe (WCAG 2.2 A/AA) on one rendered page of each kind, light and dark, and the keyboard opening a chart's data table and source panel; run by the `Build` workflow after the render |
+| `search.test.js` | The search index without the charts' figures and tables, on a hand-written page |
 | `csp.test.js` | The security headers of `vercel.json`, and the content security policy that lists the hashes of the inline scripts and handlers, not JSON or external scripts |
 | `fonts.test.js` | The self-hosted fonts: the token families, Greek in every weight, each file present with its character range |
 | `missing.qmd` | Deliberately wrong page: asks for a value the data product lacks; the `Build` workflow checks that its render fails |

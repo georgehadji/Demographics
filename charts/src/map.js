@@ -184,3 +184,34 @@ function range(rows, s) {
 
 export const choropleth = compose(drawChoropleth, describe, { range });
 export const symbols = compose(drawSymbols, describe, { range });
+
+/**
+ * A locator: the regions with no data, each a link (href(id)) named by label(id), the
+ * focus region in the accent. The site's atlas of regions and the inset on each region's
+ * page; it shows where a region is, never a value.
+ */
+export function locator(geometry, { focus, href, label, width = 640 }, { tokens, document }) {
+  const features = geometry.features.map((f) => ({ ...f, geometry: rewind(f.geometry) }));
+  const { projection } = base(features, {}, tokens);
+  return Plot.plot({
+    document,
+    width,
+    projection,
+    ariaLabel: null,
+    // the focus apart, so a stylesheet can tell it from the rest (className marks the group)
+    marks: [false, true].map((isFocus) =>
+      Plot.geo(
+        features.filter((f) => (f.id === focus) === isFocus),
+        {
+          fill: tokens[isFocus ? "color-accent" : "color-surface"],
+          stroke: tokens["color-boundary"],
+          strokeWidth: tokens["stroke-width-boundary"],
+          href: (f) => href(f.id),
+          ariaLabel: (f) => label(f.id),
+          title: (f) => label(f.id),
+          className: isFocus ? "kh-focus" : "kh-region",
+        },
+      ),
+    ),
+  });
+}

@@ -132,7 +132,10 @@ test("a region page compares the region with Greece, by its GISCO name; regions 
   // a count shows the region alone: beside the country's it would only show the country's scale
   assert.deepEqual([spec.focus, spec.geo, spec.labels.EL30], ["EL30", ["EL30"], "Αττική"]);
   assert.doesNotMatch(files["regions/EL43.qmd"], /fact/);
-  assert.match(files["regions/index.qmd"], /\[Αττική\]\(EL30\.qmd\)\n- \[Κρήτη\]\(EL43\.qmd\)/);
+  // the atlas, then a card per region in Greek order, its population where it has one
+  const index = files["regions/index.qmd"];
+  assert.match(index, /\{\{< locator geometry_el_nuts2 >\}\}\n\n::: \{\.kh-regions\}\n- \[Αττική\]\(EL30\.qmd\)<br>2024: \{\{< fact population_regional EL30 2024 total total >\}\}\n- \[Κρήτη\]\(EL43\.qmd\)\n:::/);
+  assert.match(page, /^\{\{< locator geometry_el_nuts2 EL30 >\}\}$/m);
 });
 
 test("a regional count gets proportional symbols; a regional rate a choropleth beside the tile grid", () => {
@@ -202,13 +205,13 @@ test("the mortality page quotes the probability of dying at each age and draws t
   assert.match(files["definitions.qmd"], /\{#age-specific-death-rate-v1\}/);
 });
 
-test("the link check finds a broken local link and ignores external ones", () => {
+test("the link check finds a broken local link or an unrendered shortcode and ignores external links", () => {
   const root = mkdtempSync(join(tmpdir(), "kohortes-site-"));
   mkdirSync(join(root, "indicators"));
   writeFileSync(join(root, "index.html"), '<a href="indicators/a.html#x">a</a><a href="https://x.org">x</a><a href="#top">t</a><a href="/ai.html">r</a><a href="/indicators/a.html">r</a>');
-  writeFileSync(join(root, "indicators", "a.html"), '<a href="../missing.html">m</a><img src="data:image/png;base64,AA">');
+  writeFileSync(join(root, "indicators", "a.html"), '<a href="../missing.html">m</a><img src="data:image/png;base64,AA"><p>{{&lt; locator g &gt;}}</p>');
   // a root-absolute link is resolved from the site's root
-  assert.deepEqual(brokenLinks(root).sort(), [join("indicators", "a.html") + ": ../missing.html", "index.html: /ai.html"].sort());
+  assert.deepEqual(brokenLinks(root).sort(), [join("indicators", "a.html") + ": ../missing.html", join("indicators", "a.html") + ": unrendered {{&lt; locator g &gt;}}", "index.html: /ai.html"].sort());
 });
 
 test("an indicator page describes itself for search results and link previews", () => {

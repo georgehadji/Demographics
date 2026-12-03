@@ -9,7 +9,7 @@ import { TEXT, vintageDate } from "../../charts/src/chart.js";
 import { dumbbell } from "../../charts/src/dumbbell.js";
 import { line } from "../../charts/src/line.js";
 import { lexis } from "../../charts/src/lexis.js";
-import { choropleth, symbols } from "../../charts/src/map.js";
+import { choropleth, locator as locatorMap, symbols } from "../../charts/src/map.js";
 import { pyramid } from "../../charts/src/pyramid.js";
 import { tiles } from "../../charts/src/tiles.js";
 import { waterfall } from "../../charts/src/waterfall.js";
@@ -39,6 +39,8 @@ const LABELS = {
     data: "Δεδομένα",
     doi: "Αποθετήριο δεδομένων, όλες οι εκδόσεις: DOI",
     accessed: "ημερομηνία πρόσβασης",
+    atlas: "Χάρτης των Περιφερειών",
+    inset: "θέση στον χάρτη των Περιφερειών",
   },
   en: {
     table: "Data table",
@@ -55,6 +57,8 @@ const LABELS = {
     data: "Data",
     doi: "Data repository, all versions: DOI",
     accessed: "date accessed",
+    atlas: "Map of the regions",
+    inset: "place on the map of the regions",
   },
 };
 
@@ -104,6 +108,13 @@ export function citation(rows, { lead, page, id }, l, t) {
 /** The anchor of a chart on its page, from its spec file ("indicators/tfr-map.json" -> "fig-indicators-tfr-map"). */
 export const anchorOf = (path) => `fig-${path.replace(/\.json$/, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
 
+/** A figure's footer (source, vintage, nature, breaks) closed under its label; the SVG file keeps it open. */
+function closedSource(fig, label) {
+  const cap = fig.querySelector("figcaption");
+  if (cap) cap.innerHTML = `<details class="kh-source"><summary>${label}</summary>${cap.innerHTML.replace(`${label}: `, "")}</details>`;
+  return fig.outerHTML;
+}
+
 export function chart(dir, spec, path = "chart.json") {
   const { type, data, geo, sex = "total", age, ages, page = "", ...given } = spec;
   const draw = TYPES[type];
@@ -134,8 +145,8 @@ export function chart(dir, spec, path = "chart.json") {
     const t = TEXT[(rest.locale ?? "el").slice(0, 2)];
     return [
       `<div class="kh-chart kh-${type}" id="${id}">`,
-      `<div class="kh-light">${light.figure.outerHTML}</div>`,
-      `<div class="kh-dark">${dark.figure.outerHTML}</div>`,
+      `<div class="kh-light">${closedSource(light.figure, t.source)}</div>`,
+      `<div class="kh-dark">${closedSource(dark.figure, t.source)}</div>`,
       `<details class="kh-summary"><summary>${l.summary}</summary><p>${escape(light.summary)}</p></details>`,
       `<details><summary>${l.table}</summary>${light.table.outerHTML}</details>`,
       panel(rows, l, t),
@@ -145,5 +156,25 @@ export function chart(dir, spec, path = "chart.json") {
     ].join("");
   } finally {
     window.close(); // a live jsdom window keeps node running
+  }
+}
+
+/**
+ * The locator of a geometry (a data product file): every region a link to its page in
+ * regions/, the focus region (if any) in the accent. Drawn once in the light mode; the
+ * site's styles colour it in the mode Quarto is in. Path coordinates are whole pixels.
+ */
+export function locator(dir, name, focus, width = focus ? 240 : 640) {
+  const g = geometry(dir, name);
+  const names = new Map(g.features.map((f) => [f.id, f.properties.name]));
+  if (focus && !names.has(focus)) throw new Error(`locator: ${focus} is not a region of ${name}`);
+  const l = LABELS.el;
+  const { window } = new JSDOM("");
+  try {
+    const svg = locatorMap(g, { focus, width: +width, href: (id) => `${id}.html`, label: (id) => names.get(id) }, { tokens: hexTokens().light, document: window.document });
+    const html = svg.outerHTML.replace(/ d="([^"]+)"/g, (_, d) => ` d="${d.replace(/-?d+.d+/g, (n) => Math.round(n))}"`);
+    return `<nav class="kh-locator${focus ? " kh-inset" : ""}" aria-label="${escape(focus ? `${names.get(focus)}: ${l.inset}` : l.atlas)}">${html}</nav>`;
+  } finally {
+    window.close();
   }
 }

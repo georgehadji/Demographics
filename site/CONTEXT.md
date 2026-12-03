@@ -18,7 +18,7 @@ Quarto website (ADR 0005, layer L6): it reads the data product and computes noth
 | `og.png` | The social card that link previews show (Open Graph, Twitter): the site's name and description, made by `npm run og` (`src/og.js`); no value of the data |
 | `.well-known` | `security.txt`: see `.well-known/CONTEXT.md` |
 | `texts.yaml` | Explanatory Greek prose of the generated pages: what each page and each indicator shows, how to read it and what to watch for, how to read a chart, and above every chart what it shows in plain words (`charts`, one per kind of chart, and `areas`, the comparison areas). Never a value of the data (tested) |
-| `kohortes.lua` | The `fact` and `chart` shortcodes: run `src/cli.js`, and fail the render when it fails |
+| `kohortes.lua` | The `fact`, `chart` and `locator` shortcodes: run `src/cli.js`, and fail the render when it fails |
 | `package-lock.json` | Locked dependency tree for `npm ci` |
 | `package.json` | Package manifest: script `test`; d3-dsv (CSV), js-yaml (definitions and registry), jsdom (charts drawn at render time); Playwright and axe for `test/axe.spec.js` and `npm run og` |
 | `playwright.config.js` | Runs `test/*.spec.js` (axe) on the rendered `_site` |

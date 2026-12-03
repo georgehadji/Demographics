@@ -202,14 +202,25 @@ function region(dir, catalog, manifest, { geo_code: geo, name }) {
         explained(alone ? "region_alone" : "region", path, { indicator: title, region: name }),
     );
   }
-  files[`regions/${geo}.qmd`] = front(name) + `Κωδικός NUTS 2: \`${geo}\`.\n\n${TEXTS.pages.region}\n` + parts.join("\n");
+  files[`regions/${geo}.qmd`] =
+    front(name) + `{{< locator ${catalog.regions.geometry} ${geo} >}}\n\nΚωδικός NUTS 2: \`${geo}\`.\n\n${TEXTS.pages.region}\n` + parts.join("\n");
   return files;
 }
 
+/** The regions' index: the atlas, every region a link, and a card per region with its population. */
 function regions(dir, catalog, manifest, features) {
   const sorted = [...features].sort((a, b) => a.name.localeCompare(b.name, "el"));
+  const data = "population_regional";
+  const rows = manifest[data] ? load(dir, data) : [];
+  const card = ({ name, geo_code: geo }) => {
+    const period = latest(rows, geo, "total", "total");
+    return `- [${name}](${geo}.qmd)${period ? `<br>${period}: ${fact(data, geo, period, "total", "total")}` : ""}`;
+  };
+  const index =
+    front("Περιφέρειες") +
+    `${TEXTS.pages.regions}\n{{< locator ${catalog.regions.geometry} >}}\n\n::: {.kh-regions}\n${sorted.map(card).join("\n")}\n:::\n`;
   return Object.assign(
-    { "regions/index.qmd": front("Περιφέρειες") + `${TEXTS.pages.regions}\n` + sorted.map((p) => `- [${p.name}](${p.geo_code}.qmd)`).join("\n") + "\n" },
+    { "regions/index.qmd": index },
     ...features.map((p) => region(dir, catalog, manifest, p)),
   );
 }

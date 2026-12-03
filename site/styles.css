@@ -52,6 +52,15 @@ h1, h2, h3, .title {
   font-family: var(--font-stack);
 }
 
+/* A chart's source: closed under its label until the reader opens it. */
+.kh-source summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.kh-source[open] summary {
+  margin-bottom: var(--space-1);
+}
+
 /* The review tier: one slim line under the title, not a box. */
 .kh-tier {
   font-size: var(--font-size-small);
@@ -124,4 +133,69 @@ h1, h2, h3, .title {
 }
 .kh-summary {
   font-size: var(--font-size-small);
+}
+
+/* The locator: every region a link to its page. Drawn once; coloured here so it follows
+   the mode Quarto is in. The focus region (a region's own page) takes the link colour. */
+.kh-locator svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.kh-locator {
+  max-width: 40rem;
+  margin: var(--space-4) auto var(--space-8);
+}
+.kh-locator.kh-inset {
+  float: right;
+  width: 12rem;
+  margin: 0 0 var(--space-4) var(--space-6);
+}
+.kh-locator path {
+  fill: var(--bs-tertiary-bg);
+  stroke: var(--bs-body-bg);
+  stroke-width: 0.75;
+  transition: fill 150ms ease-out;
+}
+.kh-locator a:hover path,
+.kh-locator a:focus-visible path {
+  fill: var(--bs-secondary-color);
+}
+.kh-locator a:focus-visible {
+  outline: 2px solid var(--bs-link-color);
+}
+.kh-locator .kh-focus path {
+  fill: var(--bs-link-color);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-locator path {
+    transition: none;
+  }
+}
+@media (max-width: 575.98px) {
+  .kh-locator.kh-inset {
+    float: none;
+    margin: 0 auto var(--space-4);
+  }
+}
+
+/* The regions' index: a card per region, its name and its population. */
+.kh-regions ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.kh-regions li {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  color: var(--bs-secondary-color);
+  font-size: var(--font-size-small);
+}
+.kh-regions li a {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
 }

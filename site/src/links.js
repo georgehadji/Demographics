@@ -12,12 +12,8 @@ export function brokenLinks(root) {
     for (const [, url] of readFileSync(file, "utf8").matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (!url || /^(?:[a-z]+:|#|\/\/)/i.test(url)) continue; // external, data:, mailto:, in-page
       const path = decodeURIComponent(url.split(/[?#]/)[0]);
-      // The site is served under /Demographics/ on GitHub Pages: a root-absolute link breaks.
-      if (path.startsWith("/")) {
-        broken.push(`${file.slice(root.length + 1)}: ${url} (absolute)`);
-        continue;
-      }
-      const target = resolve(dirname(file), path);
+      // the site is served at the domain's root (Vercel), so /x is root/x (the 404 page uses these)
+      const target = path.startsWith("/") ? join(root, path) : resolve(dirname(file), path);
       const ok = existsSync(target) && (!statSync(target).isDirectory() || existsSync(join(target, "index.html")));
       if (!ok) broken.push(`${file.slice(root.length + 1)}: ${url}`);
     }

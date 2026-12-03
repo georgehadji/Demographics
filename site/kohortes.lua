@@ -21,4 +21,7 @@ return {
   chart = function(args)
     return pandoc.RawBlock("html", run("chart", args))
   end,
+  locator = function(args)
+    return pandoc.RawBlock("html", run("locator", args))
+  end,
 }

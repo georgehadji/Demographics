@@ -52,6 +52,15 @@ h1, h2, h3, .title {
   font-family: var(--font-stack);
 }
 
+/* A chart's source: closed under its label until the reader opens it. */
+.kh-source summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.kh-source[open] summary {
+  margin-bottom: var(--space-1);
+}
+
 /* The review tier: one slim line under the title, not a box. */
 .kh-tier {
   font-size: var(--font-size-small);

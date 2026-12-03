@@ -104,6 +104,13 @@ export function citation(rows, { lead, page, id }, l, t) {
 /** The anchor of a chart on its page, from its spec file ("indicators/tfr-map.json" -> "fig-indicators-tfr-map"). */
 export const anchorOf = (path) => `fig-${path.replace(/\.json$/, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
 
+/** A figure's footer (source, vintage, nature, breaks) closed under its label; the SVG file keeps it open. */
+function closedSource(fig, label) {
+  const cap = fig.querySelector("figcaption");
+  if (cap) cap.innerHTML = `<details class="kh-source"><summary>${label}</summary>${cap.innerHTML.replace(`${label}: `, "")}</details>`;
+  return fig.outerHTML;
+}
+
 export function chart(dir, spec, path = "chart.json") {
   const { type, data, geo, sex = "total", age, ages, page = "", ...given } = spec;
   const draw = TYPES[type];
@@ -134,8 +141,8 @@ export function chart(dir, spec, path = "chart.json") {
     const t = TEXT[(rest.locale ?? "el").slice(0, 2)];
     return [
       `<div class="kh-chart kh-${type}" id="${id}">`,
-      `<div class="kh-light">${light.figure.outerHTML}</div>`,
-      `<div class="kh-dark">${dark.figure.outerHTML}</div>`,
+      `<div class="kh-light">${closedSource(light.figure, t.source)}</div>`,
+      `<div class="kh-dark">${closedSource(dark.figure, t.source)}</div>`,
       `<details class="kh-summary"><summary>${l.summary}</summary><p>${escape(light.summary)}</p></details>`,
       `<details><summary>${l.table}</summary>${light.table.outerHTML}</details>`,
       panel(rows, l, t),

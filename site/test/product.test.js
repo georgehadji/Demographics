@@ -79,6 +79,11 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   assert.match(html, /download="population.csv" href="data:text\/csv/);
   const [, svg] = html.match(/download="population.svg" href="data:image\/svg\+xml;charset=utf-8,([^"]+)">Λήψη SVG</);
   assert.ok(decodeURIComponent(svg).startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
+  // the source under each figure is closed until the reader opens it; the SVG file keeps it open
+  const closed = html.match(/<figcaption[^>]*><details class="kh-source"><summary>Πηγή<\/summary>Eurostat · demo_pjan · έκδοση 2026-09-15/g);
+  assert.equal(closed?.length, 2);
+  assert.doesNotMatch(html, /<details class="kh-source" open/);
+  assert.match(decodeURIComponent(svg), /Πηγή: Eurostat/);
   // the alt text in view, after the figure and without the title
   assert.match(html, /<\/div><details class="kh-summary"><summary>Σε αριθμούς<\/summary><p>Ελλάδα: από [^<]+\.<\/p><\/details>/);
   assert.throws(() => chart(DIR, { type: "pie", data: "population", geo: ["EL"], title: "x" }), /the site draws line/);

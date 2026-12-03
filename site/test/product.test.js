@@ -92,6 +92,17 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   assert.throws(() => chart(DIR, { type: "tiles", data: "population", geo: ["EL"], layout: "../x", title: "x" }), /not a reference table name/);
 });
 
+test("a chart carries its anchor, a link to it and how to cite it", () => {
+  const html = chart(DIR, { type: "line", data: "population", geo: ["EL"], title: "Τίτλος", labels: { EL: "Ελλάδα" }, page: "indicators/population.html" }, "indicators/population.json");
+  assert.match(html, /<div class="kh-chart kh-line" id="fig-indicators-population">/);
+  assert.match(html, /<a href="#fig-indicators-population">Σύνδεσμος στο γράφημα<\/a>/);
+  const [, cite] = html.match(/<details class="kh-cite"><summary>Πώς να το παραθέσετε<\/summary><p>(.+?)<\/p><\/details>/);
+  assert.match(cite, /^Chatzivantsidis, Georgios-Chrysovalantis\. Kohortes: [^.]+: /); // author, work, the chart's title
+  assert.match(cite, /Eurostat \(demo_pjan, έκδοση 2026-09-15\)/);
+  assert.match(cite, /href="https:\/\/[^"]+\/indicators\/population\.html#fig-indicators-population"/);
+  assert.match(cite, /href="https:\/\/doi\.org\/10\.5281\/zenodo\.23139190"/);
+});
+
 test("a chart of several files draws each as its own series, named by its label", () => {
   const html = chart(DIR, { type: "line", data: ["population", "rounded"], geo: ["EL"], title: "Τίτλος", labels: { EL: "Ελλάδα", rounded: "άλλο" } });
   const summary = html.match(/<details class="kh-summary"><summary>[^<]+<\/summary><p>(.+?)<\/p>/)[1];

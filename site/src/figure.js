@@ -14,7 +14,7 @@ import { pyramid } from "../../charts/src/pyramid.js";
 import { tiles } from "../../charts/src/tiles.js";
 import { waterfall } from "../../charts/src/waterfall.js";
 import { escape, formatOf, geometry, load } from "./product.js";
-import { DEFINITIONS, REGISTRY } from "./repo.js";
+import { CITATION, DEFINITIONS, DOI, REGISTRY, SITE_URL } from "./repo.js";
 
 const TYPES = { line, lexis, pyramid, dumbbell, waterfall, tiles, choropleth, symbols };
 // Reference tables a spec may name (spec.layout), in data/reference.
@@ -34,6 +34,11 @@ const LABELS = {
     transform: "μετασχηματισμός",
     registry: "Μητρώο πηγών (άδειες και επαλήθευση)",
     summary: "Σε αριθμούς",
+    link: "Σύνδεσμος στο γράφημα",
+    cite: "Πώς να το παραθέσετε",
+    data: "Δεδομένα",
+    doi: "Αποθετήριο δεδομένων, όλες οι εκδόσεις: DOI",
+    accessed: "ημερομηνία πρόσβασης",
   },
   en: {
     table: "Data table",
@@ -45,6 +50,11 @@ const LABELS = {
     transform: "transformation",
     registry: "Source registry (licences and verification)",
     summary: "In numbers",
+    link: "Link to this chart",
+    cite: "How to cite",
+    data: "Data",
+    doi: "Data repository, all versions: DOI",
+    accessed: "date accessed",
   },
 };
 
@@ -73,8 +83,29 @@ export function panel(rows, l, t) {
  * figure in the light and the dark mode (styles.css shows the one Quarto is in), its alt
  * text in view without the title, its data table, its CSV and the light mode as an SVG file.
  */
-export function chart(dir, spec) {
-  const { type, data, geo, sex = "total", age, ages, ...given } = spec;
+/**
+ * How to cite a chart: the author and the work (CITATION.cff), the chart's descriptive
+ * title, its sources and vintages from the rows, the page's address with the chart's
+ * anchor, and the DOI of the data releases.
+ */
+export function citation(rows, { lead, page, id }, l, t) {
+  const authors = CITATION.authors.map((a) => `${a["family-names"]}, ${a["given-names"]}`).join(" και ");
+  const sources = [...new Map(rows.map((r) => [`${r.source}|${r.dataset_code}|${r.vintage}`, r])).values()]
+    .map((r) => `${r.source} (${r.dataset_code}, ${t.vintage} ${vintageDate(r.vintage)})`)
+    .join(", ");
+  const url = `${SITE_URL}${page}#${id}`;
+  return (
+    `<details class="kh-cite"><summary>${l.cite}</summary><p>${escape(authors)}. ${escape(CITATION.title)}: ${escape(lead)}. ` +
+    `${l.data}: ${escape(sources)}. <a href="${escape(url)}">${escape(url)}</a> (${l.accessed}). ` +
+    `${l.doi} <a href="https://doi.org/${escape(DOI)}">${escape(DOI)}</a>.</p></details>`
+  );
+}
+
+/** The anchor of a chart on its page, from its spec file ("indicators/tfr-map.json" -> "fig-indicators-tfr-map"). */
+export const anchorOf = (path) => `fig-${path.replace(/\.json$/, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+
+export function chart(dir, spec, path = "chart.json") {
+  const { type, data, geo, sex = "total", age, ages, page = "", ...given } = spec;
   const draw = TYPES[type];
   if (!draw) throw new Error(`chart type ${type}: the site draws ${Object.keys(TYPES).join(", ")}`);
   // "single": single years of age only, without the open classes (a Lexis surface)
@@ -99,14 +130,17 @@ export function chart(dir, spec) {
     const l = LABELS[(rest.locale ?? "el").slice(0, 2)];
     const href = `data:text/csv;charset=utf-8,${encodeURIComponent(light.csv)}`;
     const svg = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(light.svg)}`;
+    const id = anchorOf(path);
+    const t = TEXT[(rest.locale ?? "el").slice(0, 2)];
     return [
-      `<div class="kh-chart kh-${type}">`,
+      `<div class="kh-chart kh-${type}" id="${id}">`,
       `<div class="kh-light">${light.figure.outerHTML}</div>`,
       `<div class="kh-dark">${dark.figure.outerHTML}</div>`,
       `<details class="kh-summary"><summary>${l.summary}</summary><p>${escape(light.summary)}</p></details>`,
       `<details><summary>${l.table}</summary>${light.table.outerHTML}</details>`,
-      panel(rows, l, TEXT[(rest.locale ?? "el").slice(0, 2)]),
-      `<p><a download="${escape(files.join("+"))}.csv" href="${href}">${l.csv}</a> · <a download="${escape(files.join("+"))}.svg" href="${svg}">${l.svg}</a></p>`,
+      panel(rows, l, t),
+      citation(rows, { lead: light.lead, page, id }, l, t),
+      `<p><a download="${escape(files.join("+"))}.csv" href="${href}">${l.csv}</a> · <a download="${escape(files.join("+"))}.svg" href="${svg}">${l.svg}</a> · <a href="#${id}">${l.link}</a></p>`,
       `</div>`,
     ].join("");
   } finally {

@@ -160,16 +160,17 @@ h1, h2, h3, .title {
   margin: 0 0 var(--space-4) var(--space-6);
 }
 /* Each region is a link, so its shape keeps 3:1 against the page in both modes (WCAG
-   1.4.11): half text colour, half page colour. Hovered or focused, it darkens further. */
+   1.4.11): the accent mixed into the page, stronger hovered or focused, full on the
+   region's own page. */
 .kh-locator path {
-  fill: color-mix(in srgb, var(--bs-body-color) 50%, var(--bs-body-bg));
+  fill: color-mix(in srgb, var(--bs-link-color) 60%, var(--bs-body-bg));
   stroke: var(--bs-body-bg);
-  stroke-width: 0.75;
+  stroke-width: 1;
   transition: fill 150ms ease-out;
 }
 .kh-locator a:hover path,
 .kh-locator a:focus-visible path {
-  fill: color-mix(in srgb, var(--bs-body-color) 80%, var(--bs-body-bg));
+  fill: color-mix(in srgb, var(--bs-link-color) 80%, var(--bs-body-bg));
 }
 .kh-locator .kh-focus path {
   fill: var(--bs-link-color);

@@ -419,9 +419,10 @@ details > summary {
 .kh-hero {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 4rem;
+  gap: 3rem;
   align-items: center;
-  min-block-size: calc(100svh - 5rem);
+  /* the header and the page's top margin take about 11rem */
+  min-block-size: calc(100svh - 11rem);
   margin-block: var(--space-6);
 
   @media (width < 60rem) {
@@ -431,7 +432,7 @@ details > summary {
   }
 }
 .kh-hero-head {
-  font-size: var(--font-size-display);
+  font-size: var(--font-size-h1);
   line-height: 1.1;
   text-wrap: balance;
   margin-block: 0 var(--space-4);
@@ -439,7 +440,7 @@ details > summary {
 /* the one number of the first screen, as large as the head */
 .kh-hero-figure {
   display: block;
-  margin-block-start: var(--space-6);
+  margin-block-start: var(--space-4);
   font-size: var(--font-size-display);
   font-weight: 700;
   line-height: 1;
@@ -527,7 +528,7 @@ details > summary {
     margin-block: var(--space-6) 0;
   }
   .kh-hero & .kh-cohort-out {
-    min-block-size: 6lh;
+    min-block-size: 4lh;
     font-size: var(--font-size-base);
   }
   & tr.kh-current td {

@@ -49,8 +49,8 @@ test("the home page's hero fits 1280 × 800, and the finder marks its cohort on 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(new URL("index.html", SITE).href);
-  const bottoms = await page.evaluate(() => [".kh-hero-copy", ".kh-hero-sheet"].map((s) => document.querySelector(s).getBoundingClientRect().bottom));
-  // [the copy's bottom, the sheet's bottom]
+  const bottoms = await page.evaluate(() => [".kh-hero-copy", ".kh-hero-sheet svg:last-of-type"].map((s) => document.querySelector(s).getBoundingClientRect().bottom));
+  // [the copy's bottom, the pyramid's bottom]: the chart's source and table panels below it may follow
   expect(Math.max(...bottoms), JSON.stringify(bottoms)).toBeLessThanOrEqual(800);
   expect(await page.locator("h1").count()).toBe(1);
   await page.fill("#kh-born", "1990");

@@ -2,6 +2,7 @@
 // the keyboard, the focus ring and the motion (only without reduced motion, and no text
 // left faded) on the rendered pages (Build workflow, after the render).
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const SITE = new URL("../_site/", import.meta.url);
@@ -21,6 +22,15 @@ test("the keyboard opens a chart's data table and source panel", async ({ page }
     await expect(summary).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(summary.locator("xpath=..")).toHaveAttribute("open", "");
+  }
+});
+
+// The tokens' system-dark values stand back under body.quarto-light (design/src/build.js):
+// with the class in the served HTML, a reader on a dark system never sees them at first paint.
+test("every page is served with Quarto's light class on its body", () => {
+  for (const page of PAGES) {
+    const body = readFileSync(new URL(page, SITE), "utf8").match(/<body[^>]*>/)?.[0] ?? "";
+    expect(body, page).toMatch(/class="[^"]*\bquarto-light\b/);
   }
 });
 

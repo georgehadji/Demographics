@@ -49,7 +49,10 @@ test("every single-age cohort of the latest year, with its count now and in the 
 });
 
 test("the script copies the row of the year typed into the sentence, and computes nothing", () => {
-  const { window } = new JSDOM(cohort(DIR, "seen", "ahead", "2030"), { runScripts: "outside-only" });
+  // the pyramid beside the finder: every bar carries its profile and age (charts/src/pyramid.js)
+  const bars = (profile) => `<g data-profile="${profile}">${["0", "1", "2", "5", "6"].map((a) => `<rect data-age="${a}"></rect>`).join("")}</g>`;
+  const html = `<svg>${bars("main")}${bars("compare")}</svg>` + cohort(DIR, "seen", "ahead", "2030");
+  const { window } = new JSDOM(html, { runScripts: "outside-only" });
   try {
     window.CSS ??= { escape: (s) => s.replace(/"/g, '\\"') };
     window.eval(readFileSync(new URL("../cohort.js", import.meta.url), "utf8"));
@@ -68,11 +71,16 @@ test("the script copies the row of the year typed into the sentence, and compute
     assert.match(said, /100/);
     assert.match(said, /80 \(προβολή\)/);
     assert.equal(document.querySelectorAll("tr.kh-current").length, 1);
+    // the cohort's bars: age 0 now on the bars, age 5 in 2030 on the outline
+    const marked = () => [...document.querySelectorAll("rect.kh-marked")].map((r) => `${r.parentNode.dataset.profile} ${r.dataset.age}`);
+    assert.deepEqual(marked(), ["main 0", "compare 5"]);
     // no projected value: the other sentence, without the projection's count
     assert.doesNotMatch(type("2022"), /προβολή\)/);
+    assert.deepEqual(marked(), ["main 2"]);
     // a year with no cohort clears the sentence and the highlight
     assert.equal(type("1800"), "");
     assert.equal(document.querySelectorAll("tr.kh-current").length, 0);
+    assert.deepEqual(marked(), []);
   } finally {
     window.close();
   }

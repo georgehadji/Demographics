@@ -673,6 +673,14 @@ charts:
     σε εκείνη την ηλικία το {year} απ' όσους είχε η ηλικία το {now}. Όπου μένει μέσα,
     λιγότερους.
 
+# The home page's hero (src/pages.js home): its head (the page's one h1), the label under
+# the population figure ({now}: the latest observed year) and the heading of the section
+# that holds the site's introduction.
+hero:
+  head: Πόσοι είμαστε, και πόσοι θα είμαστε
+  figure: κάτοικοι, 1/1/{now}
+  about: Τι είναι οι Κοόρτες
+
 # The cohort finder on the home page (src/cohort.js). {now}: the latest observed year;
 # {year}: the projected year; the other placeholders are filled from the table row.
 cohort:
@@ -682,7 +690,7 @@ cohort:
     ζούσαν στην Ελλάδα την 1η Ιανουαρίου {now}, και πόσοι θα είναι το {year} στο βασικό
     σενάριο της επίσημης προβολής EUROPOP2025 της Eurostat. Η προβολή είναι συνέπεια
     των υποθέσεών της, όχι πρόβλεψη.
-  label: Έτος γέννησης
+  label: Γεννηθήκατε το
   sentence: >-
     Όσοι γεννήθηκαν το {born} ήταν {age_now} ετών την 1η Ιανουαρίου {now}: {count_now}
     άνθρωποι στην Ελλάδα. Το {year}, σε ηλικία {age_then} ετών, θα είναι {count_then}

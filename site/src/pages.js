@@ -7,7 +7,7 @@ import { join } from "node:path";
 import yaml from "js-yaml";
 import { TEXT } from "../../charts/src/chart.js";
 import { footer } from "./footer.js";
-import { geometry, load } from "./product.js";
+import { escape, geometry, load } from "./product.js";
 import { CHANGELOG, CITATION, DEFINITIONS, DOI, latestRelease, REGISTRY, SITE_URL } from "./repo.js";
 
 const ROOT = new URL("../../", import.meta.url);
@@ -15,9 +15,9 @@ const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
 // the description is what search results and link previews (Open Graph) show (Quarto writes
 // no meta description without one); JSON quotes it for YAML. Every page has its own.
 const SITE_DESCRIPTION = yaml.load(read("site/_quarto.yml")).website.description;
-const front = (title, description) => {
+const front = (title, description, extra = "") => {
   if (!description) throw new Error(`page "${title}": no description (texts.yaml descriptions)`);
-  return `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n---\n\n`;
+  return `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description.replace(/\s+/g, " ").trim())}\n${extra}---\n\n`;
 };
 const anchor = (definitionId) => definitionId.replace(/[^a-z0-9]+/g, "-");
 /** The explanatory text of the pages (texts.yaml). */
@@ -35,14 +35,17 @@ const NARROW = new Set(["choropleth", "symbols", "tiles", "lexis"]);
  * A chart, then its explanation in plain words (texts.yaml charts.<kind>): the finding
  * and the data first, how to read them after.
  */
-function explained(kind, path, vars = {}, after = "") {
+function about(kind, vars = {}, after = "") {
   if (!TEXTS.charts[kind]) throw new Error(`texts.yaml: no explanation of the chart ${kind}`);
   const text = TEXTS.charts[kind].replace(/\{(\w+)\}/g, (_, k) => {
     if (vars[k] === undefined) throw new Error(`texts.yaml charts.${kind}: nothing fills {${k}}`);
     return vars[k];
   });
+  return `::: {.kh-about}\n**Τι δείχνει το διάγραμμα.** ${text}${after}:::\n`;
+}
+function explained(kind, path, vars = {}, after = "") {
   const chart = NARROW.has(kind) ? `{{< chart ${path} >}}\n` : `::: {.column-body-outset}\n{{< chart ${path} >}}\n:::\n`;
-  return `${chart}\n::: {.kh-about}\n**Τι δείχνει το διάγραμμα.** ${text}${after}:::\n`;
+  return `${chart}\n${about(kind, vars, after)}`;
 }
 
 /** Headline values: the first large (the focus), the others beside it; [value, label] each. */
@@ -368,6 +371,8 @@ function home(dir, catalog) {
       geo: ["EL"],
       sex: ["male", "female"],
       ages: "open",
+      // a hundred ages in the height of the first screen (styles.css .kh-hero)
+      height: 420,
       periods: { [observed]: now, [projected]: year },
       focus: "EL",
       period: now,
@@ -375,13 +380,23 @@ function home(dir, catalog) {
       subtitle: `Eurostat: πληθυσμός την 1η Ιανουαρίου ${now} και βασική προβολή EUROPOP2025 για το ${year}`,
       labels: { EL },
     });
-    // four colons: the chart inside sits in a three-colon div of its own
-    hero = `:::: {.kh-hero}\n${explained("pyramid", "home-pyramid.json", { now, year })}::::\n\n{{< cohort ${observed} ${projected} ${year} >}}\n\n`;
+    // Counter posture: the head, the sentence, the population now and the cohort finder
+    // beside the pyramid on its sheet; the chart's explanation follows below the fold
+    const H = TEXTS.hero;
+    hero =
+      `:::: {.kh-hero .column-page}\n::: {.kh-hero-copy}\n<p class="kh-hero-head" role="heading" aria-level="1">${escape(H.head)}</p>\n\n${SITE_DESCRIPTION}\n\n` +
+      `[${fact(observed, "EL", now, "total", "total")}]{.kh-hero-figure}\n\n[${H.figure.replace("{now}", now)}]{.kh-hero-figure-label}\n\n` +
+      `{{< cohort ${observed} ${projected} ${year} >}}\n:::\n\n` +
+      `::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n` +
+      about("pyramid", { now, year }) +
+      `\n## ${H.about}\n\n`;
   }
   files["index.qmd"] =
-    front("Κοόρτες: η δημογραφία της Ελλάδας", SITE_DESCRIPTION) +
-    `${TEXTS.pages.home}\n` +
+    // the hero holds the page's one h1 (a heading role: Quarto would lift an h1 into its title
+    // block): with no `title` Quarto makes no title block, and the browser's title is `pagetitle`
+    (hero ? front("Κοόρτες: η δημογραφία της Ελλάδας", SITE_DESCRIPTION).replace(/^title:/m, "pagetitle:") : front("Κοόρτες: η δημογραφία της Ελλάδας", SITE_DESCRIPTION)) +
     hero +
+    `${TEXTS.pages.home}\n` +
     `${TEXTS.pages.home_balance}\n` +
     kpis(values) +
     `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n` +

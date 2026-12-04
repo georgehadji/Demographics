@@ -9,8 +9,9 @@ import { resolve } from "../../design/src/tokens.js";
 
 const require = createRequire(import.meta.url);
 const SUBSETS = ["greek", "latin"];
-// weights in use: body and labels (400), card titles (600), headings and values (700)
-const WEIGHTS = { "font-family": [400, 600, 700], "font-family-heading": [400, 700] };
+// weights in use: the sans for labels (400), headings and figures (600, 700); the serif
+// for prose (400) and the wordmark (700)
+const WEIGHTS = { "font-family": [400, 600, 700], "font-family-prose": [400, 700] };
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** The faces to serve, [{family, weight, range, file, from}]. */

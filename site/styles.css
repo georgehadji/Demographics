@@ -1,5 +1,19 @@
 /* Site layout and type. Every value is a design token (design/tokens.json, written to
-   _brand/tokens.css before the render) or one of Bootstrap's own variables. */
+   _brand/tokens.css before the render) or one of Bootstrap's own variables. Colours come
+   from Bootstrap's variables, which follow the mode Quarto is in; the tokens' own colours
+   follow the system's setting instead, so they are not used here.
+   Plain CSS, no preprocessor: native nesting groups each component's rules; logical
+   properties (block/inline) instead of top/right/bottom/left. No cascade layers: Quarto's
+   Bootstrap is unlayered, and an unlayered rule beats every layered one. */
+
+/* Native controls and scrollbars in the mode Quarto is in (it sets a class, not
+   color-scheme, and ignores the system's setting). */
+:root {
+  color-scheme: light;
+  &:has(body.quarto-dark) {
+    color-scheme: dark;
+  }
+}
 
 /* Each chart is drawn in the light and the dark mode; show the one Quarto is in. */
 body.quarto-dark .kh-light,
@@ -9,18 +23,23 @@ body:not(.quarto-dark) .kh-dark {
 
 /* Only the plot scales to the column; a legend keeps its own size, so its text stays
    the size of the chart's other text. */
-.kh-chart figure > svg:last-of-type {
-  width: 100%;
-  height: auto;
-}
-.kh-chart figure > svg:not(:last-of-type) {
-  max-width: 100%;
-  height: auto;
+.kh-chart figure {
+  & > svg:last-of-type {
+    inline-size: 100%;
+    block-size: auto;
+  }
+  & > svg:not(:last-of-type) {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  & :is(h2, h3),
+  & figcaption {
+    font-family: var(--font-stack);
+  }
 }
 /* A map at the size it is drawn at, never stretched to the column. */
-.kh-choropleth figure,
-.kh-symbols figure {
-  max-width: var(--font-measure);
+:is(.kh-choropleth, .kh-symbols) figure {
+  max-inline-size: var(--font-measure);
 }
 
 /* One focus ring for every control, in the link colour, the moment the keyboard reaches it. */
@@ -34,13 +53,20 @@ body:not(.quarto-dark) .kh-dark {
 /* Header: a quiet bar in the page's own colours, the accent kept for links and data. */
 .navbar {
   background-color: var(--bs-body-bg) !important;
-  border-bottom: 1px solid var(--bs-border-color);
-}
-.navbar .navbar-brand,
-.navbar .navbar-title,
-.navbar .nav-link,
-.navbar .bi {
-  color: var(--bs-body-color) !important;
+  border-block-end: 1px solid var(--bs-border-color);
+
+  /* the search icon too: Quarto colours it for its own dark theme, navy on this bar */
+  & :is(.navbar-brand, .navbar-title, .nav-link, .bi, .aa-SubmitIcon) {
+    color: var(--bs-body-color) !important;
+  }
+  & .navbar-title {
+    font-family: var(--font-stack-heading);
+    font-weight: 700;
+  }
+  & .nav-link.active {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
 }
 /* The navbar is Bootstrap's dark scope (data-bs-theme="dark") in both modes, but Quarto
    draws the theme toggle as an image coloured for the accent: dark navy in dark mode,
@@ -48,31 +74,19 @@ body:not(.quarto-dark) .kh-dark {
 .quarto-color-scheme-toggle .bi::before {
   filter: brightness(0) invert(1);
 }
-.navbar .navbar-title {
-  font-family: var(--font-stack-heading);
-  font-weight: 700;
-}
-.navbar .nav-link.active {
-  text-decoration: underline;
-  text-underline-offset: 0.4em;
-}
 
 h1, h2, h3, .title {
   font-family: var(--font-stack-heading);
 }
-.kh-chart figure h2,
-.kh-chart figure h3,
-.kh-chart figcaption {
-  font-family: var(--font-stack);
-}
 
-/* A chart's source: closed under its label until the reader opens it. */
-.kh-source summary {
+/* A chart's source, and the cohort finder's table: closed under their label until the
+   reader opens them. */
+:is(.kh-source, .kh-cohort-all) summary {
   cursor: pointer;
-  width: fit-content;
+  inline-size: fit-content;
 }
 .kh-source[open] summary {
-  margin-bottom: var(--space-1);
+  margin-block-end: var(--space-1);
 }
 
 /* Headline values: the number first, large; what it is under it. */
@@ -80,14 +94,18 @@ h1, h2, h3, .title {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: var(--space-4);
-  margin: var(--space-4) 0 var(--space-8);
+  margin-block: var(--space-4) var(--space-8);
 }
 .kh-kpi {
-  border-top: 3px solid var(--bs-border-color);
-  padding-top: var(--space-2);
-}
-.kh-kpi.kh-focus {
-  border-top-color: var(--color-accent);
+  border-block-start: 3px solid var(--bs-border-color);
+  padding-block-start: var(--space-2);
+
+  &.kh-focus {
+    border-block-start-color: var(--bs-link-color);
+  }
+  &:not(.kh-focus) .kh-kpi-value {
+    font-size: var(--font-size-title);
+  }
 }
 .kh-kpi-value {
   display: block;
@@ -96,16 +114,14 @@ h1, h2, h3, .title {
   line-height: 1.1;
   font-variant-numeric: var(--font-numeric);
 }
-.kh-kpi:not(.kh-focus) .kh-kpi-value {
-  font-size: var(--font-size-title);
-}
 .kh-kpi-label {
   display: block;
   font-size: var(--font-size-small);
   color: var(--bs-secondary-color);
-}
-.kh-kpi-label a {
-  color: inherit;
+
+  & a {
+    color: inherit;
+  }
 }
 
 /* The indicators as cards: the measure and Greece's latest value. */
@@ -120,21 +136,22 @@ h1, h2, h3, .title {
   background: var(--bs-tertiary-bg);
   border-radius: var(--space-1);
   padding: var(--space-4);
-}
-.kh-card a {
-  font-weight: 600;
-  text-decoration: none;
-}
-.kh-card .kh-kpi-value {
-  font-size: var(--font-size-title);
-  margin-top: var(--space-2);
+
+  & a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  & .kh-kpi-value {
+    font-size: var(--font-size-title);
+    margin-block-start: var(--space-2);
+  }
 }
 
 /* What the chart shows, after it, in a quieter voice. */
 .kh-about {
   font-size: var(--font-size-small);
   color: var(--bs-secondary-color);
-  max-width: var(--font-measure);
+  max-inline-size: var(--font-measure);
 }
 .kh-summary {
   font-size: var(--font-size-small);
@@ -142,162 +159,170 @@ h1, h2, h3, .title {
 
 /* The locator: every region a link to its page. Drawn once; coloured here so it follows
    the mode Quarto is in. The focus region (a region's own page) takes the link colour. */
-.kh-locator svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .kh-locator {
-  max-width: 40rem;
-  margin: var(--space-4) auto var(--space-8);
-}
-.kh-locator.kh-inset {
-  float: right;
-  width: 12rem;
-  margin: 0 0 var(--space-4) var(--space-6);
-}
-/* Each region is a link, so its shape keeps 3:1 against the page in both modes (WCAG
-   1.4.11): the accent mixed into the page, stronger hovered or focused, full on the
-   region's own page. */
-.kh-locator path {
-  fill: color-mix(in srgb, var(--bs-link-color) 60%, var(--bs-body-bg));
-  stroke: var(--bs-body-bg);
-  stroke-width: 1;
-  transition: fill 150ms ease-out;
-}
-.kh-locator a:hover path,
-.kh-locator a:focus-visible path {
-  fill: color-mix(in srgb, var(--bs-link-color) 80%, var(--bs-body-bg));
-}
-.kh-locator .kh-focus path {
-  fill: var(--bs-link-color);
+  max-inline-size: 40rem;
+  margin-block: var(--space-4) var(--space-8);
+  margin-inline: auto;
+
+  & svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  &.kh-inset {
+    float: inline-end;
+    inline-size: 12rem;
+    margin-block: 0 var(--space-4);
+    margin-inline: var(--space-6) 0;
+  }
+  /* Each region is a link, so its shape keeps 3:1 against the page in both modes (WCAG
+     1.4.11): the accent mixed into the page, stronger hovered or focused, full on the
+     region's own page. */
+  & path {
+    fill: color-mix(in srgb, var(--bs-link-color) 60%, var(--bs-body-bg));
+    stroke: var(--bs-body-bg);
+    stroke-width: 1;
+    transition: fill 150ms ease-out;
+  }
+  & a:is(:hover, :focus-visible) path {
+    fill: color-mix(in srgb, var(--bs-link-color) 80%, var(--bs-body-bg));
+  }
+  & .kh-focus path {
+    fill: var(--bs-link-color);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .kh-locator path {
     transition: none;
   }
 }
-@media (max-width: 575.98px) {
+@media (width < 576px) {
   .kh-locator.kh-inset {
     float: none;
-    margin: 0 auto var(--space-4);
+    margin-inline: auto;
   }
 }
 
 /* The regions' index: a card per region, its name and its population. */
-.kh-regions ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-3);
-  padding: 0;
-  list-style: none;
-}
-.kh-regions li {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  color: var(--bs-secondary-color);
-  font-size: var(--font-size-small);
-}
-.kh-regions li a {
-  display: block;
-  font-size: 1rem;
-  font-weight: 600;
+.kh-regions {
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+  & li {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    color: var(--bs-secondary-color);
+    font-size: var(--font-size-small);
+  }
+  & li a {
+    display: block;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+  }
 }
 
 /* The home page's hero: the pyramid, its reading, then the cohort finder beside it in
    the page's flow. The pyramid is the first thing below the introduction. */
 .kh-hero {
-  margin: var(--space-6) 0 var(--space-4);
-}
-.kh-hero .kh-pyramid figure {
-  max-width: 52rem;
-  margin-inline: auto;
+  margin-block: var(--space-6) var(--space-4);
+
+  & .kh-pyramid figure {
+    max-inline-size: 52rem;
+    margin-inline: auto;
+  }
 }
 
 /* The cohort finder: a year in, a sentence out. Without scripts the form stays hidden
    and the table of every cohort is the finder. */
 .kh-cohort {
-  border-top: 3px solid var(--color-accent);
-  padding-top: var(--space-3);
-  margin: var(--space-6) 0 var(--space-8);
-  max-width: var(--font-measure);
-}
-.kh-cohort h2 {
-  margin-top: 0;
+  border-block-start: 3px solid var(--bs-link-color);
+  padding-block-start: var(--space-3);
+  margin-block: var(--space-6) var(--space-8);
+  max-inline-size: var(--font-measure);
+
+  & h2 {
+    margin-block-start: 0;
+  }
+  & tr.kh-current td {
+    background: var(--bs-tertiary-bg);
+    font-weight: 600;
+  }
 }
 .kh-cohort-form {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
   flex-wrap: wrap;
-}
-.kh-cohort-form label {
-  font-weight: 600;
-}
-.kh-cohort-form input {
-  width: 7ch;
-  box-sizing: content-box;
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-title);
-  font-variant-numeric: var(--font-numeric);
-  color: var(--bs-body-color);
-  background: var(--bs-body-bg);
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
+
+  & label {
+    font-weight: 600;
+  }
+  & input {
+    inline-size: 7ch;
+    box-sizing: content-box;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-title);
+    font-variant-numeric: var(--font-numeric);
+    color: var(--bs-body-color);
+    background: var(--bs-body-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+  }
 }
 .kh-cohort-out {
   font-size: var(--font-size-lead);
-  min-height: 1lh;
-  margin: var(--space-3) 0;
-}
-.kh-cohort-out [data-slot] {
-  font-weight: 700;
-  font-variant-numeric: var(--font-numeric);
+  min-block-size: 1lh;
+  margin-block: var(--space-3);
+
+  & [data-slot] {
+    font-weight: 700;
+    font-variant-numeric: var(--font-numeric);
+  }
 }
 .kh-cohort-all table {
   font-size: var(--font-size-small);
   font-variant-numeric: var(--font-numeric);
 }
-.kh-cohort-all summary {
-  cursor: pointer;
-  width: fit-content;
-}
-.kh-cohort tr.kh-current td {
-  background: var(--bs-tertiary-bg);
-  font-weight: 600;
-}
 
 /* A chapter: each step's text scrolls past its chart, which stays in place (sticky)
-   until the step ends and the next step's chart takes its place. No script. On a narrow
-   screen the text and the chart follow each other. */
+   until the step ends and the next step's chart takes its place. No script. When the
+   chapter itself is narrow (a container query, not the window's width), the text and
+   the chart follow each other. */
 .kh-story {
-  margin: var(--space-8) 0;
+  container-type: inline-size;
+  margin-block: var(--space-8);
 }
 .kh-step {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: var(--space-8);
   align-items: start;
-}
-.kh-step + .kh-step {
-  border-top: 1px solid var(--bs-border-color);
+
+  & + & {
+    border-block-start: 1px solid var(--bs-border-color);
+  }
 }
 .kh-step-text {
   /* room to scroll while the chart stays */
   padding-block: var(--space-8) 40vh;
-  max-width: var(--font-measure);
-}
-.kh-step-text h2 {
-  margin-top: 0;
-  font-size: var(--font-size-title);
+  max-inline-size: var(--font-measure);
+
+  & h2 {
+    margin-block-start: 0;
+    font-size: var(--font-size-title);
+  }
 }
 .kh-step-chart {
   position: sticky;
-  top: calc(var(--space-8) + 3rem);
+  inset-block-start: calc(var(--space-8) + 3rem);
   padding-block: var(--space-6);
 }
-@media (max-width: 991.98px) {
+@container (width < 56rem) {
   .kh-step {
     display: block;
   }
@@ -332,6 +357,6 @@ h1, h2, h3, .title {
 @keyframes kh-rise {
   from {
     opacity: 0.25;
-    transform: translateY(1.5rem);
+    translate: 0 1.5rem;
   }
 }

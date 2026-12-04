@@ -1,7 +1,8 @@
 /* Site layout and type. Every value is a design token (design/tokens.json, written to
    _brand/tokens.css before the render) or one of Bootstrap's own variables. Colours come
-   from Bootstrap's variables, which Quarto sets from the same tokens (_brand/*.yml) and
-   which follow the mode Quarto is in, as the tokens' own variables now do too.
+   from Bootstrap's variables, which Quarto sets from the same tokens (_brand/*.yml), or
+   from the tokens; both follow the mode Quarto is in. Not --bs-tertiary-bg: Quarto leaves
+   it light in dark mode, so surfaces take --color-surface.
    Plain CSS, no preprocessor: native nesting groups each component's rules; logical
    properties (block/inline) instead of top/right/bottom/left. No cascade layers: Quarto's
    Bootstrap is unlayered, and an unlayered rule beats every layered one. */
@@ -144,7 +145,7 @@ details > summary {
   list-style: none;
 }
 .kh-card {
-  background: var(--bs-tertiary-bg);
+  background: var(--color-surface);
   border-radius: var(--space-1);
   padding: var(--space-4);
 
@@ -260,7 +261,7 @@ details > summary {
     margin-block-start: 0;
   }
   & tr.kh-current td {
-    background: var(--bs-tertiary-bg);
+    background: var(--color-surface);
     font-weight: 600;
   }
 }

@@ -372,7 +372,7 @@ function home(dir, catalog) {
       sex: ["male", "female"],
       ages: "open",
       // a hundred ages in the height of the first screen (styles.css .kh-hero)
-      height: 520,
+      height: 420,
       periods: { [observed]: now, [projected]: year },
       focus: "EL",
       period: now,

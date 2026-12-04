@@ -414,7 +414,7 @@ details > summary {
 
 /* The home page's hero, Counter: the action is the visual. The head, one sentence, the
    population now and the cohort finder on the left; the pyramid on its sheet on the right,
-   one screen at 1280 × 800 (the pyramid is drawn 520px tall, charts/src/pyramid.js). Under
+   one screen at 1280 × 800 (the pyramid is drawn 420px tall, charts/src/pyramid.js). Under
    60rem one column, the field above the pyramid. */
 .kh-hero {
   display: grid;

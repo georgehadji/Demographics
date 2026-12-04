@@ -50,7 +50,8 @@ test("the home page's hero fits 1280 × 800, and the finder marks its cohort on 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(new URL("index.html", SITE).href);
   const bottoms = await page.evaluate(() => [".kh-hero-copy", ".kh-hero-sheet"].map((s) => document.querySelector(s).getBoundingClientRect().bottom));
-  for (const b of bottoms) expect(b).toBeLessThanOrEqual(800);
+  // [the copy's bottom, the sheet's bottom]
+  expect(Math.max(...bottoms), JSON.stringify(bottoms)).toBeLessThanOrEqual(800);
   expect(await page.locator("h1").count()).toBe(1);
   await page.fill("#kh-born", "1990");
   // the bars of the age now and the outline of the age in the projected year
@@ -71,7 +72,8 @@ test("the hero's bars grow once on load, and not at all with reduced motion", as
   // it ends, and the bars end at full length
   await page.evaluate(() => Promise.all(document.querySelector(".kh-hero-sheet").getAnimations({ subtree: true }).map((a) => a.finished)));
   const grown = await page.locator('.kh-hero-sheet g[data-profile="main"] > rect').first().evaluate((el) => getComputedStyle(el).transform);
-  expect(grown).toBe("none");
+  // the end of the animation: no transform, or the identity
+  expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(grown);
 });
 
 test("the site's own fonts load, none fails", async ({ page }) => {

@@ -66,10 +66,7 @@ website:
             text: Πηγές
           - href: errata.qmd
             text: Διορθώσεις
-    right:
-      - icon: github
-        href: https://github.com/georgehadji/Demographics
-        aria-label: Κώδικας στο GitHub
+    # the code is linked from the footer («Ανοιχτά»), not the header
 
 lang: el
 
@@ -82,4 +79,6 @@ shortcodes:
 
 format:
   html:
+    # the footer of every page, made before the render (src/footer.js)
+    include-after-body: _footer.html
     css: [_brand/fonts.css, _brand/tokens.css, styles.css]

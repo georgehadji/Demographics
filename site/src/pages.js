@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
 import { TEXT } from "../../charts/src/chart.js";
+import { footer } from "./footer.js";
 import { geometry, load } from "./product.js";
 import { CHANGELOG, CITATION, DEFINITIONS, DOI, latestRelease, REGISTRY, SITE_URL } from "./repo.js";
 
@@ -485,6 +486,7 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
   const lifeTable = catalog.life_table ? [catalog.life_table.rate, catalog.life_table.probability] : [];
   files["definitions.qmd"] = definitions(dir, [...catalog.indicators.map((i) => i.name), europop, wpp, ...lifeTable]);
   files["sources.qmd"] = sources(manifest);
+  files["_footer.html"] = footer(TEXTS.footer);
   // each chart spec names the page that draws it (the first, for a spec drawn twice): its citation links there
   for (const [path, text] of Object.entries(files))
     if (path.endsWith(".qmd"))

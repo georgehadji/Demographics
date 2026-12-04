@@ -28,6 +28,7 @@ site/projections/
 site/projections.qmd
 site/definitions.qmd
 site/sources.qmd
+site/_footer.html
 site/ai.qmd
 site/playwright-report/
 site/test-results/

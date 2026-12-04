@@ -1,7 +1,8 @@
 /* Site layout and type. Every value is a design token (design/tokens.json, written to
    _brand/tokens.css before the render) or one of Bootstrap's own variables. Colours come
-   from Bootstrap's variables, which follow the mode Quarto is in; the tokens' own colours
-   follow the system's setting instead, so they are not used here.
+   from Bootstrap's variables, which Quarto sets from the same tokens (_brand/*.yml), or
+   from the tokens; both follow the mode Quarto is in. Not --bs-tertiary-bg: Quarto leaves
+   it light in dark mode, so surfaces take --color-surface.
    Plain CSS, no preprocessor: native nesting groups each component's rules; logical
    properties (block/inline) instead of top/right/bottom/left. No cascade layers: Quarto's
    Bootstrap is unlayered, and an unlayered rule beats every layered one. */
@@ -79,6 +80,17 @@ h1, h2, h3, .title {
   font-family: var(--font-stack-heading);
 }
 
+/* Every summary in the muted text colour of the mode Quarto is in: Bootstrap sets one fixed
+   grey (#6c757d), under 4.5:1 on the tinted paper and on the dark page. */
+details > summary {
+  color: var(--bs-secondary-color);
+}
+/* Inline code (a dataset's code in a source panel) on a tint of its own text colour, so it
+   follows the mode: Quarto's is a fixed light grey, under light text in dark mode (2.2:1). */
+:is(p, li, td) code:not(.sourceCode) {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 /* A chart's source, and the cohort finder's table: closed under their label until the
    reader opens them. */
 :is(.kh-source, .kh-cohort-all) summary {
@@ -133,7 +145,7 @@ h1, h2, h3, .title {
   list-style: none;
 }
 .kh-card {
-  background: var(--bs-tertiary-bg);
+  background: var(--color-surface);
   border-radius: var(--space-1);
   padding: var(--space-4);
 
@@ -249,7 +261,7 @@ h1, h2, h3, .title {
     margin-block-start: 0;
   }
   & tr.kh-current td {
-    background: var(--bs-tertiary-bg);
+    background: var(--color-surface);
     font-weight: 600;
   }
 }

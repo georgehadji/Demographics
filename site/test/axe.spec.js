@@ -2,6 +2,7 @@
 // the keyboard, the focus ring and the motion (only without reduced motion, and no text
 // left faded) on the rendered pages (Build workflow, after the render).
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 const SITE = new URL("../_site/", import.meta.url);
@@ -21,6 +22,15 @@ test("the keyboard opens a chart's data table and source panel", async ({ page }
     await expect(summary).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(summary.locator("xpath=..")).toHaveAttribute("open", "");
+  }
+});
+
+// The tokens' system-dark values stand back under body.quarto-light (design/src/build.js):
+// with the class in the served HTML, a reader on a dark system never sees them at first paint.
+test("every page is served with Quarto's light class on its body", () => {
+  for (const page of PAGES) {
+    const body = readFileSync(new URL(page, SITE), "utf8").match(/<body[^>]*>/)?.[0] ?? "";
+    expect(body, page).toMatch(/class="[^"]*\bquarto-light\b/);
   }
 });
 
@@ -65,10 +75,11 @@ for (const scheme of ["light", "dark"])
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(new URL("regions/index.html", SITE).href);
     // Quarto opens in light whatever the system asks; its toggle switches the mode
+    const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     if (scheme === "dark") await page.evaluate(() => window.quartoToggleColorScheme());
     await expect(page.locator("body")).toHaveClass(scheme === "dark" ? /quarto-dark/ : /quarto-light/);
     // the class changes at once, the dark stylesheet applies a moment later
-    if (scheme === "dark") await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe("rgb(255, 255, 255)");
+    if (scheme === "dark") await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(light);
     const [region, icon, search] = await page.evaluate(() => {
       // contrast of two computed colours, rgb() or color(srgb …) (what color-mix computes to)
       const rgb = (c) => c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : v));
@@ -93,11 +104,24 @@ for (const scheme of ["light", "dark"])
     test(`${page} in ${scheme}: no accessibility violations`, async ({ page: p }) => {
       test.setTimeout(AXE_TIMEOUT);
       // the still page: a chapter's text fades in as it scrolls, which axe would read as low contrast
-      await p.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await p.emulateMedia({ reducedMotion: "reduce" });
       await p.goto(new URL(page, SITE).href);
+      // Quarto ignores the system's setting: its own toggle switches the mode
+      if (scheme === "dark") {
+        const light = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        await p.evaluate(() => window.quartoToggleColorScheme());
+        await expect(p.locator("body")).toHaveClass(/quarto-dark/);
+        // the class changes at once, the dark stylesheet applies a moment later
+        await expect.poll(() => p.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(light);
+        // and every stylesheet switched on is loaded, then one frame drawn: no half-switched page
+        await p.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((l) => l.disabled || l.sheet));
+        await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
+      }
       await p.locator("details").evaluateAll((all) => all.forEach((d) => (d.open = true)));
       const { violations } = await new AxeBuilder({ page: p })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
-      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+      // a contrast finding names its colours and ratio, so a failure in CI says what to change
+      const found = (n) => (n.any[0]?.data?.fgColor ? ` (${n.any[0].data.fgColor} on ${n.any[0].data.bgColor}, ${n.any[0].data.contrastRatio})` : "");
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target + found(n)).join(" ")}`)).toEqual([]);
     });

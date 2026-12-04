@@ -24,6 +24,19 @@ test("every token is a CSS variable, with its dark and print values where they d
   assert.ok(css.includes('--font-stack: "Commissioner", system-ui, sans-serif;'));
 });
 
+test("the dark values follow Quarto's mode, not only the system's", () => {
+  const css = read("tokens.css");
+  assert.ok(css.includes(":root:has(body.quarto-dark) {"), "dark under Quarto's dark mode");
+  assert.ok(css.includes(":not(:has(body.quarto-light))"), "light under Quarto's light mode, even on a dark system");
+});
+
+test("a page printed in dark mode takes every print value", () => {
+  const print = read("tokens.css").split("@media print")[1];
+  assert.ok(print.includes(":root:has(body.quarto-dark)"), "print overrides Quarto's dark mode");
+  assert.ok(print.includes(`--color-background: ${modes.print["color-background"]};`));
+  assert.ok(print.includes(`--color-text: ${modes.print["color-text"]};`));
+});
+
 test("the JS module gives every token in every mode, colours as hex", async () => {
   const { tokens } = await import(new URL("tokens.js", dir));
   for (const mode of MODES) {

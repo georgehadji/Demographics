@@ -1,9 +1,8 @@
 # Redesign proposal: an almanac of Greece's population
 
-Status: proposal for the editor, 2026-12-04. Nothing here is built. The values below are
-candidates; once approved they go into their homes (`design/tokens.json`, `site/styles.css`,
-`site/_quarto.yml`, `site/texts.yaml`), and this file is then only the record of the decision
-(ADR 0006).
+Status: proposal for the editor, 2026-12-04. Phase 1 (colour) is built; the rest is not.
+Built values live only in their homes (`design/tokens.json`, `site/styles.css`,
+`site/_quarto.yml`, `site/texts.yaml`); this file keeps the reasons and the plan (ADR 0006).
 
 Limits it keeps: PROPOSAL §7A (one accent for Greece, comparators neutral, rigour before
 impressiveness, reduced motion respected, no accented capitals in Greek), ADR 0010 (no review
@@ -55,21 +54,11 @@ grey is every comparator.
 **Posture:** restrained. The accent covers under 5% of any screen: Greece's series, the active
 nav item, links, the focus ring, the one figure the page argues from.
 
-Candidate tokens (OKLCH; WCAG 2 contrast against the paper, computed for this proposal):
-
-| Role | Light | Dark | Contrast light / dark |
-|---|---|---|---|
-| paper (page) | `oklch(0.975 0.006 250)` | `oklch(0.17 0.012 255)` | — |
-| surface (wells, alternate rows, header, footer) | `oklch(0.945 0.008 250)` | `oklch(0.215 0.014 255)` | — |
-| ink (text) | `oklch(0.2 0.015 255)` | `oklch(0.94 0.008 250)` | 16.9 / 16.0 |
-| muted (captions, labels) | `oklch(0.46 0.015 255)` | `oklch(0.74 0.012 250)` | 6.6 / 8.3 |
-| rule (hairlines) | `oklch(0.86 0.01 250)` | `oklch(0.32 0.012 255)` | decorative |
-| accent (Greece) | unchanged `oklch(0.42 0.13 255)` | unchanged `oklch(0.74 0.12 245)` | 8.0 / 8.4 |
-| comparator | unchanged `oklch(0.64 0 0)` | unchanged `oklch(0.6 0 0)` | 3.1 / 4.8 |
-
-One catch: the light comparator falls to 2.9:1 on the surface colour. Charts stay on the
-paper, or the comparator moves to L 0.60. The tests in `design/test/` (contrast, gamut,
-colour-vision deficiency) decide.
+The values are in `design/tokens.json` (`color.background` is the paper, `color.surface` the
+wells, header and footer, `color.text` the ink, `color.text-muted` captions and labels,
+`color.gridline` the hairlines). The accent is unchanged. To keep every contrast test in
+`design/test/` on the darker paper, the light comparator, scenario and region boundary went
+one step darker and the 95% band one step stronger.
 
 Two fixes ride along:
 

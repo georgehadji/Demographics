@@ -103,6 +103,9 @@ for (const scheme of ["light", "dark"])
         await expect(p.locator("body")).toHaveClass(/quarto-dark/);
         // the class changes at once, the dark stylesheet applies a moment later
         await expect.poll(() => p.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(light);
+        // and every stylesheet switched on is loaded, then one frame drawn: no half-switched page
+        await p.waitForFunction(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((l) => l.disabled || l.sheet));
+        await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
       }
       await p.locator("details").evaluateAll((all) => all.forEach((d) => (d.open = true)));
       const { violations } = await new AxeBuilder({ page: p })

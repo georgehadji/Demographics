@@ -84,6 +84,11 @@ h1, h2, h3, .title {
 details > summary {
   color: var(--bs-secondary-color);
 }
+/* Inline code (a dataset's code in a source panel) on a tint of its own text colour, so it
+   follows the mode: Quarto's is a fixed light grey, under light text in dark mode (2.2:1). */
+:is(p, li, td) code:not(.sourceCode) {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
 
 /* A chart's source, and the cohort finder's table: closed under their label until the
    reader opens them. */

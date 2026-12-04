@@ -11,7 +11,7 @@ import { faces, writeFonts } from "../src/fonts.js";
 test("every font face is a token family, Greek and Latin, with its file and character range", () => {
   const tokens = resolve().light;
   const all = faces();
-  assert.deepEqual([...new Set(all.map((f) => f.family))].sort(), [tokens["font-family"], tokens["font-family-heading"]].sort());
+  assert.deepEqual([...new Set(all.map((f) => f.family))].sort(), [tokens["font-family"], tokens["font-family-prose"]].sort());
   for (const f of all) {
     assert.ok(existsSync(f.from), f.from);
     assert.match(f.range, /^U\+[0-9A-F]/);

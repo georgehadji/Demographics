@@ -24,7 +24,7 @@ function cssVars(flat) {
 export function css(modes = resolve()) {
   const { light } = modes;
   const font = `"${light["font-family"]}", ${light["font-fallback"]}`;
-  const heading = `"${light["font-family-heading"]}", ${light["font-fallback-heading"]}`;
+  const prose = `"${light["font-family-prose"]}", ${light["font-fallback-prose"]}`;
   const changed = (mode) =>
     Object.fromEntries(
       Object.entries(modes[mode]).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(light[k])),
@@ -36,7 +36,7 @@ export function css(modes = resolve()) {
   const chosen = ':root[data-theme="dark"],\n:root:has(body.quarto-dark)';
   return [
     "/* Generated from design/tokens.json by src/build.js. Do not edit. */",
-    block(":root", { ...light, "font-stack": font, "font-stack-heading": heading }),
+    block(":root", { ...light, "font-stack": font, "font-stack-prose": prose }),
     `@media (prefers-color-scheme: dark) {\n${block(system, dark, "  ")}\n}`,
     block(chosen, dark),
     // every print value (print falls back to light), under every dark selector too, and last,
@@ -69,7 +69,7 @@ export function brand(mode, modes = resolve()) {
       .map(([k, v]) => [k.slice("color-".length), hex(v)]),
   );
   const family = flat["font-family"];
-  const heading = flat["font-family-heading"];
+  const prose = flat["font-family-prose"];
   return JSON.stringify(
     {
       color: {
@@ -79,8 +79,9 @@ export function brand(mode, modes = resolve()) {
         primary: "accent",
       },
       typography: {
-        base: { family },
-        headings: { family: heading },
+        // prose in the serif, headings in the sans that also sets the labels and figures
+        base: { family: prose },
+        headings: { family },
       },
     },
     null,

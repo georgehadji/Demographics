@@ -52,7 +52,7 @@ test("the brand files name a palette colour for each theme role", () => {
     for (const role of ["background", "foreground", "primary"])
       assert.match(brand.color.palette[brand.color[role]], /^#[0-9a-f]{6}$/, `${file} ${role}`);
     assert.equal(brand.color.palette.accent.length, 7);
-    assert.equal(brand.typography.base.family, modes[mode]["font-family"]);
-    assert.equal(brand.typography.headings.family, modes[mode]["font-family-heading"]);
+    assert.equal(brand.typography.base.family, modes[mode]["font-family-prose"]);
+    assert.equal(brand.typography.headings.family, modes[mode]["font-family"]);
   }
 });

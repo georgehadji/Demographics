@@ -21,7 +21,7 @@ html, body { margin: 0; width: 1200px; height: 630px; }
 body { background: var(--color-background); color: var(--color-text); font-family: var(--font-stack);
   display: grid; grid-template-rows: 1fr auto; padding: 88px 96px 72px; box-sizing: border-box;
   border-top: 16px solid var(--color-accent); }
-h1 { font-family: var(--font-stack-heading); font-weight: 700; font-size: 136px; line-height: 1; margin: 0 0 40px; letter-spacing: -0.01em; }
+h1 { font-family: var(--font-stack-prose); font-weight: 700; font-size: 136px; line-height: 1; margin: 0 0 40px; letter-spacing: -0.01em; }
 p { font-size: 40px; line-height: 1.3; margin: 0; max-width: 21em; }
 footer { font-size: 28px; color: var(--color-text-muted); }
 </style></head><body><main><h1>${escape(website.title)}</h1><p>${escape(website.description)}</p></main><footer>${escape(host)}</footer></body></html>`;

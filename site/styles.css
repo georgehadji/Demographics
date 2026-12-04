@@ -33,9 +33,14 @@ body:not(.quarto-dark) .kh-dark {
     max-inline-size: 100%;
     block-size: auto;
   }
-  & :is(h2, h3),
-  & figcaption {
-    font-family: var(--font-stack);
+  /* the chart's title a step below a section heading, its subtitle at body size, as the
+     chart's own SVG sets them */
+  & h2 {
+    font-size: var(--font-size-title);
+  }
+  & h3 {
+    font-size: var(--font-size-base);
+    font-weight: 400;
   }
 }
 /* A map at the size it is drawn at, never stretched to the column. */
@@ -60,11 +65,13 @@ body:not(.quarto-dark) .kh-dark {
   & :is(.navbar-brand, .navbar-title, .nav-link, .bi, .aa-SubmitIcon) {
     color: var(--bs-body-color) !important;
   }
+  /* the wordmark: the one heading the serif sets */
   & .navbar-title {
-    font-family: var(--font-stack-heading);
+    font-family: var(--font-stack-prose);
     font-weight: 700;
+    font-size: var(--font-size-wordmark);
   }
-  & .nav-link.active {
+  & .nav-link:is(.active, :active) {
     text-decoration: underline;
     text-underline-offset: 0.4em;
   }
@@ -76,8 +83,50 @@ body:not(.quarto-dark) .kh-dark {
   filter: brightness(0) invert(1);
 }
 
-h1, h2, h3, .title {
-  font-family: var(--font-stack-heading);
+/* Type roles: prose in the serif (Quarto's body font, from the brand files); headings,
+   labels, figures, tables and every control in the sans. Three weights: 400, 600, 700. */
+body {
+  line-height: 1.6;
+}
+:is(p, li) {
+  text-wrap: pretty;
+}
+:is(h1, h2, h3, h4, .title) {
+  font-family: var(--font-stack);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+:is(h1, .title) {
+  font-size: var(--font-size-h1);
+  font-weight: 700;
+}
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: 600;
+}
+:is(h3, h4) {
+  font-size: var(--font-size-title);
+  font-weight: 600;
+}
+:is(.navbar, figcaption, summary, table, .kh-kpis, .kh-cards, .kh-regions, .kh-about, .kh-summary, .kh-cohort, button, input, select, .btn) {
+  font-family: var(--font-stack);
+}
+
+/* Tables as a reference book sets them: a firm rule under the head, figures that line up. */
+:is(table, .table) > thead > tr > th {
+  border-block-end: 2px solid var(--bs-body-color);
+}
+td {
+  font-variant-numeric: var(--font-numeric);
+}
+
+/* Pressed: a link one step toward the text colour, a summary in the text colour. */
+a:active {
+  color: color-mix(in srgb, var(--bs-link-color) 70%, var(--bs-body-color));
+}
+summary:active {
+  color: var(--bs-body-color);
 }
 
 /* Every summary in the muted text colour of the mode Quarto is in: Bootstrap sets one fixed
@@ -122,7 +171,7 @@ details > summary {
 .kh-kpi-value {
   display: block;
   font-size: var(--font-size-display);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: var(--font-numeric);
 }
@@ -146,7 +195,7 @@ details > summary {
 }
 .kh-card {
   background: var(--color-surface);
-  border-radius: var(--space-1);
+  /* square: radii are for controls only */
   padding: var(--space-4);
 
   & a {
@@ -227,7 +276,7 @@ details > summary {
   & li {
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--bs-border-color);
-    border-radius: var(--bs-border-radius);
+    /* square, like the cards */
     color: var(--bs-secondary-color);
     font-size: var(--font-size-small);
   }
@@ -283,7 +332,7 @@ details > summary {
     color: var(--bs-body-color);
     background: var(--bs-body-bg);
     border: 1px solid var(--bs-border-color);
-    border-radius: var(--bs-border-radius);
+    border-radius: var(--radius-control);
   }
 }
 .kh-cohort-out {

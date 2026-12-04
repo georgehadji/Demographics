@@ -79,6 +79,12 @@ h1, h2, h3, .title {
   font-family: var(--font-stack-heading);
 }
 
+/* Every summary in the muted text colour of the mode Quarto is in: Bootstrap sets one fixed
+   grey (#6c757d), under 4.5:1 on the tinted paper and on the dark page. */
+details > summary {
+  color: var(--bs-secondary-color);
+}
+
 /* A chart's source, and the cohort finder's table: closed under their label until the
    reader opens them. */
 :is(.kh-source, .kh-cohort-all) summary {

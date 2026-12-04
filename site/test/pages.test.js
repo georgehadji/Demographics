@@ -214,9 +214,15 @@ test("the home page opens on the pyramid now and in the projected year, then the
   assert.equal(spec.page, "index.html");
   const page = files["index.qmd"];
   const at = (s) => page.indexOf(s);
-  // the hero, its reading, the finder, then the demographic balance and its headline values
-  assert.match(page, /:::: \{\.kh-hero\}\n::: \{\.column-body-outset\}\n\{\{< chart home-pyramid\.json >\}\}\n:::\n\n::: \{\.kh-about\}\n/);
-  assert.ok(at("{{< chart home-pyramid.json >}}") < at("{{< cohort population projection 2050 >}}"));
+  // Counter: one h1 (Quarto's title block steps aside), the sentence, the population now and the
+  // finder in the copy; the pyramid on its sheet beside it; then the chart's reading and the introduction
+  assert.ok(page.includes("title-block-style: none"));
+  assert.equal(page.match(/^# /gm)?.length, 1);
+  assert.ok(page.includes(`:::: {.kh-hero}\n::: {.kh-hero-copy}\n# ${TEXTS.hero.head} {.kh-hero-head}\n`));
+  assert.ok(page.includes("[{{< fact population EL 2024 total total >}}]{.kh-hero-figure}\n\n[κάτοικοι, 1/1/2024]{.kh-hero-figure-label}"));
+  assert.ok(page.includes("{{< cohort population projection 2050 >}}\n:::\n\n::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n::: {.kh-about}\n"));
+  assert.ok(at("{{< cohort population projection 2050 >}}") < at("{{< chart home-pyramid.json >}}"));
+  assert.ok(at(`## ${TEXTS.hero.about}`) < at(TEXTS.pages.home_balance.split("\n")[0]));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at(TEXTS.pages.home_balance.split("\n")[0]));
   assert.ok(at(TEXTS.pages.home_balance.split("\n")[0]) < at(":::: {.kh-kpis}"));
   assert.doesNotMatch(page, /\{(now|year)\}/);

@@ -38,16 +38,15 @@ export function cohort(dir, observed, projected, year) {
   const slot = (name) => `<span data-slot="${name}"></span>`;
   const values = { now, year, born: slot("born"), age_now: slot("age_now"), count_now: slot("count_now"), age_then: slot("age_then"), count_then: slot("count_then") };
   return [
-    `<section class="kh-cohort" aria-labelledby="kh-cohort-title">`,
-    `<h2 id="kh-cohort-title">${escape(t.title)}</h2>`,
-    `<p>${escape(fill(t.intro, { now, year }))}</p>`,
+    // a field and its sentence in the hero (no heading of its own): the introduction sits with the table
+    `<section class="kh-cohort" aria-label="${escape(t.title)}">`,
     // shown by /cohort.js: without scripts the table below is the finder
     `<form class="kh-cohort-form" hidden><label for="kh-born">${escape(t.label)}</label>`,
     `<input id="kh-born" type="number" inputmode="numeric" min="${Math.min(...born)}" max="${Math.max(...born)}"></form>`,
     `<p class="kh-cohort-out" role="status" aria-live="polite"></p>`,
     `<template class="kh-cohort-sentence">${fill(escape(t.sentence), values)}</template>`,
     `<template class="kh-cohort-gone">${fill(escape(t.sentence_gone), values)}</template>`,
-    `<details class="kh-cohort-all"><summary>${escape(t.table)}</summary><table>`,
+    `<details class="kh-cohort-all"><summary>${escape(t.table)}</summary><p>${escape(fill(t.intro, { now, year }))}</p><table>`,
     `<thead><tr>${t.columns.map((c) => `<th scope="col">${escape(fill(c, { now, year }))}</th>`).join("")}</tr></thead><tbody>`,
     ...cohorts.map((cells) => `<tr data-born="${cells[0]}">${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`),
     `</tbody></table></details>`,

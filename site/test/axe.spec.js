@@ -44,6 +44,34 @@ test("every control the keyboard reaches shows the focus ring", async ({ page })
   expect(ring).toEqual(["solid", "2px"]);
 });
 
+// Counter: the head, the sentence, the population now, the finder and the pyramid on one screen.
+test("the home page's hero fits 1280 × 800, and the finder marks its cohort on the pyramid", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(new URL("index.html", SITE).href);
+  const bottoms = await page.evaluate(() => [".kh-hero-copy", ".kh-hero-sheet"].map((s) => document.querySelector(s).getBoundingClientRect().bottom));
+  for (const b of bottoms) expect(b).toBeLessThanOrEqual(800);
+  expect(await page.locator("h1").count()).toBe(1);
+  await page.fill("#kh-born", "1990");
+  // the bars of the age now and the outline of the age in the projected year
+  expect(await page.locator('.kh-hero-sheet g[data-profile="main"] > rect.kh-marked').count()).toBeGreaterThan(0);
+  expect(await page.locator('.kh-hero-sheet g[data-profile="compare"] > rect.kh-marked').count()).toBeGreaterThan(0);
+});
+
+test("the hero's bars grow once on load, and not at all with reduced motion", async ({ page }) => {
+  const url = new URL("index.html", SITE).href;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(url);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
+  // it ends, and the bars end at full length
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  const grown = await page.locator('.kh-hero-sheet g[data-profile="main"] > rect').first().evaluate((el) => getComputedStyle(el).transform);
+  expect(grown).toBe("none");
+});
+
 test("the site's own fonts load, none fails", async ({ page }) => {
   await page.goto(new URL("chapters/births.html", SITE).href);
   const status = await page.evaluate(async () => {

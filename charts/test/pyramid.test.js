@@ -51,6 +51,20 @@ test("alt text gives each profile's totals and largest group", () => {
   );
 });
 
+test("every bar carries its profile and age, so a page can mark one cohort", () => {
+  const [main, outline] = marks(chart().figure, "bar");
+  assert.equal(main.getAttribute("data-profile"), "main");
+  assert.equal(outline.getAttribute("data-profile"), "compare");
+  // two bars (men, women) per age in each profile
+  for (const g of [main, outline]) {
+    const ages = [...g.querySelectorAll("rect")].map((r) => r.getAttribute("data-age"));
+    assert.equal(ages.length, 6);
+    assert.deepEqual([...new Set(ages)].sort(), AGES);
+    assert.deepEqual([...new Set([...g.querySelectorAll("rect")].map((r) => r.getAttribute("data-sex")))].sort(), ["female", "male"]);
+    assert.deepEqual([...new Set([...g.querySelectorAll("rect")].map((r) => r.getAttribute("data-band")))].sort(), ["0", "1", "6"]);
+  }
+});
+
 test("the table shows sex and age", () => {
   const heads = [...chart().table.querySelectorAll("th")].map((th) => th.textContent);
   assert.deepEqual(heads.slice(0, 4), ["Περιοχή", "Περίοδος", "Φύλο", "Ηλικία"]);

@@ -39,9 +39,12 @@ function draw(rows, s, options) {
   const ages = unique(rows, "age").sort((a, b) => ageStart(b) - ageStart(a));
   const accent = tokens["color-accent"];
   const marks = [];
+  // the rows of each bar mark, in drawing order, to tag its rects after the plot is made
+  const tagged = [];
   for (const group of Map.groupBy(main, (r) => `${r.nature}|${r.status}`).values()) {
     const look = style(group[0].nature, group[0].status);
     if (!look.drawn) continue;
+    tagged.push(["main", group]);
     const color = tokens[look.color] ?? accent;
     marks.push(
       Plot.barX(group, {
@@ -54,6 +57,7 @@ function draw(rows, s, options) {
       }),
     );
   }
+  if (compare.length) tagged.push(["compare", compare]);
   if (compare.length)
     marks.push(
       Plot.barX(compare, { x: signed, y: "age", fill: "none", stroke: tokens["color-comparator"], strokeWidth: tokens["stroke-width-context"], title: (r) => `${tip(s, r)} · ${s.text.sex[r.sex]}, ${s.text.age} ${r.age}` }),
@@ -67,8 +71,10 @@ function draw(rows, s, options) {
   );
   if (compare.length)
     marks.push(Plot.text([`${name(s, compare[0])} (${s.text.outline})`], { frameAnchor: "top", dy: -16, fill: muted }));
-  return Plot.plot({
+  const fig = Plot.plot({
     ...frame(s, options),
+    // a page may ask for a lower plot (the home page's hero); by default Plot gives each age a band
+    height: s.height,
     marginTop: 44,
     x: { label: s.unit, tickFormat: (v) => s.format(Math.abs(v)) },
     y: {
@@ -78,6 +84,18 @@ function draw(rows, s, options) {
     },
     marks,
   });
+  // each bar knows its profile and age, so the page can mark one cohort (site/cohort.js)
+  const groups = [...fig.querySelectorAll('g[aria-label="bar"]')];
+  tagged.forEach(([profile, rows], i) => {
+    groups[i]?.setAttribute("data-profile", profile);
+    [...(groups[i]?.children ?? [])].forEach((rect, j) => {
+      rect.setAttribute("data-age", rows[j].age);
+      rect.setAttribute("data-sex", rows[j].sex);
+      // a decade of age: the page can stagger the bars' growth by band
+      rect.setAttribute("data-band", String(Math.floor(ageStart(rows[j].age) / 10)));
+    });
+  });
+  return fig;
 }
 
 /** Per profile: men and women in all, and the largest age group, e.g. "Ελλάδα 2024: άνδρες …". */

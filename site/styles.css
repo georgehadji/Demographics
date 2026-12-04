@@ -56,14 +56,27 @@ body:not(.quarto-dark) .kh-dark {
   box-shadow: none !important;
 }
 
-/* Header: a quiet bar in the page's own colours, the accent kept for links and data. */
-.navbar {
-  background-color: var(--bs-body-bg) !important;
-  border-block-end: 1px solid var(--bs-border-color);
+/* Header: one line on the surface colour over a rule, in the mode's own colours. Quarto
+   makes the navbar Bootstrap's dark scope (data-bs-theme="dark") whatever the mode, so its
+   Bootstrap colours, the menu's included, are set here from the tokens. */
+nav.navbar {
+  --bs-body-color: var(--color-text);
+  --bs-body-bg: var(--color-surface);
+  --bs-secondary-color: var(--color-text-muted);
+  --bs-tertiary-bg: var(--color-background);
+  --bs-border-color: var(--color-gridline);
+  --bs-emphasis-color: var(--color-text);
+  background-color: var(--color-surface) !important;
+  border-block-end: 1px solid var(--color-gridline);
 
-  /* the search icon too: Quarto colours it for its own dark theme, navy on this bar */
-  & :is(.navbar-brand, .navbar-title, .nav-link, .bi, .aa-SubmitIcon) {
-    color: var(--bs-body-color) !important;
+  /* the search icon too: Quarto colours it for its own dark theme */
+  & :is(.navbar-brand, .navbar-title, .nav-link, .dropdown-item, .bi, .aa-SubmitIcon) {
+    color: var(--color-text) !important;
+  }
+  & .dropdown-menu {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-gridline);
+    border-radius: 0;
   }
   /* the wordmark: the one heading the serif sets */
   & .navbar-title {
@@ -71,15 +84,60 @@ body:not(.quarto-dark) .kh-dark {
     font-weight: 700;
     font-size: var(--font-size-wordmark);
   }
-  & .nav-link:is(.active, :active) {
-    text-decoration: underline;
+  /* states: the page you are on underlined in the accent, hover in the rule colour,
+     press one step darker */
+  & .nav-link {
+    text-decoration: underline 2px transparent;
     text-underline-offset: 0.4em;
+    &:hover {
+      text-decoration-color: var(--color-gridline);
+    }
+    &.active {
+      text-decoration-color: var(--color-accent);
+    }
+  }
+  & :is(.nav-link, .dropdown-item):active {
+    color: color-mix(in srgb, var(--color-text) 80%, black) !important;
+  }
+  /* the search field: shaped like a field, with the key that focuses it */
+  & .aa-Form {
+    border: 1px solid var(--color-gridline);
+    border-radius: var(--radius-control);
+    background-color: var(--color-background);
+    &::after {
+      content: "/";
+      padding-inline: 0.5em;
+      color: var(--color-text-muted);
+      font-family: var(--font-stack);
+    }
+  }
+  /* on a phone the menu opens with the destinations large */
+  @media (width < 992px) {
+    & .navbar-collapse .nav-link {
+      font-size: var(--font-size-title);
+    }
   }
 }
-/* The navbar is Bootstrap's dark scope (data-bs-theme="dark") in both modes, but Quarto
-   draws the theme toggle as an image coloured for the accent: dark navy in dark mode,
-   invisible here. White, like the navbar's other icons. */
+/* the rule darkens once the page scrolls; still under reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    nav.navbar {
+      animation: kh-rule linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 4rem;
+    }
+  }
+}
+@keyframes kh-rule {
+  to {
+    border-block-end-color: var(--color-text);
+  }
+}
+/* Quarto draws the theme toggle as an image: black on the light bar, white on the dark one. */
 .quarto-color-scheme-toggle .bi::before {
+  filter: brightness(0);
+}
+body.quarto-dark .quarto-color-scheme-toggle .bi::before {
   filter: brightness(0) invert(1);
 }
 

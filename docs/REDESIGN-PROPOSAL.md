@@ -1,6 +1,6 @@
 # Redesign proposal: an almanac of Greece's population
 
-Status: proposal for the editor, 2026-12-04. Phases 1 (colour) and 2 (type) are built; the rest is not.
+Status: proposal for the editor, 2026-12-04. Phases 1 (colour), 2 (type) and 3 (header) are built; the rest is not.
 Built values live only in their homes (`design/tokens.json`, `site/styles.css`,
 `site/_quarto.yml`, `site/texts.yaml`); this file keeps the reasons and the plan (ADR 0006).
 

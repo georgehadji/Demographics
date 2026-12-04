@@ -474,7 +474,9 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
     front("Δείκτες", TEXTS.descriptions.indicators) +
     `${TEXTS.pages.indicators}\n` +
     `:::: {.kh-cards}\n${catalog.indicators.map(card).join("")}::::\n` +
-    (catalog.life_table ? "\n[Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)\n" : "");
+    (catalog.life_table ? "\n[Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)\n" : "") +
+    // not in the header (five destinations): the indicators index links it instead
+    (catalog.projections.life_expectancy ? "\n[Διάρκεια ζωής](../life-expectancy.qmd)\n" : "");
   Object.assign(files, regions(dir, catalog, manifest, features), projections(dir, catalog));
   if (catalog.life_table) Object.assign(files, mortality(dir, catalog));
   Object.assign(files, home(dir, catalog));

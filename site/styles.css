@@ -55,7 +55,8 @@ body:not(.quarto-dark) .kh-dark {
   background-color: var(--bs-body-bg) !important;
   border-block-end: 1px solid var(--bs-border-color);
 
-  & :is(.navbar-brand, .navbar-title, .nav-link, .bi) {
+  /* the search icon too: Quarto colours it for its own dark theme, navy on this bar */
+  & :is(.navbar-brand, .navbar-title, .nav-link, .bi, .aa-SubmitIcon) {
     color: var(--bs-body-color) !important;
   }
   & .navbar-title {

@@ -60,7 +60,7 @@ test("with reduced motion nothing moves; without it, a chapter's text ends fully
 
 // axe does not judge an SVG fill or an icon drawn as a CSS background image.
 for (const scheme of ["light", "dark"])
-  test(`in ${scheme}, the map's regions and the theme toggle stand out from the page`, async ({ page }) => {
+  test(`in ${scheme}, the map's regions, the theme toggle and the search icon stand out from the page`, async ({ page }) => {
     // no fill transition: mid-transition the fill computes to oklab(), not its final colour
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(new URL("regions/index.html", SITE).href);
@@ -69,7 +69,7 @@ for (const scheme of ["light", "dark"])
     await expect(page.locator("body")).toHaveClass(scheme === "dark" ? /quarto-dark/ : /quarto-light/);
     // the class changes at once, the dark stylesheet applies a moment later
     if (scheme === "dark") await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe("rgb(255, 255, 255)");
-    const [region, icon] = await page.evaluate(() => {
+    const [region, icon, search] = await page.evaluate(() => {
       // contrast of two computed colours, rgb() or color(srgb …) (what color-mix computes to)
       const rgb = (c) => c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : v));
       const lum = (c) => rgb(c).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -80,10 +80,12 @@ for (const scheme of ["light", "dark"])
       const filter = getComputedStyle(document.querySelector(".quarto-color-scheme-toggle .bi"), "::before").filter;
       const icon = !filter.includes("brightness(0)") ? "rgb(128, 128, 128)" : filter.includes("invert(1)") ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)";
       const navbar = getComputedStyle(document.querySelector(".navbar")).backgroundColor;
-      return [ratio(fill, bg), ratio(icon, navbar)];
+      const search = getComputedStyle(document.querySelector(".navbar .aa-SubmitIcon")).fill;
+      return [ratio(fill, bg), ratio(icon, navbar), ratio(search, navbar)];
     });
     expect(region).toBeGreaterThanOrEqual(3);
     expect(icon).toBeGreaterThanOrEqual(3);
+    expect(search).toBeGreaterThanOrEqual(3);
   });
 
 for (const scheme of ["light", "dark"])

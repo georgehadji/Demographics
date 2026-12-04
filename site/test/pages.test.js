@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { brokenLinks } from "../src/links.js";
 import { latest, pages, TEXTS } from "../src/pages.js";
+import { latestRelease } from "../src/repo.js";
 
 const HEADER =
   "metric,definition_id,geo_code,geo_vintage,period,sex,age,value,unit,source,dataset_code,source_url,vintage,retrieved_at,transform_version,nature,status,break_in_series,scenario_id,interval";
@@ -274,4 +275,18 @@ test("every page has its own description for search results and link previews", 
   // the pages written by hand too
   for (const name of ["errata.qmd", "404.qmd"])
     assert.match(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"), /^---\r?\ntitle: .+\r?\ndescription: ".+"\r?\n---/, name);
+});
+
+test("every page's footer: the header's destinations and menus, the open links, the release and the editor", () => {
+  const html = pages(DIR, CATALOG)["_footer.html"];
+  const quarto = readFileSync(new URL("../_quarto.yml", import.meta.url), "utf8");
+  for (const [, page, text] of quarto.matchAll(/- href: (\S+)\.qmd\r?\n\s+text: (.+)/g))
+    assert.ok(html.includes(`<a href="/${page}.html">${text.trim()}</a>`), page);
+  assert.match(html, /<p id="kh-footer-menu-0">Μέθοδος<\/p>/);
+  assert.match(html, /href="https:\/\/doi\.org\/10\.\d+\//);
+  const { version, date } = latestRelease();
+  assert.ok(html.includes(`έκδοση ${version}, ${date}`));
+  assert.match(html, /Υπεύθυνος έκδοσης: Georgios-Chrysovalantis Chatzivantsidis/);
+  // no review tier and no AI line (ADR 0010)
+  assert.doesNotMatch(html, /\bAI\b|\bΤΝ\b|τεχνητ|αξιολόγ|\breview/i);
 });

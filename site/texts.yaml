@@ -764,3 +764,14 @@ descriptions:
   chapters: Οι γεννήσεις, η διάρκεια ζωής και η μετανάστευση στην Ελλάδα ως ιστορίες, με τα γραφήματα δίπλα στο κείμενο.
   definitions: Ο ορισμός κάθε δείκτη και κάθε μεγέθους του παρατηρητηρίου, με τη μονάδα του.
   sources: Τα επίσημα σύνολα δεδομένων από τα οποία προέρχεται κάθε αριθμός, με τον πάροχο, την άδεια και τον τρόπο αναφοράς.
+
+# The footer of every page (src/footer.js): column titles, the links that are not in the
+# header, the colophon line. {version}, {date} and {editor} are filled in.
+footer:
+  explore: Εξερεύνηση
+  open: Ανοιχτά
+  code: Κώδικας (GitHub)
+  data: Δεδομένα (λήψη)
+  licences: Άδειες
+  release: "Δεδομένα: έκδοση {version}, {date}"
+  editor: "Υπεύθυνος έκδοσης: {editor}"

@@ -9,7 +9,7 @@ Quarto website (ADR 0005, layer L6): it reads the data product and computes noth
 | File | What it does |
 |---|---|
 | `404.qmd` | The page Vercel serves for an unknown address: where to go instead |
-| `_quarto.yml` | Quarto project: website, Greek, the header (five destinations, a «Μέθοδος» menu, a search field), pre-render steps (brand files, generated pages), the shortcodes, the pages to render |
+| `_quarto.yml` | Quarto project: website, Greek, the header (five destinations, a «Μέθοδος» menu, a search field), the footer include (`_footer.html`, generated), pre-render steps (brand files, generated pages), the shortcodes, the pages to render |
 | `_quarto-wrong.yml` | Profile `wrong`: adds the deliberately wrong pages of `test/` to the render list, for the `Build` workflow |
 | `catalog.json` | Page text of the generated pages: Greek title, data product file, sex and age of each indicator page; the chapters and the indicators of each, in order; the areas compared and their labels; the home page's indicators and its hero (`hero`: the observed and projected population files and the projected year); the life table files and the ages whose probability of dying the mortality page quotes; the geometry whose regions get a page and the tile layout; the projection files and the Greek name of each scenario, and the life expectancy files (observed by age, the UN's, ours) with the names of our scenarios |
 | `cohort.js` | The home page's cohort finder in the browser: shows the form, and copies the table row of the year typed into the sentence; computes nothing, holds no data (the HTML is `src/cohort.js`); copied into `_site` as a resource |
@@ -18,7 +18,7 @@ Quarto website (ADR 0005, layer L6): it reads the data product and computes noth
 | `og.png` | The social card that link previews show (Open Graph, Twitter): the site's name and description, made by `npm run og` (`src/og.js`); no value of the data |
 | `.gitignore` | Keeps out `downloads/`: the CSV and SVG file of every chart, written during the render and copied to `_site` as a resource |
 | `.well-known` | `security.txt`: see `.well-known/CONTEXT.md` |
-| `texts.yaml` | Explanatory Greek prose of the generated pages: what each page and each indicator shows, how to read it and what to watch for, how to read a chart, and above every chart what it shows in plain words (`charts`, one per kind of chart, and `areas`, the comparison areas), and each chapter's description, introduction and closing note (`chapters`). Never a value of the data (tested) |
+| `texts.yaml` | Explanatory Greek prose of the generated pages: what each page and each indicator shows, how to read it and what to watch for, how to read a chart, and above every chart what it shows in plain words (`charts`, one per kind of chart, and `areas`, the comparison areas), and each chapter's description, introduction and closing note (`chapters`), and the footer's words (`footer`). Never a value of the data (tested) |
 | `kohortes.lua` | The `fact`, `chart`, `locator` and `cohort` shortcodes: run `src/cli.js`, and fail the render when it fails |
 | `package-lock.json` | Locked dependency tree for `npm ci` |
 | `package.json` | Package manifest: script `test`; d3-dsv (CSV), js-yaml (definitions and registry), jsdom (charts drawn at render time); Playwright and axe for `test/axe.spec.js` and `npm run og` |

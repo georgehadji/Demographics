@@ -146,6 +146,68 @@ body.quarto-dark .navbar-toggler-icon {
   filter: brightness(0) invert(1);
 }
 
+/* Footer (src/footer.js): a band on the surface colour under a 2px rule, the wordmark and
+   description, then the link columns, then the colophon under a hairline. */
+.kh-footer {
+  margin-block-start: 4rem;
+  padding-block: 2.5rem 1.5rem;
+  background-color: var(--color-surface);
+  border-block-start: 2px solid var(--color-text);
+  font-family: var(--font-stack);
+  font-size: var(--font-size-small);
+
+  & .kh-footer-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    max-inline-size: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  & p {
+    margin: 0 0 0.5rem;
+  }
+  & nav p,
+  & .kh-footer-colophon {
+    color: var(--bs-secondary-color);
+  }
+  & .kh-footer-title {
+    font-family: var(--font-stack-prose);
+    font-weight: 700;
+    font-size: var(--font-size-wordmark);
+    & a {
+      color: var(--bs-body-color);
+      text-decoration: none;
+    }
+  }
+  & ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  & li {
+    margin-block-end: 0.35rem;
+  }
+  & .kh-footer-colophon {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin: 1rem 0 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--color-gridline);
+  }
+  @media (width < 768px) {
+    & .kh-footer-inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .kh-footer-about {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 /* Type roles: prose in the serif (Quarto's body font, from the brand files); headings,
    labels, figures, tables and every control in the sans. Three weights: 400, 600, 700. */
 body {

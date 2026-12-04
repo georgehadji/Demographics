@@ -82,4 +82,6 @@ shortcodes:
 
 format:
   html:
+    # the footer of every page, made before the render (src/footer.js)
+    include-after-body: _footer.html
     css: [_brand/fonts.css, _brand/tokens.css, styles.css]

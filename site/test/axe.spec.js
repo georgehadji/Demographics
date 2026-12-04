@@ -52,7 +52,7 @@ test("the home page's hero fits 1280 × 800, and the finder marks its cohort on 
   const bottoms = await page.evaluate(() => [".kh-hero-copy", ".kh-hero-sheet svg:last-of-type"].map((s) => document.querySelector(s).getBoundingClientRect().bottom));
   // [the copy's bottom, the pyramid's bottom]: the chart's source and table panels below it may follow
   expect(Math.max(...bottoms), JSON.stringify(bottoms)).toBeLessThanOrEqual(800);
-  expect(await page.locator("h1").count()).toBe(1);
+  expect(await page.locator('h1, [role="heading"][aria-level="1"]').count()).toBe(1);
   await page.fill("#kh-born", "1990");
   // the bars of the age now and the outline of the age in the projected year
   expect(await page.locator('.kh-hero-sheet g[data-profile="main"] > rect.kh-marked').count()).toBeGreaterThan(0);

@@ -384,7 +384,7 @@ function home(dir, catalog) {
     // beside the pyramid on its sheet; the chart's explanation follows below the fold
     const H = TEXTS.hero;
     hero =
-      `:::: {.kh-hero .column-page}\n::: {.kh-hero-copy}\n<h1 class="kh-hero-head">${escape(H.head)}</h1>\n\n${SITE_DESCRIPTION}\n\n` +
+      `:::: {.kh-hero .column-page}\n::: {.kh-hero-copy}\n<p class="kh-hero-head" role="heading" aria-level="1">${escape(H.head)}</p>\n\n${SITE_DESCRIPTION}\n\n` +
       `[${fact(observed, "EL", now, "total", "total")}]{.kh-hero-figure}\n\n[${H.figure.replace("{now}", now)}]{.kh-hero-figure-label}\n\n` +
       `{{< cohort ${observed} ${projected} ${year} >}}\n:::\n\n` +
       `::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n` +
@@ -392,8 +392,8 @@ function home(dir, catalog) {
       `\n## ${H.about}\n\n`;
   }
   files["index.qmd"] =
-    // the hero holds the page's one h1: with no `title` Quarto makes no title block, and the
-    // browser's title is `pagetitle`
+    // the hero holds the page's one h1 (a heading role: Quarto would lift an h1 into its title
+    // block): with no `title` Quarto makes no title block, and the browser's title is `pagetitle`
     (hero ? front("Κοόρτες: η δημογραφία της Ελλάδας", SITE_DESCRIPTION).replace(/^title:/m, "pagetitle:") : front("Κοόρτες: η δημογραφία της Ελλάδας", SITE_DESCRIPTION)) +
     hero +
     `${TEXTS.pages.home}\n` +

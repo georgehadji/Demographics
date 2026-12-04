@@ -431,7 +431,10 @@ details > summary {
     min-block-size: 0;
   }
 }
+/* the page's h1, set as a heading (a paragraph with the heading role) */
 .kh-hero-head {
+  font-family: var(--font-family);
+  font-weight: 700;
   font-size: var(--font-size-h1);
   line-height: 1.1;
   text-wrap: balance;

@@ -218,10 +218,11 @@ test("the home page opens on the pyramid now and in the projected year, then the
   // finder in the copy; the pyramid on its sheet beside it; then the chart's reading and the introduction
   assert.match(page, /^pagetitle: /m);
   assert.doesNotMatch(page, /^title: /m);
-  // a raw h1: Pandoc would wrap a markdown one in a section and move the class onto it
-  assert.equal(page.match(/<h1[ >]/g)?.length, 1);
+  // a heading role, not an h1: Pandoc would wrap a markdown one in a section, Quarto lift a raw one into its title block
+  assert.equal(page.match(/aria-level="1"/g)?.length, 1);
+  assert.doesNotMatch(page, /<h1[ >]/);
   assert.equal(page.match(/^# /gm), null);
-  assert.ok(page.includes(`:::: {.kh-hero .column-page}\n::: {.kh-hero-copy}\n<h1 class="kh-hero-head">${TEXTS.hero.head}</h1>\n`));
+  assert.ok(page.includes(`:::: {.kh-hero .column-page}\n::: {.kh-hero-copy}\n<p class="kh-hero-head" role="heading" aria-level="1">${TEXTS.hero.head}</p>\n`));
   assert.ok(page.includes("[{{< fact population EL 2024 total total >}}]{.kh-hero-figure}\n\n[κάτοικοι, 1/1/2024]{.kh-hero-figure-label}"));
   assert.ok(page.includes("{{< cohort population projection 2050 >}}\n:::\n\n::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n::: {.kh-about}\n"));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at("{{< chart home-pyramid.json >}}"));

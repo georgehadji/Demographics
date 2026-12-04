@@ -62,12 +62,14 @@ test("the hero's bars grow once on load, and not at all with reduced motion", as
   const url = new URL("index.html", SITE).href;
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(url);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  // the sheet's own animations: the header's scroll-driven rule never finishes, so it is left out
+  const sheet = () => page.evaluate(() => document.querySelector(".kh-hero-sheet").getAnimations({ subtree: true }).length);
+  expect(await sheet()).toBe(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(url);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
+  expect(await sheet()).toBeGreaterThan(0);
   // it ends, and the bars end at full length
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  await page.evaluate(() => Promise.all(document.querySelector(".kh-hero-sheet").getAnimations({ subtree: true }).map((a) => a.finished)));
   const grown = await page.locator('.kh-hero-sheet g[data-profile="main"] > rect').first().evaluate((el) => getComputedStyle(el).transform);
   expect(grown).toBe("none");
 });

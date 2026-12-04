@@ -217,8 +217,10 @@ test("the home page opens on the pyramid now and in the projected year, then the
   // Counter: one h1 (Quarto's title block steps aside), the sentence, the population now and the
   // finder in the copy; the pyramid on its sheet beside it; then the chart's reading and the introduction
   assert.ok(page.includes("title-block-style: none"));
-  assert.equal(page.match(/^# /gm)?.length, 1);
-  assert.ok(page.includes(`:::: {.kh-hero}\n::: {.kh-hero-copy}\n# ${TEXTS.hero.head} {.kh-hero-head}\n`));
+  // a raw h1: Pandoc would wrap a markdown one in a section and move the class onto it
+  assert.equal(page.match(/<h1[ >]/g)?.length, 1);
+  assert.equal(page.match(/^# /gm), null);
+  assert.ok(page.includes(`:::: {.kh-hero}\n::: {.kh-hero-copy}\n<h1 class="kh-hero-head">${TEXTS.hero.head}</h1>\n`));
   assert.ok(page.includes("[{{< fact population EL 2024 total total >}}]{.kh-hero-figure}\n\n[κάτοικοι, 1/1/2024]{.kh-hero-figure-label}"));
   assert.ok(page.includes("{{< cohort population projection 2050 >}}\n:::\n\n::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n::: {.kh-about}\n"));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at("{{< chart home-pyramid.json >}}"));

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import yaml from "js-yaml";
 import { TEXT } from "../../charts/src/chart.js";
 import { footer } from "./footer.js";
-import { geometry, load } from "./product.js";
+import { escape, geometry, load } from "./product.js";
 import { CHANGELOG, CITATION, DEFINITIONS, DOI, latestRelease, REGISTRY, SITE_URL } from "./repo.js";
 
 const ROOT = new URL("../../", import.meta.url);
@@ -384,7 +384,7 @@ function home(dir, catalog) {
     // beside the pyramid on its sheet; the chart's explanation follows below the fold
     const H = TEXTS.hero;
     hero =
-      `:::: {.kh-hero}\n::: {.kh-hero-copy}\n# ${H.head} {.kh-hero-head}\n\n${SITE_DESCRIPTION}\n\n` +
+      `:::: {.kh-hero}\n::: {.kh-hero-copy}\n<h1 class="kh-hero-head">${escape(H.head)}</h1>\n\n${SITE_DESCRIPTION}\n\n` +
       `[${fact(observed, "EL", now, "total", "total")}]{.kh-hero-figure}\n\n[${H.figure.replace("{now}", now)}]{.kh-hero-figure-label}\n\n` +
       `{{< cohort ${observed} ${projected} ${year} >}}\n:::\n\n` +
       `::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n` +

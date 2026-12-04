@@ -149,6 +149,8 @@ body.quarto-dark .navbar-toggler-icon {
 /* Footer (src/footer.js): a band on the surface colour under a 2px rule, the wordmark and
    description, then the link columns, then the colophon under a hairline. */
 .kh-footer {
+  /* Quarto lays the page out on a grid (#quarto-content); the footer spans it edge to edge */
+  grid-column: screen-start / screen-end;
   margin-block-start: 4rem;
   padding-block: 2.5rem 1.5rem;
   background-color: var(--color-surface);

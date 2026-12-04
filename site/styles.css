@@ -1,7 +1,7 @@
 /* Site layout and type. Every value is a design token (design/tokens.json, written to
    _brand/tokens.css before the render) or one of Bootstrap's own variables. Colours come
-   from Bootstrap's variables, which follow the mode Quarto is in; the tokens' own colours
-   follow the system's setting instead, so they are not used here.
+   from Bootstrap's variables, which Quarto sets from the same tokens (_brand/*.yml) and
+   which follow the mode Quarto is in, as the tokens' own variables now do too.
    Plain CSS, no preprocessor: native nesting groups each component's rules; logical
    properties (block/inline) instead of top/right/bottom/left. No cascade layers: Quarto's
    Bootstrap is unlayered, and an unlayered rule beats every layered one. */

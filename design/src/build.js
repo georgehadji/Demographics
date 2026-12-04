@@ -1,6 +1,8 @@
 // Generates dist/ from tokens.json (ADR 0006: derived files are generated, never edited):
 // tokens.css (CSS variables in OKLCH), tokens.js (per-mode hex values for scales) and
-// Quarto's _brand.yml / _brand-dark.yml. The brand files name the font families only:
+// Quarto's _brand.yml / _brand-dark.yml. The dark values apply under the system's dark
+// setting, data-theme="dark" or Quarto's own dark mode (body.quarto-dark, which ignores
+// the system); Quarto's light mode keeps the light values whatever the system asks. The brand files name the font families only:
 // the site serves the font files itself (site/src/fonts.js), never from Google.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -32,8 +34,8 @@ export function css(modes = resolve()) {
   return [
     "/* Generated from design/tokens.json by src/build.js. Do not edit. */",
     block(":root", { ...light, "font-stack": font, "font-stack-heading": heading }),
-    `@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])', dark, "  ")}\n}`,
-    block(':root[data-theme="dark"]', dark),
+    `@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"]):not(:has(body.quarto-light))', dark, "  ")}\n}`,
+    block(':root[data-theme="dark"],\n:root:has(body.quarto-dark)', dark),
     `@media print {\n${block(":root", changed("print"), "  ")}\n}`,
     "",
   ].join("\n\n");

@@ -65,10 +65,11 @@ for (const scheme of ["light", "dark"])
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(new URL("regions/index.html", SITE).href);
     // Quarto opens in light whatever the system asks; its toggle switches the mode
+    const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     if (scheme === "dark") await page.evaluate(() => window.quartoToggleColorScheme());
     await expect(page.locator("body")).toHaveClass(scheme === "dark" ? /quarto-dark/ : /quarto-light/);
     // the class changes at once, the dark stylesheet applies a moment later
-    if (scheme === "dark") await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe("rgb(255, 255, 255)");
+    if (scheme === "dark") await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(light);
     const [region, icon, search] = await page.evaluate(() => {
       // contrast of two computed colours, rgb() or color(srgb …) (what color-mix computes to)
       const rgb = (c) => c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : v));
@@ -93,8 +94,16 @@ for (const scheme of ["light", "dark"])
     test(`${page} in ${scheme}: no accessibility violations`, async ({ page: p }) => {
       test.setTimeout(AXE_TIMEOUT);
       // the still page: a chapter's text fades in as it scrolls, which axe would read as low contrast
-      await p.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await p.emulateMedia({ reducedMotion: "reduce" });
       await p.goto(new URL(page, SITE).href);
+      // Quarto ignores the system's setting: its own toggle switches the mode
+      if (scheme === "dark") {
+        const light = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        await p.evaluate(() => window.quartoToggleColorScheme());
+        await expect(p.locator("body")).toHaveClass(/quarto-dark/);
+        // the class changes at once, the dark stylesheet applies a moment later
+        await expect.poll(() => p.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(light);
+      }
       await p.locator("details").evaluateAll((all) => all.forEach((d) => (d.open = true)));
       const { violations } = await new AxeBuilder({ page: p })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

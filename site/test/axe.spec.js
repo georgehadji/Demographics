@@ -81,8 +81,10 @@ for (const scheme of ["light", "dark"])
     // the class changes at once, the dark stylesheet applies a moment later
     if (scheme === "dark") await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(light);
     const [region, icon, search] = await page.evaluate(() => {
-      // contrast of two computed colours, rgb() or color(srgb …) (what color-mix computes to)
-      const rgb = (c) => c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => (c.startsWith("color(") ? v * 255 : v));
+      // contrast of two computed colours in any CSS form (rgb(), color(srgb …), oklch() from the
+      // tokens): the canvas paints it and reads back its sRGB value
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const rgb = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
       const lum = (c) => rgb(c).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
       const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
       const bg = getComputedStyle(document.body).backgroundColor;

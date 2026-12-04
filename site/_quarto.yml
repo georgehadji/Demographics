@@ -42,10 +42,14 @@ website:
     image-height: 630
   twitter-card:
     card-style: summary_large_image
+  # a search field, not an icon alone: the fastest route to a number ("/" focuses it)
+  search:
+    location: navbar
+    type: textbox
+  # five destinations; the wordmark links home; "how do you know?" is one menu
   navbar:
+    pinned: true
     left:
-      - href: index.qmd
-        text: Αρχική
       - href: chapters/index.qmd
         text: Κεφάλαια
       - href: indicators/index.qmd
@@ -54,15 +58,15 @@ website:
         text: Περιφέρειες
       - href: projections.qmd
         text: Προβολές
-      - href: life-expectancy.qmd
-        text: Διάρκεια ζωής
-      - href: definitions.qmd
-        text: Ορισμοί
-      - href: sources.qmd
-        text: Πηγές
+      - text: Μέθοδος
+        menu:
+          - href: definitions.qmd
+            text: Ορισμοί
+          - href: sources.qmd
+            text: Πηγές
+          - href: errata.qmd
+            text: Διορθώσεις
     right:
-      - href: errata.qmd
-        text: Διορθώσεις
       - icon: github
         href: https://github.com/georgehadji/Demographics
         aria-label: Κώδικας στο GitHub

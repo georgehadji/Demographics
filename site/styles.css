@@ -275,19 +275,24 @@ details > summary {
   margin-block-end: var(--space-1);
 }
 
-/* Headline values: the number first, large; what it is under it. */
+/* Headline values as a ruled row: under a 2px ink rule, the number first, large, what it is
+   under it, a hairline between the figures and no boxes; the focus figure in the accent. */
 .kh-kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: var(--space-4);
+  border-block-start: 2px solid var(--color-text);
   margin-block: var(--space-4) var(--space-8);
 }
 .kh-kpi {
-  border-block-start: 3px solid var(--bs-border-color);
-  padding-block-start: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 1px solid var(--bs-border-color);
 
-  &.kh-focus {
-    border-block-start-color: var(--bs-link-color);
+  &:first-child {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  &.kh-focus .kh-kpi-value {
+    color: var(--bs-link-color);
   }
   &:not(.kh-focus) .kh-kpi-value {
     font-size: var(--font-size-title);
@@ -307,6 +312,46 @@ details > summary {
 
   & a {
     color: inherit;
+  }
+}
+
+/* A chart on a sheet across the page: the paper under a 2px ink rule, as in the hero. */
+.kh-sheet {
+  border: 1px solid var(--bs-border-color);
+  border-block-start: 2px solid var(--color-text);
+  padding: var(--space-4);
+  margin-block: var(--space-6);
+
+  & figure {
+    margin: 0;
+  }
+}
+
+/* The chapters as an index: a row each, the title and its line, hairlines between, no cards. */
+.kh-rows {
+  & ul {
+    list-style: none;
+    padding: 0;
+    margin-block: var(--space-4) var(--space-8);
+    border-block-start: 2px solid var(--color-text);
+  }
+  & li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-6);
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--bs-border-color);
+
+    @media (width < 48rem) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+  }
+  & li > a {
+    font-family: var(--font-family);
+    font-size: var(--font-size-title);
+    font-weight: 700;
+    text-decoration: none;
   }
 }
 

@@ -22,11 +22,11 @@ pages:
     γεννήσεις μείον τους θανάτους. Η **καθαρή μετανάστευση** είναι όσοι ήρθαν να ζήσουν
     στη χώρα μείον όσους έφυγαν. Το άθροισμά τους είναι η συνολική μεταβολή του
     πληθυσμού μέσα στο έτος. Οι τιμές παρακάτω είναι οι πιο πρόσφατες για την Ελλάδα.
-  home_after: |
+  home_note: |
     Η καθαρή μετανάστευση είναι **εκτίμηση** της Eurostat, όχι μέτρηση: υπολογίζεται ως
     υπόλοιπο, η συνολική μεταβολή μείον τη φυσική, και περιέχει και τις στατιστικές
     διορθώσεις.
-
+  home_after: |
     ## Τι θα βρείτε εδώ
 
     - **[Δείκτες](indicators/index.qmd):** κάθε δείκτης στη σελίδα του, με την Ελλάδα
@@ -674,11 +674,12 @@ charts:
     λιγότερους.
 
 # The home page's hero (src/pages.js home): its head (the page's one h1), the label under
-# the population figure ({now}: the latest observed year) and the heading of the section
-# that holds the site's introduction.
+# the population figure ({now}: the latest observed year), the heading of the chapters' index
+# and the heading of the section that holds the site's introduction.
 hero:
   head: Πόσοι είμαστε, και πόσοι θα είμαστε
   figure: κάτοικοι, 1/1/{now}
+  chapters: Κεφάλαια
   about: Τι είναι οι Κοόρτες
 
 # The cohort finder on the home page (src/cohort.js). {now}: the latest observed year;

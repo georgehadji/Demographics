@@ -350,6 +350,10 @@ function lifeExpectancy(dir, catalog, files) {
   return text;
 }
 
+/** The chapters as an index: a row each, its title and its line (catalog.json chapters, texts.yaml chapters). */
+const chapterRows = (catalog, prefix) =>
+  `::: {.kh-rows}\n${catalog.chapters.map(({ name, title }) => `- [${title}](${prefix}${name}.qmd)\n  ${TEXTS.chapters[name].description.replace(/\s+/g, " ").trim()}\n`).join("")}:::\n\n`;
+
 function home(dir, catalog) {
   const byName = Object.fromEntries(catalog.indicators.map((i) => [i.name, i]));
   const values = catalog.home.map((name) => {
@@ -388,18 +392,23 @@ function home(dir, catalog) {
       `[${fact(observed, "EL", now, "total", "total")}]{.kh-hero-figure}\n\n[${H.figure.replace("{now}", now)}]{.kh-hero-figure-label}\n\n` +
       `{{< cohort ${observed} ${projected} ${year} >}}\n:::\n\n` +
       `::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n` +
-      about("pyramid", { now, year }) +
-      `\n## ${H.about}\n\n`;
+      about("pyramid", { now, year });
   }
+  const H = TEXTS.hero;
+  const sheet = `::: {.column-page .kh-sheet}\n{{< chart indicators/${first}.json >}}\n:::\n\n`;
   files["index.qmd"] =
     // the hero holds the page's one h1 (a heading role: Quarto would lift an h1 into its title
     // block): with no `title` Quarto makes no title block, and the browser's title is `pagetitle`
     (hero ? front("Κοόρτες: η δημογραφία της Ελλάδας", SITE_DESCRIPTION).replace(/^title:/m, "pagetitle:") : front("Κοόρτες: η δημογραφία της Ελλάδας", SITE_DESCRIPTION)) +
     hero +
-    `${TEXTS.pages.home}\n` +
+    // what a visitor came for first: the balance, the first indicator's chart, the chapters;
+    // what the site is and where it goes last
+    (hero ? "" : `${TEXTS.pages.home}\n`) +
     `${TEXTS.pages.home_balance}\n` +
     kpis(values) +
-    `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n` +
+    (hero ? sheet : `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n`) +
+    `${TEXTS.pages.home_note}\n` +
+    (hero ? `${catalog.chapters?.length ? `## ${H.chapters}\n\n${chapterRows(catalog, "chapters/")}\n` : ""}## ${H.about}\n\n${TEXTS.pages.home}\n` : "") +
     TEXTS.pages.home_after +
     release();
   return files;
@@ -444,7 +453,7 @@ function chapters(dir, catalog) {
     files[`chapters/${name}.qmd`] = front(title, c.description) + `${c.intro}\n::::: {.kh-story .column-page}\n${steps.map(step).join("")}:::::\n\n${c.after}`;
   }
   files["chapters/index.qmd"] =
-    front("Κεφάλαια", TEXTS.descriptions.chapters) + `${t.index}\n` + catalog.chapters.map(({ name, title }) => `- [${title}](${name}.qmd): ${t[name].description}\n`).join("");
+    front("Κεφάλαια", TEXTS.descriptions.chapters) + `${t.index}\n` + chapterRows(catalog, "");
   return files;
 }
 

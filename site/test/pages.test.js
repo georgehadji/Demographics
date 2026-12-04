@@ -207,7 +207,8 @@ test("the mortality page quotes the probability of dying at each age and draws t
 });
 
 test("the home page opens on the pyramid now and in the projected year, then the cohort finder", () => {
-  const files = pages(DIR, { ...CATALOG, hero: { observed: "population", projected: "projection", year: "2050" } });
+  const chapters = [{ name: "births", title: "Γεννήσεις", steps: ["population"] }];
+  const files = pages(DIR, { ...CATALOG, chapters, hero: { observed: "population", projected: "projection", year: "2050" } });
   const spec = JSON.parse(files["home-pyramid.json"]);
   assert.deepEqual([spec.type, spec.data, spec.sex, spec.ages, spec.focus, spec.period], ["pyramid", ["population", "projection"], ["male", "female"], "open", "EL", "2024"]);
   assert.deepEqual(spec.periods, { population: "2024", projection: "2050" });
@@ -226,7 +227,11 @@ test("the home page opens on the pyramid now and in the projected year, then the
   assert.ok(page.includes("[{{< fact population EL 2024 total total >}}]{.kh-hero-figure}\n\n[κάτοικοι, 1/1/2024]{.kh-hero-figure-label}"));
   assert.ok(page.includes("{{< cohort population projection 2050 >}}\n:::\n\n::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n::: {.kh-about}\n"));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at("{{< chart home-pyramid.json >}}"));
-  assert.ok(at(`## ${TEXTS.hero.about}`) < at(TEXTS.pages.home_balance.split("\n")[0]));
+  // by what a visitor came for: the balance and its values, the first indicator's chart on a sheet,
+  // the chapters as rows, then what the site is
+  const order = [TEXTS.pages.home_balance.split("\n")[0], ":::: {.kh-kpis}", "{{< chart indicators/population.json >}}", `## ${TEXTS.hero.chapters}`, "[Γεννήσεις](chapters/births.qmd)\n  ", `## ${TEXTS.hero.about}`, TEXTS.pages.home.split("\n")[0], "## Τι θα βρείτε εδώ"].map(at);
+  assert.ok(order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), String(order));
+  assert.ok(page.includes("::: {.column-page .kh-sheet}\n{{< chart indicators/population.json >}}"));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at(TEXTS.pages.home_balance.split("\n")[0]));
   assert.ok(at(TEXTS.pages.home_balance.split("\n")[0]) < at(":::: {.kh-kpis}"));
   assert.doesNotMatch(page, /\{(now|year)\}/);
@@ -249,7 +254,7 @@ test("a chapter is a story of indicators: each its chart, what it shows and its 
   assert.match(page, /::: \{\.kh-step-chart\}\n\{\{< chart indicators\/population\.json >\}\}\n:::\n::::\n:::::/);
   // the chart cites the indicator's page, where it is explained
   assert.equal(JSON.parse(files["indicators/population.json"]).page, "indicators/population.html");
-  assert.match(files["chapters/index.qmd"], /- \[Γεννήσεις\]\(births\.qmd\): /);
+  assert.match(files["chapters/index.qmd"], /- \[Γεννήσεις\]\(births\.qmd\)\n  /);
   assert.doesNotMatch(page, /\{(first|last|first_value|last_value)\}/);
   assert.throws(() => pages(DIR, { ...CATALOG, chapters: [{ name: "births", title: "x", steps: ["nope"] }] }), /nope is not an indicator/);
   assert.throws(() => pages(DIR, { ...CATALOG, chapters: [{ name: "nope", title: "x", steps: [] }] }), /chapters\.nope: missing/);

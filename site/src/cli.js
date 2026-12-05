@@ -9,6 +9,7 @@
 //   node src/cli.js pages   (writes the pages made from the data product, src/pages.js)
 //   node src/cli.js links   (fails on a broken local link in _site)
 //   node src/cli.js search  (post-render: search.json without the charts' figures and tables)
+//   node src/cli.js images  (post-render: the PNG and PDF of every chart download, src/images.js)
 //   node src/cli.js csp     (post-render: the rendered vercel.json allows only the inline scripts the pages hold)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -51,6 +52,10 @@ try {
   } else if (command === "csp") {
     const { writeCsp } = await import("./csp.js");
     writeCsp(process.env.QUARTO_PROJECT_OUTPUT_DIR ?? fileURLToPath(new URL("_site", SITE)));
+  } else if (command === "images") {
+    const { writeImages } = await import("./images.js");
+    const n = await writeImages(process.env.QUARTO_PROJECT_OUTPUT_DIR ?? fileURLToPath(new URL("_site", SITE)));
+    console.log(`downloads: ${n} charts as PNG and PDF`);
   } else if (command === "links") {
     const { brokenLinks } = await import("./links.js");
     const broken = brokenLinks(fileURLToPath(new URL("_site", SITE)));

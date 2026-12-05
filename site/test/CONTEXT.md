@@ -8,6 +8,7 @@
 | `csp.test.js` | The security headers of `vercel.json`, and the content security policy that lists the hashes of the inline scripts and handlers, not JSON or external scripts |
 | `favicon.test.js` | The favicon: an SVG with four bars and the accent colour of each mode, read from the tokens |
 | `fonts.test.js` | The self-hosted fonts: the token families, Greek in every weight, each file present with its character range |
+| `xlsx.test.js` | The Excel file: the zip's parts, the CSV as one sheet, numbers as numbers and codes and text as text |
 | `missing.qmd` | Deliberately wrong page: asks for a value the data product lacks; the `Build` workflow checks that its render fails |
 | `product.test.js` | The gateway on a minimal product written at test time: formatting and source, provisional and projected notes, missing values, files outside the manifest or with a wrong sha256, rows without a source, the chart output, a pyramid's sexes, ages and one period per file |
 | `pages.test.js` | The generated pages on a minimal product: latest period, facts as shortcodes only, areas without data left out, region pages, the regional map and tile grid, projections with named scenarios, definitions and sources; the home page's hero, a chapter's steps; the link check (broken links and unrendered shortcodes) on a hand-made `_site` |

@@ -94,6 +94,11 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   // the CSV and the SVG are files beside the site, named by the chart's anchor, not inlined
   assert.match(html, /download="population.csv" href="\/downloads\/fig-chart.csv">Λήψη CSV</);
   assert.match(html, /download="population.svg" href="\/downloads\/fig-chart.svg">Λήψη SVG</);
+  // Excel is written with the chart; PNG and PDF are made from the SVG after the render (src/images.js)
+  assert.match(html, /download="population.xlsx" href="\/downloads\/fig-chart.xlsx">Λήψη Excel</);
+  assert.match(html, /download="population.png" href="\/downloads\/fig-chart.png">Λήψη PNG</);
+  assert.match(html, /download="population.pdf" href="\/downloads\/fig-chart.pdf">Λήψη PDF</);
+  assert.equal(readFileSync(new URL("fig-chart.xlsx", OUT)).subarray(0, 2).toString(), "PK");
   assert.doesNotMatch(html, /href="data:/);
   const svg = readFileSync(new URL("fig-chart.svg", OUT), "utf8");
   assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));

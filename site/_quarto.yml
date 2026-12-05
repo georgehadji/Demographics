@@ -6,6 +6,8 @@ project:
     - _brand/favicon.svg
     - downloads/*
     - cohort.js
+    - hero-generate.js
+    - text-image-generation.js
     - vercel.json
     - og.png
     - .well-known/security.txt

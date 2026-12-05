@@ -25,6 +25,14 @@ export const TEXTS = yaml.load(read("site/texts.yaml"));
 const SOURCES = yaml.load(read("pipeline/src/grpop/sources/registry.yaml"));
 const DEFS = Object.fromEntries(yaml.load(read("pipeline/src/grpop/definitions.yaml")).map((d) => [d.id, d]));
 // a native <details>: Quarto's collapsible callout puts aria-expanded on a div, which axe rejects
+// The home head is drawn in dots when it loads (/hero-generate.js). The inline script hides it
+// (html.kh-gen, styles.css) before the first paint, only when motion is welcome and the tab has
+// not seen it; a failed or slow module lifts the class after 4 s, so the head is never lost.
+const HERO_SCRIPTS =
+  "```{=html}\n" +
+  `<script>try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&!sessionStorage.getItem("kh-hero")){document.documentElement.classList.add("kh-gen");setTimeout(function(){document.documentElement.classList.remove("kh-gen")},4000)}}catch(e){}</script>\n` +
+  `<script type="module" src="/hero-generate.js"></script>\n` +
+  "```\n\n";
 const collapsed = (title, body) => `<details class="kh-guide"><summary>${title}</summary>\n\n${body}\n</details>\n\n`;
 const list = new Intl.ListFormat("el", { type: "conjunction" });
 
@@ -388,6 +396,7 @@ function home(dir, catalog) {
     // beside the pyramid on its sheet; the chart's explanation follows below the fold
     const H = TEXTS.hero;
     hero =
+      HERO_SCRIPTS +
       `:::: {.kh-hero .column-page}\n::: {.kh-hero-copy}\n<p class="kh-hero-head" role="heading" aria-level="1">${escape(H.head)}</p>\n\n${SITE_DESCRIPTION}\n\n` +
       `[${fact(observed, "EL", now, "total", "total")}]{.kh-hero-figure}\n\n[${H.figure.replace("{now}", now)}]{.kh-hero-figure-label}\n\n` +
       `{{< cohort ${observed} ${projected} ${year} >}}\n:::\n\n` +

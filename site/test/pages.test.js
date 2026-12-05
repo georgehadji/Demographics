@@ -224,6 +224,9 @@ test("the home page opens on the pyramid now and in the projected year, then the
   assert.doesNotMatch(page, /<h1[ >]/);
   assert.equal(page.match(/^# /gm), null);
   assert.ok(page.includes(`:::: {.kh-hero .column-page}\n::: {.kh-hero-copy}\n<p class="kh-hero-head" role="heading" aria-level="1">${TEXTS.hero.head}</p>\n`));
+  // the head is drawn in dots on load: hidden before first paint only for visitors who welcome motion, never lost
+  assert.match(page, /prefers-reduced-motion: no-preference[^<]*kh-gen[^<]*setTimeout\(function\(\)\{document\.documentElement\.classList\.remove\("kh-gen"\)\},4000\)/);
+  assert.ok(page.includes('<script type="module" src="/hero-generate.js"></script>'));
   assert.ok(page.includes("[{{< fact population EL 2024 total total >}}]{.kh-hero-figure}\n\n[κάτοικοι, 1/1/2024]{.kh-hero-figure-label}"));
   assert.ok(page.includes("{{< cohort population projection 2050 >}}\n:::\n\n::: {.kh-hero-sheet}\n{{< chart home-pyramid.json >}}\n:::\n::::\n\n::: {.kh-about}\n"));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at("{{< chart home-pyramid.json >}}"));

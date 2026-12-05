@@ -96,6 +96,8 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   assert.match(html, /download="population.svg" href="\/downloads\/fig-chart.svg">Λήψη SVG</);
   // Excel is written with the chart; PNG and PDF are made from the SVG after the render (src/images.js)
   assert.match(html, /download="population.xlsx" href="\/downloads\/fig-chart.xlsx">Λήψη Excel</);
+  // the five downloads are a row of targets (styles.css .kh-downloads), not text with dots between
+  assert.match(html, /<p class="kh-downloads"><a download="population.csv"/);
   assert.match(html, /download="population.png" href="\/downloads\/fig-chart.png">Λήψη PNG</);
   assert.match(html, /download="population.pdf" href="\/downloads\/fig-chart.pdf">Λήψη PDF</);
   assert.equal(readFileSync(new URL("fig-chart.xlsx", OUT)).subarray(0, 2).toString(), "PK");

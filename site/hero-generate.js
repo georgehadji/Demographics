@@ -11,7 +11,7 @@ try {
   if (head && root.classList.contains("kh-gen")) {
     sessionStorage.setItem("kh-hero", "1");
     await document.fonts.ready;
-    generate(head, { duration: 2200 }); // hides the head itself until the drawing starts
+    generate(head, { duration: 1600 }); // hides the head itself until the drawing starts
   }
 } finally {
   root.classList.remove("kh-gen");

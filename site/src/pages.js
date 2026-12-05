@@ -30,7 +30,7 @@ const DEFS = Object.fromEntries(yaml.load(read("pipeline/src/grpop/definitions.y
 // not seen it; a failed or slow module lifts the class after 4 s, so the head is never lost.
 const HERO_SCRIPTS =
   "```{=html}\n" +
-  `<script>try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&!sessionStorage.getItem("kh-hero")){document.documentElement.classList.add("kh-gen");setTimeout(function(){document.documentElement.classList.remove("kh-gen")},4000)}}catch(e){}</script>\n` +
+  `<script>try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches&&!sessionStorage.getItem("kh-hero")){document.documentElement.classList.add("kh-gen","kh-played");setTimeout(function(){document.documentElement.classList.remove("kh-gen")},4000)}}catch(e){}</script>\n` +
   `<script type="module" src="/hero-generate.js"></script>\n` +
   "```\n\n";
 const collapsed = (title, body) => `<details class="kh-guide"><summary>${title}</summary>\n\n${body}\n</details>\n\n`;

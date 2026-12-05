@@ -181,7 +181,7 @@ export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
       `<details><summary>${l.table}</summary>${light.table.outerHTML}</details>`,
       panel(rows, l, t),
       citation(rows, { lead: light.lead, page, id }, l, t),
-      `<p>${["csv", "xlsx", "svg", "png", "pdf"].map(file).join(" · ")} · <a href="#${id}">${l.link}</a></p>`,
+      `<p class="kh-downloads">${["csv", "xlsx", "svg", "png", "pdf"].map(file).join("")}<a href="#${id}">${l.link}</a></p>`,
       `</div>`,
     ].join("");
   } finally {

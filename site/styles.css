@@ -221,12 +221,16 @@ body {
 :is(h1, h2, h3, h4, .title) {
   font-family: var(--font-stack);
   line-height: 1.15;
-  letter-spacing: -0.02em;
   text-wrap: balance;
 }
+/* tracking follows the size: tight where the type is large, none where it is near the body's */
 :is(h1, .title) {
   font-size: var(--font-size-h1);
   font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h2 {
+  letter-spacing: -0.01em;
 }
 h2 {
   font-size: var(--font-size-h2);
@@ -484,6 +488,7 @@ details > summary {
   font-weight: 700;
   font-size: var(--font-size-h1);
   line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   margin-block: 0 var(--space-4);
 }
@@ -498,6 +503,16 @@ details > summary {
 .t-tig-wire { fill: none; stroke: var(--color-text-muted); stroke-linecap: round; stroke-linejoin: round; }
 .t-tig-head, .t-tig-flyer { fill: var(--color-text); }
 @media (prefers-reduced-motion: reduce) { .t-tig { display: none; } }
+/* more contrast asked for: the muted text takes the text colour, the rules half of it
+   (the same selectors as the tokens', after them, so they win in both modes) */
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme="dark"],
+  :root:has(body.quarto-dark) {
+    --color-text-muted: var(--color-text);
+    --color-gridline: color-mix(in srgb, var(--color-text) 50%, transparent);
+  }
+}
 /* the one number of the first screen, as large as the head */
 .kh-hero-figure {
   display: block;
@@ -565,6 +580,25 @@ details > summary {
   }
   .kh-hero-sheet g[data-profile="compare"] {
     animation: kh-fade 400ms ease-out 1s both;
+  }
+  /* the head is being drawn (html.kh-played, set with kh-gen): the bars wait until it is half
+     inked, so the eye has one thing to follow at a time */
+  .kh-played .kh-hero-sheet g[data-profile="main"] > rect {
+    animation-delay: calc(800ms + var(--band, 0) * 40ms);
+  }
+  .kh-played .kh-hero-sheet g[data-profile="compare"] {
+    animation-delay: 1800ms;
+  }
+}
+/* the five downloads of a chart: a row of targets of at least 24 CSS pixels (WCAG 2.5.8) */
+.kh-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  & a {
+    display: inline-block;
+    min-block-size: 1.5rem;
+    padding-block: 0.25rem;
   }
 }
 @keyframes kh-grow {

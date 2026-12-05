@@ -32,9 +32,17 @@ const CATALOG = {
   areas: { EL: "Ελλάδα", EU27_2020: "ΕΕ-27", EU27_2020_MEDIAN: "Διάμεσος ΕΕ-27" },
   home: ["population"],
   indicators: [{ name: "population", title: "Πληθυσμός" }],
+  indicator_groups: [{ name: "population", title: "Πληθυσμός", indicators: ["population"] }],
   regions: { geometry: "geometry_el_nuts2", layout: "el_nuts2_tiles" },
   projections: { europop: "projection", wpp: "wpp", scenarios: { s1: "χαμηλότερη γονιμότητα" } },
 };
+
+/** CATALOG with one more indicator, in the first group. */
+const plus = (item) => ({
+  ...CATALOG,
+  indicators: [...CATALOG.indicators, item],
+  indicator_groups: [{ ...CATALOG.indicator_groups[0], indicators: [...CATALOG.indicator_groups[0].indicators, item.name] }],
+});
 
 test("the latest period ignores scenarios and missing values", () => {
   const rows = [
@@ -44,6 +52,35 @@ test("the latest period ignores scenarios and missing values", () => {
   ];
   assert.equal(latest(rows, "EL"), "2024");
   assert.equal(latest(rows, "PT"), undefined);
+});
+
+test("the indicators index is a table per group: each row links the page, quotes Greece and the EU-27 for one year", () => {
+  write("total_fertility_rate.csv", csv(row("EL", "2024", "1.3"), row("EU27_2020", "2024", "1.4")).replaceAll(",persons,", ",live births per woman,"));
+  const page = pages(DIR, plus({ name: "total_fertility_rate", title: "Γονιμότητα" }))["indicators/index.qmd"];
+  const head = `| ${TEXTS.indicators_index.head[0]} | Ελλάδα | ΕΕ-27 | ${TEXTS.indicators_index.head[1]} |`;
+  assert.ok(page.includes(`## Πληθυσμός {#g-population}
+
+::: {.kh-index}
+${head}
+|:--|--:|--:|--:|
+`));
+  // the unit is the data's, in Greek; the EU-27's latest year is earlier than Greece's here, so a dash
+  assert.ok(page.includes(`| [Πληθυσμός](population.qmd) [άτομα]{.kh-unit} | {{< fact population EL 2024 total total >}} | ${TEXTS.indicators_index.none} | 2024 |`));
+  assert.ok(page.includes("| [Γονιμότητα](total_fertility_rate.qmd) [γεννήσεις ζώντων ανά γυναίκα]{.kh-unit} | {{< fact total_fertility_rate EL 2024 total total >}} | {{< fact total_fertility_rate EU27_2020 2024 total total >}} | 2024 |"));
+  assert.ok(page.includes("- [Πληθυσμός](#g-population)")); // the jump links
+  assert.ok(page.includes(`<summary>${TEXTS.indicators_index.guide}</summary>`));
+  assert.ok(page.includes(TEXTS.pages.indicators));
+  assert.doesNotMatch(page, /kh-card/);
+});
+
+test("every indicator is in exactly one group of the indicators index", () => {
+  const extra = { name: "ghost", title: "x" };
+  assert.throws(() => pages(DIR, { ...CATALOG, indicator_groups: [{ ...CATALOG.indicator_groups[0], indicators: [] }] }), /exactly one of indicator_groups \(population\)/);
+  assert.throws(() => pages(DIR, { ...CATALOG, indicator_groups: [{ ...CATALOG.indicator_groups[0], indicators: ["population", "population"] }] }), /population/);
+  assert.throws(() => pages(DIR, { ...CATALOG, indicator_groups: [{ ...CATALOG.indicator_groups[0], indicators: ["population", extra.name] }] }), /ghost/);
+  const real = JSON.parse(readFileSync(new URL("../catalog.json", import.meta.url), "utf8"));
+  const grouped = real.indicator_groups.flatMap((g) => g.indicators).sort();
+  assert.deepEqual(grouped, real.indicators.map((i) => i.name).sort());
 });
 
 test("an indicator page quotes its values through fact() and compares only areas with data", () => {
@@ -103,8 +140,7 @@ test("texts.yaml explains every indicator of the catalog, and types no value", (
 
 test("every chart has its explanation in plain words after it, every placeholder filled", () => {
   write("total_fertility_rate.csv", csv(row("EL", "2024", "1.3"), row("EU27_2020_MEDIAN", "2024", "1.4")).replaceAll(",persons,", ",live births per woman,"));
-  const catalog = { ...CATALOG, indicators: [...CATALOG.indicators, { name: "total_fertility_rate", title: "Γονιμότητα" }] };
-  const files = pages(DIR, catalog);
+  const files = pages(DIR, plus({ name: "total_fertility_rate", title: "Γονιμότητα" }));
   const about = /::: \{\.kh-about\}\n\*\*Περιγραφή του διαγράμματος\.\*\*/g;
   // each chart, then (past the wide column's end) its explanation
   const charts = Object.values(files).flatMap((text) => text.match(/\{\{< chart [^\n]*\n(?::::\n)?\n::: \{\.kh-about\}/g) ?? []);
@@ -142,7 +178,7 @@ test("a regional count gets proportional symbols; a regional rate a choropleth b
   const rate = (text) => text.replaceAll(",persons,", ",live births per woman,");
   write("total_fertility_rate.csv", rate(csv(row("EL", "2024", "1.3"))));
   write("total_fertility_rate_regional.csv", rate(csv(row("EL", "2024", "1.3"), row("EL30", "2024", "1.1"), row("EL43", "2024", "1.5"))));
-  const files = pages(DIR, { ...CATALOG, indicators: [...CATALOG.indicators, { name: "total_fertility_rate", title: "Γονιμότητα" }] });
+  const files = pages(DIR, plus({ name: "total_fertility_rate", title: "Γονιμότητα" }));
   const map = JSON.parse(files["indicators/population-map.json"]);
   assert.deepEqual([map.type, map.geo, map.period, map.focus, map.geometry], ["symbols", ["EL30", "EL43"], "2024", null, "geometry_el_nuts2"]);
   assert.equal(files["indicators/population-tiles.json"], undefined); // the regions would lie flat under the country's line

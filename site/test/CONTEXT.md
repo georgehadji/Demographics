@@ -6,6 +6,7 @@
 | `search.test.js` | The search index without the charts' figures and tables, on a hand-written page |
 | `cohort.test.js` | The cohort finder on a minimal product: every single-age cohort of the latest year with its count now and in the projected year, the open class and scenarios left out; the browser script filling the sentence in jsdom |
 | `csp.test.js` | The security headers of `vercel.json`, and the content security policy that lists the hashes of the inline scripts and handlers, not JSON or external scripts |
+| `favicon.test.js` | The favicon: an SVG with four bars and the accent colour of each mode, read from the tokens |
 | `fonts.test.js` | The self-hosted fonts: the token families, Greek in every weight, each file present with its character range |
 | `missing.qmd` | Deliberately wrong page: asks for a value the data product lacks; the `Build` workflow checks that its render fails |
 | `product.test.js` | The gateway on a minimal product written at test time: formatting and source, provisional and projected notes, missing values, files outside the manifest or with a wrong sha256, rows without a source, the chart output, a pyramid's sexes, ages and one period per file |

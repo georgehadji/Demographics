@@ -56,11 +56,17 @@ function explained(kind, path, vars = {}, after = "") {
   return `${chart}\n${about(kind, vars, after)}`;
 }
 
-/** Headline values: the first large (the focus), the others beside it; [value, label] each. */
+/** Headline values: the first large (the focus), the others beside it; [value, label, source?] each. */
 const kpis = (items) =>
   ":::: {.kh-kpis}\n" +
-  items.map(([value, label], i) => `::: {.kh-kpi${i ? "" : " .kh-focus"}}\n[${value}]{.kh-kpi-value}\n[${label}]{.kh-kpi-label}\n:::\n`).join("") +
+  items.map(([value, label, source], i) => `::: {.kh-kpi${i ? "" : " .kh-focus"}}\n[${value}]{.kh-kpi-value}\n[${label}]{.kh-kpi-label}\n${source ? `[${source}]{.kh-kpi-source}\n` : ""}:::\n`).join("") +
   "::::\n\n";
+
+/** Where a value comes from: the providers of the data product file (a manifest entry), from the registry. */
+const sourceLine = (entry) => {
+  const provider = Object.fromEntries(SOURCES.sources.map((r) => [r.id, r.provider]));
+  return `${TEXTS.hero.source} ${[...new Set(entry.sources.map((r) => provider[r.source_id]))].join(", ")}`;
+};
 
 /** The periods with a central value for geo, sex and age, sorted. */
 const periods = (rows, geo, sex = "total", age = "total") =>
@@ -161,7 +167,7 @@ function indicator(dir, catalog, manifest, names, item) {
   const drawn = count ? ["EL"] : areas;
   const facts = areas
     .filter((g) => latest(rows, g, sex, age) === period)
-    .map((g) => [fact(name, g, period, sex, age), `${catalog.areas[g]}, ${period}`]);
+    .map((g, i) => [fact(name, g, period, sex, age), `${catalog.areas[g]}, ${period}`, i ? "" : sourceLine(manifest[name])]);
   const spec = {
     type: "line",
     data: name,
@@ -362,11 +368,25 @@ function lifeExpectancy(dir, catalog, files) {
 const chapterRows = (catalog, prefix, kind = "kh-rows") =>
   `::: {.${kind}}\n${catalog.chapters.map(({ name, title }) => `- [${title}](${prefix}${name}.qmd)\n  ${TEXTS.chapters[name].description.replace(/\s+/g, " ").trim()}\n`).join("")}:::\n\n`;
 
-function home(dir, catalog) {
+/** The two official projections, each one value for the projected year, as cards that lead to the projections page. */
+function projectionCards(catalog) {
+  const H = TEXTS.hero;
+  const { year } = catalog.hero;
+  const card = (title, file) =>
+    `- **[${title}](projections.qmd)**\n  [${fact(file, "EL", year, "total", "total")}]{.kh-kpi-value}\n  ${H.projection_unit.replace("{year}", year)}\n`;
+  return (
+    `## ${H.projections}\n\n${H.projections_note}\n\n::: {.kh-cards}\n` +
+    card(H.projection_eurostat, catalog.projections.europop) +
+    card(H.projection_un, catalog.projections.wpp) +
+    ":::\n\n"
+  );
+}
+
+function home(dir, catalog, manifest) {
   const byName = Object.fromEntries(catalog.indicators.map((i) => [i.name, i]));
   const values = catalog.home.map((name) => {
     const period = latest(load(dir, name), "EL");
-    return [fact(name, "EL", period, "total", "total"), `[${byName[name].title}](indicators/${name}.qmd), ${period}`];
+    return [fact(name, "EL", period, "total", "total"), `[${byName[name].title}](indicators/${name}.qmd), ${period}`, sourceLine(manifest[name])];
   });
   // the first indicator's chart, drawn from the spec of its own page
   const [first] = catalog.home;
@@ -417,6 +437,7 @@ function home(dir, catalog) {
     kpis(values) +
     (hero ? sheet : `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n`) +
     `${TEXTS.pages.home_note}\n` +
+    (hero ? projectionCards(catalog) : "") +
     (hero ? `${catalog.chapters?.length ? `## ${H.chapters}\n\n${chapterRows(catalog, "chapters/", "kh-cards")}\n` : ""}## ${H.about}\n\n${TEXTS.pages.home}\n` : "") +
     TEXTS.pages.home_after +
     release();
@@ -543,7 +564,7 @@ export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog
   files["indicators/index.qmd"] = indicatorsIndex(dir, catalog);
   Object.assign(files, regions(dir, catalog, manifest, features), projections(dir, catalog));
   if (catalog.life_table) Object.assign(files, mortality(dir, catalog));
-  Object.assign(files, home(dir, catalog));
+  Object.assign(files, home(dir, catalog, manifest));
   if (catalog.chapters) Object.assign(files, chapters(dir, catalog));
   const { europop, wpp } = catalog.projections;
   const lifeTable = catalog.life_table ? [catalog.life_table.rate, catalog.life_table.probability] : [];

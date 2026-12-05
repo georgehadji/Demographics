@@ -1,5 +1,5 @@
 {
-  "_comment": "Pages the site makes from the data product (src/pages.js): Greek title of each indicator page, the data product file it reads, its sex and age, and the areas compared; the home page's hero (a pyramid of the observed population file at its latest year against the projected file at `year`, and the cohort finder over both); the chapters, each a story of indicators in order (`steps`); the life table files and the ages whose probability of dying the mortality page quotes; the map geometry whose regions get a page (names from GISCO) and the tile layout of data/reference; the projection files and the Greek name of each scenario_id. Page text only; every value comes from the data product.",
+  "_comment": "Pages the site makes from the data product (src/pages.js): Greek title of each indicator page, the data product file it reads, its sex and age, and the areas compared; the home page's hero (a pyramid of the observed population file at its latest year against the projected file at `year`, and the cohort finder over both); the chapters, each a story of indicators in order (`steps`); the groups of the indicators index (`indicator_groups`); the life table files and the ages whose probability of dying the mortality page quotes; the map geometry whose regions get a page (names from GISCO) and the tile layout of data/reference; the projection files and the Greek name of each scenario_id. Page text only; every value comes from the data product.",
   "areas": { "EL": "Ελλάδα", "EU27_2020": "ΕΕ-27", "EU27_2020_MEDIAN": "Διάμεσος ΕΕ-27" },
   "home": ["population", "natural_change", "net_migration"],
   "hero": { "observed": "population", "projected": "population_projection", "year": "2050" },
@@ -29,6 +29,13 @@
     { "name": "young_age_dependency_ratio", "title": "Δείκτης εξάρτησης νέων" },
     { "name": "total_age_dependency_ratio", "title": "Συνολικός δείκτης εξάρτησης" },
     { "name": "ageing_index", "title": "Δείκτης γήρανσης" }
+  ],
+  "indicator_groups": [
+    { "name": "population", "title": "Πληθυσμός", "indicators": ["population", "population_growth_rate", "sex_ratio"] },
+    { "name": "births", "title": "Γεννήσεις", "indicators": ["crude_birth_rate", "total_fertility_rate", "mean_age_first_birth", "mean_age_childbearing"] },
+    { "name": "deaths", "title": "Θνησιμότητα και προσδόκιμο ζωής", "indicators": ["crude_death_rate", "life_expectancy_0", "life_expectancy_65", "infant_mortality_rate"] },
+    { "name": "migration", "title": "Μετανάστευση και μεταβολή", "indicators": ["natural_change", "net_migration", "crude_net_migration_rate"] },
+    { "name": "structure", "title": "Ηλικιακή δομή", "indicators": ["median_age", "population_share", "old_age_dependency_ratio", "young_age_dependency_ratio", "total_age_dependency_ratio", "ageing_index"] }
   ],
   "life_table": { "rate": "age_specific_death_rate", "probability": "probability_of_dying", "ages": ["0", "1", "20", "40", "65", "80"] },
   "regions": { "geometry": "geometry_el_nuts2", "layout": "el_nuts2_tiles" },

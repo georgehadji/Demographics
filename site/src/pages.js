@@ -494,23 +494,53 @@ function sources(manifest) {
   return front("Πηγές", TEXTS.descriptions.sources) + `${TEXTS.pages.sources.replace("{registry}", REGISTRY)}\n` + items.join("\n");
 }
 
+/**
+ * The indicators index: a table per group, a row per indicator with Greece's latest value,
+ * the EU-27's for the same year (a dash where it has none) and the year. Each row is one
+ * link to the indicator's page; the unit comes from the data's rows.
+ */
+const EU = "EU27_2020";
+function indicatorsIndex(dir, catalog) {
+  const T = TEXTS.indicators_index;
+  const items = new Map(catalog.indicators.map((i) => [i.name, i]));
+  const grouped = catalog.indicator_groups.flatMap((g) => g.indicators);
+  const wrong = [...items.keys()].filter((n) => grouped.filter((g) => g === n).length !== 1).concat(grouped.filter((n) => !items.has(n)));
+  if (wrong.length) throw new Error(`catalog.json: each indicator is in exactly one of indicator_groups (${wrong.join(", ")})`);
+  const row = ({ name, title, sex = "total", age = "total" }) => {
+    const rows = load(dir, name);
+    const period = latest(rows, "EL", sex, age);
+    const { unit } = rows.find((r) => r.geo_code === "EL" && r.sex === sex && r.age === age && r.period === period && !r.interval && !r.scenario_id);
+    const eu = periods(rows, EU, sex, age).includes(period) ? fact(name, EU, period, sex, age) : T.none;
+    return `| [${title}](${name}.qmd) [${TEXT.el.units[unit] ?? unit}]{.kh-unit} | ${fact(name, "EL", period, sex, age)} | ${eu} | ${period} |\n`;
+  };
+  const head = `| ${T.head[0]} | ${catalog.areas.EL} | ${catalog.areas[EU]} | ${T.head[1]} |\n|:--|--:|--:|--:|\n`;
+  const more = [
+    catalog.life_table && "[Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)",
+    // not in the header (five destinations): the indicators index links it instead
+    catalog.projections.life_expectancy && "[Διάρκεια ζωής](../life-expectancy.qmd)",
+  ].filter(Boolean);
+  const groups = catalog.indicator_groups.map(
+    (g) => `## ${g.title} {#g-${g.name}}
+
+::: {.kh-index}
+${head}${g.indicators.map((n) => row(items.get(n))).join("")}:::
+`,
+  );
+  if (more.length) groups.push(`## ${T.more}
+
+${more.map((l) => `- ${l}
+`).join("")}`);
+  const jump = `::: {.kh-jump}\n${catalog.indicator_groups.map((g) => `- [${g.title}](#g-${g.name})\n`).join("")}:::\n\n`;
+  return front("Δείκτες", TEXTS.descriptions.indicators) + collapsed(T.guide, TEXTS.pages.indicators) + jump + groups.join("\n");
+}
+
 /** Every generated file, path relative to site/ -> content. */
 export function pages(dir, catalog = JSON.parse(readFileSync(new URL("../catalog.json", import.meta.url), "utf8"))) {
   const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
   const features = geometry(dir, catalog.regions.geometry).features.map((f) => f.properties);
   const names = Object.fromEntries(features.map((p) => [p.geo_code, p.name]));
   const files = Object.assign({}, ...catalog.indicators.map((item) => indicator(dir, catalog, manifest, names, item)));
-  const card = ({ name, title, sex = "total", age = "total" }) => {
-    const period = latest(load(dir, name), "EL", sex, age);
-    return `::: {.kh-card}\n[${title}](${name}.qmd)\n\n[${fact(name, "EL", period, sex, age)}]{.kh-kpi-value}\n[${catalog.areas.EL}, ${period}]{.kh-kpi-label}\n:::\n`;
-  };
-  files["indicators/index.qmd"] =
-    front("Δείκτες", TEXTS.descriptions.indicators) +
-    `${TEXTS.pages.indicators}\n` +
-    `:::: {.kh-cards}\n${catalog.indicators.map(card).join("")}::::\n` +
-    (catalog.life_table ? "\n[Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)\n" : "") +
-    // not in the header (five destinations): the indicators index links it instead
-    (catalog.projections.life_expectancy ? "\n[Διάρκεια ζωής](../life-expectancy.qmd)\n" : "");
+  files["indicators/index.qmd"] = indicatorsIndex(dir, catalog);
   Object.assign(files, regions(dir, catalog, manifest, features), projections(dir, catalog));
   if (catalog.life_table) Object.assign(files, mortality(dir, catalog));
   Object.assign(files, home(dir, catalog));

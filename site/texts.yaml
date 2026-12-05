@@ -706,6 +706,16 @@ cohort:
   table: Όλες οι κοόρτες
   columns: ["Έτος γέννησης", "Ηλικία την 1η Ιανουαρίου {now}", "Πληθυσμός {now}", "Ηλικία το {year}", "Πληθυσμός {year} (προβολή)"]
 
+# The indicators index (src/pages.js): the table of every indicator by group. `guide` is the
+# collapsed explanation of the columns (pages.indicators); `head` the column heads after the
+# country and the comparison area, which come from catalog.json areas; `none` marks an
+# area without a value for the year shown.
+indicators_index:
+  guide: Ερμηνεία των στηλών
+  head: ["Δείκτης", "Έτος"]
+  more: Άλλες σελίδες
+  none: "—"
+
 # The chapters (src/pages.js chapters, catalog.json chapters). Each step's own text is
 # the first section of its indicator's text above; `line` follows it, with {first} and
 # {last} the first and latest year and {first_value} and {last_value} their facts.

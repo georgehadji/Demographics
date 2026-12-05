@@ -428,11 +428,16 @@ h2[id^="g-"] {
   }
 
   @media (width < 48rem) {
+    /* a phone has room for the measure and two figures, no more: the year (the page's own)
+       goes, the cells are tight, and the figures are small so no word of a title is cut */
     & :is(th, td) {
-      padding-inline: var(--space-2);
+      padding-inline: var(--space-1);
     }
-    & td:nth-child(2) {
-      font-size: inherit;
+    & :is(th:nth-child(4), td:nth-child(4)) {
+      display: none;
+    }
+    & :is(td:nth-child(2), td:nth-child(3)) {
+      font-size: var(--font-size-small);
     }
   }
 }

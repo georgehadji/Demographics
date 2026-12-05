@@ -178,7 +178,8 @@ export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
       `<div class="kh-light">${closedSource(light.figure, t.source)}</div>`,
       `<div class="kh-dark">${closedSource(dark.figure, t.source)}</div>`,
       `<details class="kh-summary"><summary>${l.summary}</summary><p>${escape(light.summary)}</p></details>`,
-      `<details><summary>${l.table}</summary>${light.table.outerHTML}</details>`,
+      // wider than a phone: the table scrolls inside its own region, which the keyboard reaches
+      `<details><summary>${l.table}</summary><div class="kh-scroll" role="region" aria-label="${l.table}" tabindex="0">${light.table.outerHTML}</div></details>`,
       panel(rows, l, t),
       citation(rows, { lead: light.lead, page, id }, l, t),
       `<p class="kh-downloads">${["csv", "xlsx", "svg", "png", "pdf"].map(file).join("")}<a href="#${id}">${l.link}</a></p>`,

@@ -3,6 +3,7 @@
 | File | What it does |
 |---|---|
 | `axe.spec.js` | Playwright + axe (WCAG 2.2 A/AA) on one rendered page of each kind, light and dark, the keyboard opening a chart's data table and source panel, the focus ring, and the motion (none with reduced motion, no chapter text left faded); run by the `Build` workflow after the render |
+| `responsive.test.js` | The breakpoints and the touch size have one home, `design/tokens.json`: every width in a media or container query of `styles.css` is a breakpoint token, and the touch size is used as a token |
 | `search.test.js` | The search index without the charts' figures and tables, on a hand-written page |
 | `cohort.test.js` | The cohort finder on a minimal product: every single-age cohort of the latest year with its count now and in the projected year, the open class and scenarios left out; the browser script filling the sentence in jsdom |
 | `tooltip.test.js` | The chart tooltip script on a hand-written chart: titles become `data-tip`, the value and its qualifications show on pointer move and tap, and hide on a tap outside, Escape and a cancelled touch |

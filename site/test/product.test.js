@@ -90,7 +90,8 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   assert.equal(html.match(/<figure/g).length, 2);
   assert.match(html, /class="kh-light"/);
   assert.match(html, /class="kh-dark"/);
-  assert.match(html, /<details><summary>Πίνακας δεδομένων<\/summary><table>/);
+  // the table sits in a scroll region the keyboard reaches, so a phone never cuts it off
+  assert.match(html, /<details><summary>Πίνακας δεδομένων<\/summary><div class="kh-scroll" role="region" aria-label="Πίνακας δεδομένων" tabindex="0"><table>/);
   // the CSV and the SVG are files beside the site, named by the chart's anchor, not inlined
   assert.match(html, /download="population.csv" href="\/downloads\/fig-chart.csv">Λήψη CSV</);
   assert.match(html, /download="population.svg" href="\/downloads\/fig-chart.svg">Λήψη SVG</);

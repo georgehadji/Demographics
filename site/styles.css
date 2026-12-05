@@ -113,8 +113,9 @@ nav.navbar {
       font-family: var(--font-stack);
     }
   }
-  /* on a phone the menu opens with the destinations large */
-  @media (width < 992px) {
+  /* on a phone the menu opens with the destinations large (below Bootstrap's own collapse
+     width, 992px, which is the navbar breakpoint token) */
+  @media (width < 62rem) {
     & .navbar-collapse .nav-link {
       font-size: var(--font-size-title);
     }
@@ -160,11 +161,21 @@ body.quarto-dark .navbar-toggler-icon {
 
   & .kh-footer-inner {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    /* a phone: the description, then the link columns two by two; from 48rem all four across */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem;
     max-inline-size: 1200px;
     margin-inline: auto;
     padding-inline: 1.5rem;
+    @media (width >= 48rem) {
+      grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+  & .kh-footer-about {
+    grid-column: 1 / -1;
+    @media (width >= 48rem) {
+      grid-column: auto;
+    }
   }
   & p {
     margin: 0 0 0.5rem;
@@ -199,14 +210,6 @@ body.quarto-dark .navbar-toggler-icon {
     margin: 1rem 0 0;
     padding-block-start: 1rem;
     border-block-start: 1px solid var(--color-gridline);
-  }
-  @media (width < 768px) {
-    & .kh-footer-inner {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    & .kh-footer-about {
-      grid-column: 1 / -1;
-    }
   }
 }
 
@@ -279,6 +282,38 @@ details > summary {
 }
 .kh-source[open] summary {
   margin-block-end: var(--space-1);
+}
+
+/* Narrow screens. A data table wider than the page scrolls in its own region (never cut off
+   by the page); a dataset's code wraps, so the page itself never scrolls sideways. */
+.kh-scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+:is(p, li, td) code:not(.sourceCode),
+.kh-chart :is(p, li) a {
+  overflow-wrap: anywhere;
+}
+:is(p, li, td) code:not(.sourceCode) {
+  white-space: pre-wrap;
+}
+
+/* A finger is not a pointer: where the primary input is coarse, every control that is not
+   a link inside a sentence is at least --touch (44px) high; the page's own spacing is kept
+   for a mouse. */
+@media (pointer: coarse) {
+  summary {
+    padding-block: calc((var(--touch) - 1lh) / 2);
+  }
+  :is(.kh-footer li a, .kh-downloads a) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch);
+  }
+  :is(.quarto-color-scheme-toggle, .aa-SubmitButton, .navbar-toggler) {
+    min-block-size: var(--touch);
+    min-inline-size: var(--touch);
+  }
 }
 
 /* Headline values as a ruled row: under a 2px ink rule, the number first, large, what it is
@@ -416,27 +451,38 @@ h2[id^="g-"] {
     position: absolute;
     inset: 0;
   }
+  /* a phone has room for the measure and two figures, no more: the year (the page's own)
+     goes, the cells are tight, and the figures are small so no word of a title is cut */
+  & :is(th, td) {
+    padding-inline: var(--space-1);
+  }
+  & :is(th:nth-child(4), td:nth-child(4)) {
+    display: none;
+  }
+  & :is(td:nth-child(2), td:nth-child(3)) {
+    font-size: var(--font-size-small);
+  }
   & td:nth-child(2) {
-    font-size: var(--font-size-title);
     font-weight: 600;
   }
   & :is(td:nth-child(3), td:nth-child(4)) {
     color: var(--bs-secondary-color);
   }
-  & td:nth-child(4) {
-    font-size: var(--font-size-small);
-  }
 
-  @media (width < 48rem) {
-    /* a phone has room for the measure and two figures, no more: the year (the page's own)
-       goes, the cells are tight, and the figures are small so no word of a title is cut */
+  @media (width >= 48rem) {
     & :is(th, td) {
-      padding-inline: var(--space-1);
+      padding-inline: var(--space-2);
     }
     & :is(th:nth-child(4), td:nth-child(4)) {
-      display: none;
+      display: table-cell;
     }
-    & :is(td:nth-child(2), td:nth-child(3)) {
+    & td:nth-child(2) {
+      font-size: var(--font-size-title);
+    }
+    & td:nth-child(3) {
+      font-size: inherit;
+    }
+    & td:nth-child(4) {
       font-size: var(--font-size-small);
     }
   }
@@ -470,11 +516,15 @@ h2[id^="g-"] {
     inline-size: 100%;
     block-size: auto;
   }
+  /* a region page's inset: centred above the text on a phone, beside it from 36rem */
   &.kh-inset {
-    float: inline-end;
     inline-size: 12rem;
     margin-block: 0 var(--space-4);
-    margin-inline: var(--space-6) 0;
+    margin-inline: auto;
+    @media (width >= 36rem) {
+      float: inline-end;
+      margin-inline: var(--space-6) 0;
+    }
   }
   /* Each region is a link, so its shape keeps 3:1 against the page in both modes (WCAG
      1.4.11): the accent mixed into the page, stronger hovered or focused, full on the
@@ -495,12 +545,6 @@ h2[id^="g-"] {
 @media (prefers-reduced-motion: reduce) {
   .kh-locator path {
     transition: none;
-  }
-}
-@media (width < 576px) {
-  .kh-locator.kh-inset {
-    float: none;
-    margin-inline: auto;
   }
 }
 
@@ -533,17 +577,16 @@ h2[id^="g-"] {
    60rem one column, the field above the pyramid. */
 .kh-hero {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 3rem;
-  align-items: center;
-  /* the header and the page's top margin take about 11rem */
-  min-block-size: calc(100svh - 11rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
   margin-block: var(--space-6);
 
-  @media (width < 60rem) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
-    min-block-size: 0;
+  @media (width >= 60rem) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3rem;
+    align-items: center;
+    /* the header and the page's top margin take about 11rem */
+    min-block-size: calc(100svh - 11rem);
   }
 }
 /* the page's h1, set as a heading (a paragraph with the heading role) */

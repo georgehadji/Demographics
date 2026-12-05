@@ -82,7 +82,7 @@ test("every page explains itself in Greek: indicators, definitions, sources", ()
   const files = pages(DIR, CATALOG);
   const page = files["indicators/population.qmd"];
   assert.ok(page.includes(TEXTS.indicators.population));
-  assert.match(page, /<details class="kh-guide"><summary>Πώς διαβάζεται το γράφημα<\/summary>/);
+  assert.match(page, /<details class="kh-guide"><summary>Ανάγνωση του γραφήματος<\/summary>/);
   assert.match(page, /## Ορισμός\n\nΟ μόνιμος πληθυσμός[^\n]*\(\[Όλοι οι ορισμοί\]\(\/definitions\.qmd#population-1jan-v1\)\)/);
   assert.match(files["definitions.qmd"], /## Πληθυσμός την 1η Ιανουαρίου \{#population-1jan-v1\}\n\n`population_1jan@v1` · μονάδα: άτομα/);
   assert.match(files["sources.qmd"], /## Πληθυσμός την 1η Ιανουαρίου κατά ηλικία και φύλο/);
@@ -105,7 +105,7 @@ test("every chart has its explanation in plain words after it, every placeholder
   write("total_fertility_rate.csv", csv(row("EL", "2024", "1.3"), row("EU27_2020_MEDIAN", "2024", "1.4")).replaceAll(",persons,", ",live births per woman,"));
   const catalog = { ...CATALOG, indicators: [...CATALOG.indicators, { name: "total_fertility_rate", title: "Γονιμότητα" }] };
   const files = pages(DIR, catalog);
-  const about = /::: \{\.kh-about\}\n\*\*Τι δείχνει το διάγραμμα\.\*\*/g;
+  const about = /::: \{\.kh-about\}\n\*\*Περιγραφή του διαγράμματος\.\*\*/g;
   // each chart, then (past the wide column's end) its explanation
   const charts = Object.values(files).flatMap((text) => text.match(/\{\{< chart [^\n]*\n(?::::\n)?\n::: \{\.kh-about\}/g) ?? []);
   assert.ok(charts.length >= 5, String(charts.length));
@@ -117,7 +117,7 @@ test("every chart has its explanation in plain words after it, every placeholder
   }
   // a rate is drawn beside the EU, and the comparison areas are explained
   const page = files["indicators/total_fertility_rate.qmd"];
-  assert.match(page, /ο δείκτης «Γονιμότητα» από έτος σε έτος\. Κάθε\nγραμμή είναι μία περιοχή \(Ελλάδα και Διάμεσος ΕΕ-27\)/);
+  assert.match(page, /τη μεταβολή του δείκτη «Γονιμότητα» από έτος σε έτος\. Κάθε\nγραμμή είναι μία περιοχή \(Ελλάδα και Διάμεσος ΕΕ-27\)/);
   assert.ok(page.includes(TEXTS.areas.EU27_2020_MEDIAN));
   assert.match(files["regions/EL30.qmd"], /στην Περιφέρεια «Αττική»/);
 });
@@ -229,7 +229,7 @@ test("the home page opens on the pyramid now and in the projected year, then the
   assert.ok(at("{{< cohort population projection 2050 >}}") < at("{{< chart home-pyramid.json >}}"));
   // by what a visitor came for: the balance and its values, the first indicator's chart on a sheet,
   // the chapters as rows, then what the site is
-  const order = [TEXTS.pages.home_balance.split("\n")[0], ":::: {.kh-kpis}", "{{< chart indicators/population.json >}}", `## ${TEXTS.hero.chapters}`, "[Γεννήσεις](chapters/births.qmd)\n  ", `## ${TEXTS.hero.about}`, TEXTS.pages.home.split("\n")[0], "## Τι θα βρείτε εδώ"].map(at);
+  const order = [TEXTS.pages.home_balance.split("\n")[0], ":::: {.kh-kpis}", "{{< chart indicators/population.json >}}", `## ${TEXTS.hero.chapters}`, "[Γεννήσεις](chapters/births.qmd)\n  ", `## ${TEXTS.hero.about}`, TEXTS.pages.home.split("\n")[0], "## Περιεχόμενο του ιστότοπου"].map(at);
   assert.ok(order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), String(order));
   assert.ok(page.includes("::: {.column-page .kh-sheet}\n{{< chart indicators/population.json >}}"));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at(TEXTS.pages.home_balance.split("\n")[0]));
@@ -248,7 +248,7 @@ test("a chapter is a story of indicators: each its chart, what it shows and its 
   // the step: the indicator's own text (its one home), its facts, its chart beside it
   assert.match(
     page,
-    /::::: \{\.kh-story \.column-page\}\n:::: \{\.kh-step\}\n::: \{\.kh-step-text\}\n## \[Πληθυσμός\]\(\.\.\/indicators\/population\.qmd\)\n\nΔείχνει πόσοι άνθρωποι ζουν μόνιμα/,
+    /::::: \{\.kh-story \.column-page\}\n:::: \{\.kh-step\}\n::: \{\.kh-step-text\}\n## \[Πληθυσμός\]\(\.\.\/indicators\/population\.qmd\)\n\nΔείχνει τον αριθμό των ανθρώπων που ζουν μόνιμα/,
   );
   assert.ok(page.includes("Στην Ελλάδα: {{< fact population EL 2023 total total >}} το 2023, {{< fact population EL 2024 total total >}} το 2024."));
   assert.match(page, /::: \{\.kh-step-chart\}\n\{\{< chart indicators\/population\.json >\}\}\n:::\n::::\n:::::/);

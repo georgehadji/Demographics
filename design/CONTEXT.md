@@ -12,7 +12,7 @@ Node package with the design tokens (ADR 0006: the only home of design values) a
 | `package.json` | Package manifest: scripts `build` and `test`, the one dependency (`culori`) |
 | `src` | Generators and the number formatter: see `src/CONTEXT.md` |
 | `test` | Validators run by `node --test`: see `test/CONTEXT.md` |
-| `tokens.json` | The design tokens: OKLCH colours per mode (light, dark, print), sequential and diverging map palettes, band opacities, stroke widths and dash patterns of the epistemic grammar, font, spacing |
+| `tokens.json` | The design tokens: OKLCH colours per mode (light, dark, print), sequential and diverging map palettes, band opacities, stroke widths and dash patterns of the epistemic grammar, font, spacing, the touch size and the breakpoints (a media query cannot read them: `site/test/responsive.test.js` keeps `styles.css` to them) |
 
 ## Rules for working here
 

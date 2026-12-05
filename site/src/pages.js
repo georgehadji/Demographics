@@ -41,7 +41,7 @@ function about(kind, vars = {}, after = "") {
     if (vars[k] === undefined) throw new Error(`texts.yaml charts.${kind}: nothing fills {${k}}`);
     return vars[k];
   });
-  return `::: {.kh-about}\n**Τι δείχνει το διάγραμμα.** ${text}${after}:::\n`;
+  return `::: {.kh-about}\n**Περιγραφή του διαγράμματος.** ${text}${after}:::\n`;
 }
 function explained(kind, path, vars = {}, after = "") {
   const chart = NARROW.has(kind) ? `{{< chart ${path} >}}\n` : `::: {.column-body-outset}\n{{< chart ${path} >}}\n:::\n`;
@@ -179,7 +179,7 @@ function indicator(dir, catalog, manifest, names, item) {
       drawn.filter((g) => TEXTS.areas[g]).map((g) => `\n${TEXTS.areas[g]}`).join(""),
     ) +
     "\n" +
-    collapsed("Πώς διαβάζεται το γράφημα", TEXTS.pages.chart) +
+    collapsed("Ανάγνωση του γραφήματος", TEXTS.pages.chart) +
     `${text}\n` +
     `## Ορισμός\n\n${def.el.description} ([Όλοι οι ορισμοί](/definitions.qmd#${anchor(def.id)}))\n\n` +
     regions.text +
@@ -431,8 +431,8 @@ function chapters(dir, catalog) {
     const item = byName[name];
     if (!item) throw new Error(`catalog.json chapters: ${name} is not an indicator`);
     const { sex = "total", age = "total" } = item;
-    const shows = TEXTS.indicators[name]?.match(/## Τι δείχνει\n\n([\s\S]*?)\n\n##/)?.[1];
-    if (!shows) throw new Error(`texts.yaml indicators.${name}: no "Τι δείχνει" section`);
+    const shows = TEXTS.indicators[name]?.match(/## Περιγραφή\n\n([\s\S]*?)\n\n##/)?.[1];
+    if (!shows) throw new Error(`texts.yaml indicators.${name}: no "Περιγραφή" section`);
     const years = periods(load(dir, name), "EL", sex, age);
     const line = fill(t.line, {
       first: years[0],
@@ -441,7 +441,7 @@ function chapters(dir, catalog) {
       last_value: fact(name, "EL", years.at(-1), sex, age),
     });
     return (
-      // the section answers its heading «Τι δείχνει» ("Τη διαφορά…"); on its own it says so
+      // the first sentence of «Περιγραφή» is an accusative noun phrase («Τη διαφορά…») that completes «Δείχνει …»
       `:::: {.kh-step}\n::: {.kh-step-text}\n## [${item.title}](../indicators/${name}.qmd)\n\nΔείχνει ${shows[0].toLocaleLowerCase("el")}${relink(shows.slice(1))}\n\n${line}\n:::\n` +
       `::: {.kh-step-chart}\n{{< chart indicators/${name}.json >}}\n:::\n::::\n`
     );

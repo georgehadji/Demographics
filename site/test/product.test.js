@@ -120,7 +120,7 @@ test("a chart carries its anchor, a link to it and how to cite it", () => {
   const html = chart(DIR, { type: "line", data: "population", geo: ["EL"], title: "Τίτλος", labels: { EL: "Ελλάδα" }, page: "indicators/population.html" }, "indicators/population.json");
   assert.match(html, /<div class="kh-chart kh-line" id="fig-indicators-population">/);
   assert.match(html, /<a href="#fig-indicators-population">Σύνδεσμος στο γράφημα<\/a>/);
-  const [, cite] = html.match(/<details class="kh-cite"><summary>Πώς να το παραθέσετε<\/summary><p>(.+?)<\/p><\/details>/);
+  const [, cite] = html.match(/<details class="kh-cite"><summary>Τρόπος παραπομπής<\/summary><p>(.+?)<\/p><\/details>/);
   assert.match(cite, /^Chatzivantsidis, Georgios-Chrysovalantis\. Kohortes: [^.]+: /); // author, work, the chart's title
   assert.match(cite, /Eurostat \(demo_pjan, έκδοση 2026-09-15\)/);
   assert.match(cite, /href="https:\/\/[^"]+\/indicators\/population\.html#fig-indicators-population"/);

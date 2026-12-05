@@ -271,6 +271,12 @@ test("the home page opens on the pyramid now and in the projected year, then the
   const order = [TEXTS.pages.home_balance.split("\n")[0], ":::: {.kh-kpis}", "{{< chart indicators/population.json >}}", `## ${TEXTS.hero.chapters}`, "[Γεννήσεις](chapters/births.qmd)\n  ", `## ${TEXTS.hero.about}`, TEXTS.pages.home.split("\n")[0], "## Περιεχόμενο του ιστότοπου"].map(at);
   assert.ok(order.every((n, i) => n >= 0 && (i === 0 || n > order[i - 1])), String(order));
   assert.ok(page.includes("::: {.column-page .kh-sheet}\n{{< chart indicators/population.json >}}"));
+  // each headline value names its source; the two official projections are cards before the chapters,
+  // each one value of the projected year through fact()
+  assert.match(page, /\n\[Πηγή: [^\]]+\]\{\.kh-kpi-source\}\n/);
+  assert.ok(at(`## ${TEXTS.hero.projections}`) > at(":::: {.kh-kpis}") && at(`## ${TEXTS.hero.projections}`) < at(`## ${TEXTS.hero.chapters}`));
+  assert.ok(page.includes("[{{< fact projection EL 2050 total total >}}]{.kh-kpi-value}"));
+  assert.ok(page.includes("[{{< fact wpp EL 2050 total total >}}]{.kh-kpi-value}"));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at(TEXTS.pages.home_balance.split("\n")[0]));
   assert.ok(at(TEXTS.pages.home_balance.split("\n")[0]) < at(":::: {.kh-kpis}"));
   assert.doesNotMatch(page, /\{(now|year)\}/);

@@ -350,6 +350,15 @@ details > summary {
     color: inherit;
   }
 }
+/* The source of a headline value, under the label: where the number comes from. */
+.kh-kpi-source {
+  display: block;
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--bs-border-color);
+  font-size: var(--font-size-small);
+  color: var(--bs-secondary-color);
+}
 
 /* A chart on a sheet across the page: the paper under a 2px ink rule, as in the hero. */
 .kh-sheet {
@@ -394,6 +403,10 @@ details > summary {
 /* The home page's sections as cards (the chapters, the contents): the paper tint under the
    text, one card a link (the title's, stretched over the card), as many a row as fit. */
 .kh-cards {
+  /* a value inside a card (the projections) at the title size, so its tag stays on the line */
+  & .kh-kpi-value {
+    font-size: var(--font-size-title);
+  }
   & ul {
     list-style: none;
     padding: 0;

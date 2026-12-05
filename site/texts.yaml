@@ -693,6 +693,12 @@ hero:
   figure: κάτοικοι, 1/1/{now}
   chapters: Κεφάλαια
   about: Σχετικά με τις Κοόρτες
+  source: "Πηγή:"
+  projections: Προβολές
+  projections_note: Μαθηματική συνέπεια υποθέσεων, όχι πρόβλεψη.
+  projection_eurostat: Eurostat EUROPOP2025, βασική προβολή
+  projection_un: ΟΗΕ, Παγκόσμιες Πληθυσμιακές Προοπτικές 2024, διάμεσος
+  projection_unit: κάτοικοι το {year}
 
 # The cohort finder on the home page (src/cohort.js). {now}: the latest observed year;
 # {year}: the projected year; the other placeholders are filled from the table row.

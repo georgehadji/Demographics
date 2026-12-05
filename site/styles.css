@@ -632,7 +632,7 @@ h2[id^="g-"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
-  margin-block: var(--space-6);
+  margin-block: 0 var(--space-6);
   /* on the paper tint, edge to edge (ink overflow only: the page does not scroll sideways) */
   padding-block: var(--space-6);
   background: var(--color-surface);

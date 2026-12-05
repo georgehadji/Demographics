@@ -447,8 +447,9 @@ export function barLook(r, color, tokens) {
 
 /**
  * The tooltip of one value (PROPOSAL §7A): area, period, value and unit, nature and
- * status, source and dataset. Drawn as the SVG's own title, so it needs no script; the
- * data table carries the same fields for the keyboard.
+ * status, source and dataset. Drawn as the SVG's own title, so it needs no script: the
+ * browser shows it on a mouse's hover, and site/tooltip.js shows it for the pointer and the
+ * finger. The data table carries the same fields for the keyboard.
  */
 export const tip = (s, r) =>
   `${seriesName(s, r)} ${r.period}: ${s.format(r.value)} ${s.unit}` +

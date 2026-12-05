@@ -6,6 +6,7 @@ project:
     - _brand/favicon.svg
     - downloads/*
     - cohort.js
+    - tooltip.js
     - hero-generate.js
     - text-image-generation.js
     - vercel.json
@@ -82,6 +83,8 @@ shortcodes:
 
 format:
   html:
-    # the footer of every page, made before the render (src/footer.js)
-    include-after-body: _footer.html
+    # the footer of every page, made before the render (src/footer.js), and the chart tooltips (tooltip.js)
+    include-after-body:
+      - _footer.html
+      - text: <script src="/tooltip.js" defer></script>
     css: [_brand/fonts.css, _brand/tokens.css, styles.css]

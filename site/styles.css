@@ -487,6 +487,17 @@ details > summary {
   text-wrap: balance;
   margin-block: 0 var(--space-4);
 }
+/* the head is drawn in dots when the page loads (hero-generate.js, text-image-generation.js):
+   hidden before the first paint only while that script has not started it, and only when
+   motion is welcome (the inline script sets the class); the dots take the text colours, in both modes */
+.kh-gen .kh-hero-head { opacity: 0; }
+.kh-hero-head { --tig-ink: var(--color-text); --tig-strong: var(--color-text); }
+.t-tig { position: absolute; z-index: 10; pointer-events: none; }
+.t-tig-svg, .t-tig-canvas { position: absolute; inset: 0; overflow: visible; }
+.t-tig-wireframe { stroke-width: 2px; }
+.t-tig-wire { fill: none; stroke: var(--color-text-muted); stroke-linecap: round; stroke-linejoin: round; }
+.t-tig-head, .t-tig-flyer { fill: var(--color-text); }
+@media (prefers-reduced-motion: reduce) { .t-tig { display: none; } }
 /* the one number of the first screen, as large as the head */
 .kh-hero-figure {
   display: block;

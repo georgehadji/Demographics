@@ -288,7 +288,7 @@ test("every page has its own description for search results and link previews", 
   // the home page takes the site's
   assert.match(files["index.qmd"], /description: "Ανοιχτό παρατηρητήριο/);
   // the pages written by hand too
-  for (const name of ["errata.qmd", "404.qmd"])
+  for (const name of ["404.qmd"])
     assert.match(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"), /^---\r?\ntitle: .+\r?\ndescription: ".+"\r?\n---/, name);
 });
 

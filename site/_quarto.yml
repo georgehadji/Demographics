@@ -28,7 +28,6 @@ project:
     - life-expectancy.qmd
     - definitions.qmd
     - sources.qmd
-    - errata.qmd
     - 404.qmd
 
 website:
@@ -66,8 +65,6 @@ website:
             text: Ορισμοί
           - href: sources.qmd
             text: Πηγές
-          - href: errata.qmd
-            text: Διορθώσεις
     # the code is linked from the footer («Ανοιχτά»), not the header
 
 lang: el

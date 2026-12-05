@@ -5,7 +5,7 @@
 //   node src/cli.js locator <geometry> [focus]   (the regions as links, the focus in the accent)
 //   node src/cli.js cohort <observed> <projected> <year>   (the cohort finder, src/cohort.js)
 //   node src/cli.js brand   (writes _brand/light.yml, dark.yml and tokens.css from design/tokens.json,
-//                            and the self-hosted fonts with fonts.css)
+//                            and favicon.svg, and the self-hosted fonts with fonts.css)
 //   node src/cli.js pages   (writes the pages made from the data product, src/pages.js)
 //   node src/cli.js links   (fails on a broken local link in _site)
 //   node src/cli.js search  (post-render: search.json without the charts' figures and tables)
@@ -37,6 +37,8 @@ try {
     writeFileSync(new URL("_brand/light.yml", SITE), brand("light"));
     writeFileSync(new URL("_brand/dark.yml", SITE), brand("dark"));
     writeFileSync(new URL("_brand/tokens.css", SITE), css()); // the tokens styles.css reads
+    const { favicon } = await import("./favicon.js");
+    writeFileSync(new URL("_brand/favicon.svg", SITE), favicon()); // the tab icon, in the accent
     const { writeFonts } = await import("./fonts.js");
     writeFonts(new URL("_brand/", SITE));
   } else if (command === "pages") {

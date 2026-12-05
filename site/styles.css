@@ -316,22 +316,17 @@ details > summary {
   }
 }
 
-/* Headline values as a ruled row: under a 2px ink rule, the number first, large, what it is
-   under it, a hairline between the figures and no boxes; the focus figure in the accent. */
+/* Headline values as cards on the paper tint: the number first, large, what it is under it;
+   the focus figure in the accent. */
 .kh-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  border-block-start: 2px solid var(--color-text);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3);
   margin-block: var(--space-4) var(--space-8);
 }
 .kh-kpi {
   padding: var(--space-3) var(--space-4);
-  border-inline-start: 1px solid var(--bs-border-color);
-
-  &:first-child {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-  }
+  background: var(--color-surface);
   &.kh-focus .kh-kpi-value {
     color: var(--bs-link-color);
   }
@@ -393,6 +388,64 @@ details > summary {
     font-size: var(--font-size-title);
     font-weight: 700;
     text-decoration: none;
+  }
+}
+
+/* The home page's sections as cards (the chapters, the contents): the paper tint under the
+   text, one card a link (the title's, stretched over the card), as many a row as fit. */
+.kh-cards {
+  & ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-3);
+    margin-block: var(--space-4) var(--space-8);
+  }
+  & li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--color-surface);
+
+    &:hover {
+      outline: 2px solid var(--color-text);
+    }
+    &:has(a:focus-visible) {
+      outline: 2px solid var(--bs-link-color);
+    }
+  }
+  & li a:first-of-type {
+    font-family: var(--font-family);
+    font-size: var(--font-size-title);
+    font-weight: 700;
+    text-decoration: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+
+/* The method and the sources, on the dark paper (the text colour under the page's own), edge
+   to edge: the page's one inverted band. */
+.kh-method {
+  padding-block: var(--space-6);
+  margin-block: var(--space-8);
+  background: var(--color-text);
+  color: var(--color-background);
+  box-shadow: 0 0 0 100vmax var(--color-text);
+  clip-path: inset(0 -100vmax);
+
+  & :is(h2, a) {
+    color: inherit;
+  }
+  & a {
+    text-decoration: underline;
   }
 }
 
@@ -579,7 +632,12 @@ h2[id^="g-"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
-  margin-block: var(--space-6);
+  margin-block: 0 var(--space-6);
+  /* on the paper tint, edge to edge (ink overflow only: the page does not scroll sideways) */
+  padding-block: var(--space-6);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 100vmax var(--color-surface);
+  clip-path: inset(0 -100vmax);
 
   @media (width >= 60rem) {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -640,6 +698,7 @@ h2[id^="g-"] {
 .kh-hero-sheet {
   border: 1px solid var(--bs-border-color);
   border-block-start: 2px solid var(--color-text);
+  background: var(--color-background);
   padding: var(--space-4);
 
   & figure {

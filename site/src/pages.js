@@ -359,8 +359,8 @@ function lifeExpectancy(dir, catalog, files) {
 }
 
 /** The chapters as an index: a row each, its title and its line (catalog.json chapters, texts.yaml chapters). */
-const chapterRows = (catalog, prefix) =>
-  `::: {.kh-rows}\n${catalog.chapters.map(({ name, title }) => `- [${title}](${prefix}${name}.qmd)\n  ${TEXTS.chapters[name].description.replace(/\s+/g, " ").trim()}\n`).join("")}:::\n\n`;
+const chapterRows = (catalog, prefix, kind = "kh-rows") =>
+  `::: {.${kind}}\n${catalog.chapters.map(({ name, title }) => `- [${title}](${prefix}${name}.qmd)\n  ${TEXTS.chapters[name].description.replace(/\s+/g, " ").trim()}\n`).join("")}:::\n\n`;
 
 function home(dir, catalog) {
   const byName = Object.fromEntries(catalog.indicators.map((i) => [i.name, i]));
@@ -417,7 +417,7 @@ function home(dir, catalog) {
     kpis(values) +
     (hero ? sheet : `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n`) +
     `${TEXTS.pages.home_note}\n` +
-    (hero ? `${catalog.chapters?.length ? `## ${H.chapters}\n\n${chapterRows(catalog, "chapters/")}\n` : ""}## ${H.about}\n\n${TEXTS.pages.home}\n` : "") +
+    (hero ? `${catalog.chapters?.length ? `## ${H.chapters}\n\n${chapterRows(catalog, "chapters/", "kh-cards")}\n` : ""}## ${H.about}\n\n${TEXTS.pages.home}\n` : "") +
     TEXTS.pages.home_after +
     release();
   return files;

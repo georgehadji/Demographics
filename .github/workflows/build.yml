@@ -73,6 +73,10 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
         with:
           version: 1.11.5
+      # the render makes each chart's PNG and PDF download (src/images.js), and axe runs in it
+      - name: Install Chromium
+        working-directory: site
+        run: npx playwright install --with-deps chromium
       - name: Render the site from the data product
         working-directory: site
         env:
@@ -81,15 +85,15 @@ jobs:
           quarto render
           grep -q 'class="fact"' _site/index.html || { echo "::error::no value from the data product in index.html"; exit 1; }
           node src/cli.js links
+          # every chart download in every format: one file per SVG
+          for e in png pdf xlsx csv; do [ "$(ls _site/downloads/*.$e | wc -l)" = "$(ls _site/downloads/*.svg | wc -l)" ] || { echo "::error::the chart downloads are not one $e per svg"; exit 1; }; done
           # the deployed policy runs only the inline scripts the pages hold; link previews have their card
           if grep -q "script-src[^;]*unsafe-inline" _site/vercel.json; then echo "::error::script-src still allows 'unsafe-inline'"; exit 1; fi
           grep -q 'property="og:image" content="https://' _site/index.html || { echo "::error::no Open Graph image in index.html"; exit 1; }
           test -f _site/og.png && test -f _site/.well-known/security.txt || { echo "::error::og.png or security.txt not in _site"; exit 1; }
       - name: Accessibility of each kind of page (axe)
         working-directory: site
-        run: |
-          npx playwright install --with-deps chromium
-          npx playwright test
+        run: npx playwright test
       # also when a test fails: the rendered site is what to look at then
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

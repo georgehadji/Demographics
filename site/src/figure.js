@@ -14,6 +14,7 @@ import { pyramid } from "../../charts/src/pyramid.js";
 import { tiles } from "../../charts/src/tiles.js";
 import { waterfall } from "../../charts/src/waterfall.js";
 import { escape, formatOf, geometry, load, safeUrl } from "./product.js";
+import { xlsx } from "./xlsx.js";
 import { CITATION, DEFINITIONS, DOI, REGISTRY, SITE_URL } from "./repo.js";
 
 const TYPES = { line, lexis, pyramid, dumbbell, waterfall, tiles, choropleth, symbols };
@@ -28,6 +29,9 @@ const LABELS = {
     table: "Πίνακας δεδομένων",
     csv: "Λήψη CSV",
     svg: "Λήψη SVG",
+    xlsx: "Λήψη Excel",
+    png: "Λήψη PNG",
+    pdf: "Λήψη PDF",
     panel: "Πηγή και ορισμός",
     retrieved: "λήψη",
     definition: "ορισμός",
@@ -46,6 +50,9 @@ const LABELS = {
     table: "Data table",
     csv: "Download CSV",
     svg: "Download SVG",
+    xlsx: "Download Excel",
+    png: "Download PNG",
+    pdf: "Download PDF",
     panel: "Source and definition",
     retrieved: "retrieved",
     definition: "definition",
@@ -115,13 +122,15 @@ function closedSource(fig, label) {
   return fig.outerHTML;
 }
 
-// Where a chart's CSV and SVG files go (site/downloads/, copied to _site as a resource,
-// git-ignored), and the address they are served at.
+// Where a chart's download files go (site/downloads/, copied to _site as a resource,
+// git-ignored), and the address they are served at. The CSV, Excel and SVG files are written
+// with the chart; the PNG and PDF files are made from the SVG after the render (src/images.js).
 export const DOWNLOADS = new URL("../downloads/", import.meta.url);
 
 /**
- * A chart from a JSON spec (see above); its CSV and its SVG file are written to `out`
- * as <anchor>.csv and <anchor>.svg and linked from /downloads/, not inlined in the page.
+ * A chart from a JSON spec (see above); its CSV, Excel and SVG files are written to `out`
+ * as <anchor>.csv, .xlsx and .svg and linked from /downloads/, not inlined in the page, with
+ * the PNG and PDF files that src/images.js makes from the SVG.
  */
 export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
   const { type, data, geo, sex = "total", age, ages, periods, page = "", ...given } = spec;
@@ -160,8 +169,9 @@ export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
     mkdirSync(out, { recursive: true });
     writeFileSync(new URL(`${id}.csv`, out), light.csv);
     writeFileSync(new URL(`${id}.svg`, out), light.svg);
-    const href = `/downloads/${id}.csv`;
-    const svg = `/downloads/${id}.svg`;
+    writeFileSync(new URL(`${id}.xlsx`, out), xlsx(light.csv, l.data));
+    const name = escape(files.join("+"));
+    const file = (ext) => `<a download="${name}.${ext}" href="/downloads/${id}.${ext}">${l[ext]}</a>`;
     const t = TEXT[(rest.locale ?? "el").slice(0, 2)];
     return [
       `<div class="kh-chart kh-${type}" id="${id}">`,
@@ -171,7 +181,7 @@ export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
       `<details><summary>${l.table}</summary>${light.table.outerHTML}</details>`,
       panel(rows, l, t),
       citation(rows, { lead: light.lead, page, id }, l, t),
-      `<p><a download="${escape(files.join("+"))}.csv" href="${href}">${l.csv}</a> · <a download="${escape(files.join("+"))}.svg" href="${svg}">${l.svg}</a> · <a href="#${id}">${l.link}</a></p>`,
+      `<p>${["csv", "xlsx", "svg", "png", "pdf"].map(file).join(" · ")} · <a href="#${id}">${l.link}</a></p>`,
       `</div>`,
     ].join("");
   } finally {

@@ -17,6 +17,8 @@ project:
   # the deployed Content-Security-Policy allows only the inline scripts the pages hold
   post-render:
     - node src/cli.js csp
+    # the PNG and PDF of each chart's SVG download (Chromium)
+    - node src/cli.js images
     # the search index without the charts' figures and data tables (src/search.js)
     - node src/cli.js search
   render:

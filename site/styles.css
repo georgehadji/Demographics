@@ -403,6 +403,10 @@ details > summary {
 /* The home page's sections as cards (the chapters, the contents): the paper tint under the
    text, one card a link (the title's, stretched over the card), as many a row as fit. */
 .kh-cards {
+  /* a value inside a card (the projections) at the title size, so its tag stays on the line */
+  & .kh-kpi-value {
+    font-size: var(--font-size-title);
+  }
   & ul {
     list-style: none;
     padding: 0;

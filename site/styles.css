@@ -101,7 +101,7 @@ nav.navbar {
   }
   /* the search field: shaped like a field, with the key that focuses it */
   & .aa-Form {
-    border: 1px solid var(--color-gridline);
+    border: 1px solid var(--color-text-muted);
     border-radius: var(--radius-control);
     background-color: var(--color-background);
     &::after {
@@ -114,10 +114,17 @@ nav.navbar {
     }
   }
   /* on a phone the menu opens with the destinations large (below Bootstrap's own collapse
-     width, 992px, which is the navbar breakpoint token) */
+     width, 992px, which is the navbar breakpoint token), and the search button (it replaces
+     the field there) is a full touch target */
   @media (width < 62rem) {
     & .navbar-collapse .nav-link {
       font-size: var(--font-size-title);
+    }
+    & .aa-DetachedSearchButton {
+      min-inline-size: var(--touch);
+      min-block-size: var(--touch);
+      display: grid;
+      place-items: center;
     }
   }
 }
@@ -471,9 +478,48 @@ details > summary {
   margin-block: var(--space-4) var(--space-6);
 }
 .kh-jump a {
-  display: inline-block;
-  padding-block: var(--space-2);
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch);
   text-decoration: none;
+}
+/* on a phone two to a row, each a full touch target, instead of ragged rows */
+@media (width < 36rem) {
+  .kh-jump ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+}
+/* the heading anchors are a hover affordance: without a hover (a finger) they are 14 to 21 px
+   targets for nothing */
+@media (hover: none) {
+  .anchorjs-link {
+    display: none;
+  }
+}
+/* a chart row of two (a map beside its tile grid) stacks where the page is narrower than a
+   desktop, so the small multiples keep a legible width (Quarto sets 50% on each column) */
+@media (width < 62rem) {
+  .columns.column-page > .column {
+    inline-size: 100% !important;
+  }
+}
+/* the home page's hero starts at the header: the empty title block and the content's top
+   margin would leave a strip of page colour between two areas of the same tint */
+body:has(.kh-hero) {
+  & #title-block-header {
+    margin: 0;
+  }
+  & main.content {
+    margin-block-start: 0;
+  }
+}
+/* a page's small facts (a region's code) under its map, quiet */
+.kh-meta {
+  color: var(--bs-secondary-color);
+  font-size: var(--font-size-small);
+  margin-block: 0 var(--space-4);
 }
 h2[id^="g-"] {
   scroll-margin-block-start: var(--space-8);
@@ -857,7 +903,8 @@ body:not(:has(.kh-hero)) #title-block-header {
     font-variant-numeric: var(--font-numeric);
     color: var(--bs-body-color);
     background: var(--bs-body-bg);
-    border: 1px solid var(--bs-border-color);
+    /* a field's edge is 3:1 against its ground (WCAG 1.4.11), as the search field's */
+    border: 1px solid var(--color-text-muted);
     border-radius: var(--radius-control);
   }
 }

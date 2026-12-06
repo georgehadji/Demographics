@@ -41,7 +41,7 @@ test("every single-age cohort of the latest year, with its count now and in the 
   // the projection gives no value for age 7 in 2030 (a scenario is not the projection)
   assert.deepEqual(cells(0).slice(3), ["", ""]);
   // the form waits for the script; without it the table is the finder
-  assert.match(html, /<form class="kh-cohort-form" hidden><label for="kh-born">[^<]+<\/label><input id="kh-born" type="number" inputmode="numeric" min="2022" max="2024"><\/form>/);
+  assert.match(html, /<form class="kh-cohort-form" hidden><label for="kh-born">[^<]+<\/label><input id="kh-born" type="number" inputmode="numeric" placeholder="\d{4}" min="2022" max="2024"><\/form>/);
   assert.match(html, /<p class="kh-cohort-out" role="status" aria-live="polite"><\/p>/);
   assert.match(html, /<script src="\/cohort.js" defer><\/script>/);
   assert.doesNotMatch(html, /\{(now|year|born|age_now|count_now|age_then|count_then)\}/);

@@ -226,7 +226,7 @@ function region(dir, catalog, manifest, { geo_code: geo, name }) {
     );
   }
   files[`regions/${geo}.qmd`] =
-    front(name, TEXTS.descriptions.region.replace("{name}", name)) + `{{< locator ${catalog.regions.geometry} ${geo} >}}\n\nΚωδικός NUTS 2: \`${geo}\`.\n\n${TEXTS.pages.region}\n` + parts.join("\n");
+    front(name, TEXTS.descriptions.region.replace("{name}", name)) +`{{< locator ${catalog.regions.geometry} ${geo} >}}\n\n::: {.kh-meta}\nΚωδικός NUTS 2: \`${geo}\`\n:::\n\n${TEXTS.pages.region}\n` + parts.join("\n");
   return files;
 }
 

@@ -32,7 +32,7 @@ const LABELS = {
     xlsx: "Λήψη Excel",
     png: "Λήψη PNG",
     pdf: "Λήψη PDF",
-    panel: "Πηγή και ορισμός",
+    panel: "Πηγή, ορισμός και παραπομπή",
     retrieved: "λήψη",
     definition: "ορισμός",
     transform: "μετασχηματισμός",
@@ -53,7 +53,7 @@ const LABELS = {
     xlsx: "Download Excel",
     png: "Download PNG",
     pdf: "Download PDF",
-    panel: "Source and definition",
+    panel: "Source, definition and citation",
     retrieved: "retrieved",
     definition: "definition",
     transform: "transformation",
@@ -77,7 +77,7 @@ const PANEL = ["source", "dataset_code", "source_url", "vintage", "retrieved_at"
  * definition (linked to definitions.yaml) and transformation version, all from the rows,
  * and a link to the source registry. A details element, so the keyboard opens it.
  */
-export function panel(rows, l, t) {
+export function panel(rows, l, t, cite = "") {
   const distinct = new Map(rows.map((r) => [PANEL.map((k) => r[k]).join("|"), r])).values();
   const lines = [...distinct].map(
     (r) =>
@@ -85,7 +85,7 @@ export function panel(rows, l, t) {
       ` · ${l.retrieved} ${escape(r.retrieved_at.slice(0, 10))} · ${l.definition} <a href="${DEFINITIONS}">${escape(r.definition_id)}</a>` +
       ` · ${l.transform} ${escape(r.transform_version)}</li>`,
   );
-  return `<details class="kh-sources"><summary>${l.panel}</summary><ul>${lines.join("")}</ul><p><a href="${REGISTRY}">${l.registry}</a></p></details>`;
+  return `<details class="kh-sources"><summary>${l.panel}</summary><ul>${lines.join("")}</ul><p><a href="${REGISTRY}">${l.registry}</a></p>${cite}</details>`;
 }
 
 /**
@@ -106,9 +106,9 @@ export function citation(rows, { lead, page, id }, l, t) {
     .join(", ");
   const url = `${SITE_URL}${page}#${id}`;
   return (
-    `<details class="kh-cite"><summary>${l.cite}</summary><p>${escape(authors)}. ${escape(CITATION.title)}: ${escape(lead)}. ` +
+    `<p class="kh-cite"><strong>${l.cite}.</strong> ${escape(authors)}. ${escape(CITATION.title)}: ${escape(lead)}. ` +
     `${l.data}: ${escape(sources)}. <a href="${escape(url)}">${escape(url)}</a> (${l.accessed}). ` +
-    `${l.doi} <a href="https://doi.org/${escape(DOI)}">${escape(DOI)}</a>.</p></details>`
+    `${l.doi} <a href="https://doi.org/${escape(DOI)}">${escape(DOI)}</a>.</p>`
   );
 }
 
@@ -180,8 +180,7 @@ export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
       `<details class="kh-summary"><summary>${l.summary}</summary><p>${escape(light.summary)}</p></details>`,
       // wider than a phone: the table scrolls inside its own region, which the keyboard reaches
       `<details><summary>${l.table}</summary><div class="kh-scroll" role="region" aria-label="${l.table}" tabindex="0">${light.table.outerHTML}</div></details>`,
-      panel(rows, l, t),
-      citation(rows, { lead: light.lead, page, id }, l, t),
+      panel(rows, l, t, citation(rows, { lead: light.lead, page, id }, l, t)),
       `<p class="kh-downloads">${["csv", "xlsx", "svg", "png", "pdf"].map(file).join("")}<a href="#${id}">${l.link}</a></p>`,
       `</div>`,
     ].join("");

@@ -24,3 +24,13 @@ test("the touch size is a token, and styles.css uses it, never a literal", () =>
   assert.match(tokens.touch, /^\d+(\.\d+)?rem$/);
   assert.ok(css.includes("var(--touch)"));
 });
+
+test("the motion durations and easing are tokens, and every transition in the feedback block uses them", () => {
+  assert.match(tokens["motion-fast"], /^\d+ms$/);
+  assert.match(tokens["motion-base"], /^\d+ms$/);
+  assert.match(tokens["motion-ease"], /^cubic-bezier\(/);
+  const block = css.slice(css.indexOf("Feedback, again only"), css.indexOf("@keyframes kh-enter"));
+  assert.ok(block.length > 0);
+  assert.doesNotMatch(block, /\d+ms/); // a duration is var(--motion-*), never a literal
+  assert.match(block, /var\(--motion-fast\)/);
+});

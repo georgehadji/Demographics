@@ -42,7 +42,8 @@ export function cohort(dir, observed, projected, year) {
     `<section class="kh-cohort" aria-label="${escape(t.title)}">`,
     // shown by /cohort.js: without scripts the table below is the finder
     `<form class="kh-cohort-form" hidden><label for="kh-born">${escape(t.label)}</label>`,
-    `<input id="kh-born" type="number" inputmode="numeric" min="${Math.min(...born)}" max="${Math.max(...born)}"></form>`,
+    // the placeholder shows the format with a year that is in range (the middle cohort's), the range names the rest
+    `<input id="kh-born" type="number" inputmode="numeric" placeholder="${born[Math.floor(born.length / 2)]}" min="${Math.min(...born)}" max="${Math.max(...born)}"></form>`,
     `<p class="kh-cohort-out" role="status" aria-live="polite"></p>`,
     `<template class="kh-cohort-sentence">${fill(escape(t.sentence), values)}</template>`,
     `<template class="kh-cohort-gone">${fill(escape(t.sentence_gone), values)}</template>`,

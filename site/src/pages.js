@@ -439,6 +439,8 @@ function home(dir, catalog, manifest) {
     kpis(values) +
     (hero ? sheet : `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n`) +
     `${TEXTS.pages.home_note}\n` +
+    // the home indicators beside the EU-27's, the indicators index's rows (real values, each through fact())
+    (hero ? `## ${H.table}\n\n::: {.kh-index}\n${compareHead(catalog)}${catalog.home.map((n) => compareRow(dir, byName[n], "indicators/")).join("")}:::\n\n` : "") +
     (hero ? projectionCards(catalog) : "") +
     (hero ? `${catalog.chapters?.length ? `## ${H.chapters}\n\n${cardRows(catalog, "chapters/")}\n` : ""}## ${H.about}\n\n${TEXTS.pages.home}\n` : "") +
     TEXTS.pages.home_after +
@@ -523,20 +525,27 @@ function sources(manifest) {
  * link to the indicator's page; the unit comes from the data's rows.
  */
 const EU = "EU27_2020";
+/** The head of a table of Greece beside the EU-27, and one row of it: the indicator's page (under `prefix`), its unit, the latest values, the year. */
+const compareHead = (catalog) => {
+  const T = TEXTS.indicators_index;
+  return `| ${T.head[0]} | ${catalog.areas.EL} | ${catalog.areas[EU]} | ${T.head[1]} |\n|:--|--:|--:|--:|\n`;
+};
+const compareRow = (dir, { name, title, sex = "total", age = "total" }, prefix = "") => {
+  const rows = load(dir, name);
+  const period = latest(rows, "EL", sex, age);
+  const { unit } = rows.find((r) => r.geo_code === "EL" && r.sex === sex && r.age === age && r.period === period && !r.interval && !r.scenario_id);
+  const eu = periods(rows, EU, sex, age).includes(period) ? fact(name, EU, period, sex, age) : TEXTS.indicators_index.none;
+  return `| [${title}](${prefix}${name}.qmd) [${TEXT.el.units[unit] ?? unit}]{.kh-unit} | ${fact(name, "EL", period, sex, age)} | ${eu} | ${period} |\n`;
+};
+
 function indicatorsIndex(dir, catalog) {
   const T = TEXTS.indicators_index;
   const items = new Map(catalog.indicators.map((i) => [i.name, i]));
   const grouped = catalog.indicator_groups.flatMap((g) => g.indicators);
   const wrong = [...items.keys()].filter((n) => grouped.filter((g) => g === n).length !== 1).concat(grouped.filter((n) => !items.has(n)));
   if (wrong.length) throw new Error(`catalog.json: each indicator is in exactly one of indicator_groups (${wrong.join(", ")})`);
-  const row = ({ name, title, sex = "total", age = "total" }) => {
-    const rows = load(dir, name);
-    const period = latest(rows, "EL", sex, age);
-    const { unit } = rows.find((r) => r.geo_code === "EL" && r.sex === sex && r.age === age && r.period === period && !r.interval && !r.scenario_id);
-    const eu = periods(rows, EU, sex, age).includes(period) ? fact(name, EU, period, sex, age) : T.none;
-    return `| [${title}](${name}.qmd) [${TEXT.el.units[unit] ?? unit}]{.kh-unit} | ${fact(name, "EL", period, sex, age)} | ${eu} | ${period} |\n`;
-  };
-  const head = `| ${T.head[0]} | ${catalog.areas.EL} | ${catalog.areas[EU]} | ${T.head[1]} |\n|:--|--:|--:|--:|\n`;
+  const row = (item) => compareRow(dir, item);
+  const head = compareHead(catalog);
   const more = [
     catalog.life_table && "[Θνησιμότητα κατά ηλικία](mortality_by_age.qmd)",
     // not in the header (five destinations): the indicators index links it instead

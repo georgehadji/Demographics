@@ -217,6 +217,10 @@ body.quarto-dark .navbar-toggler-icon {
    labels, figures, tables and every control in the sans. Three weights: 400, 600, 700. */
 body {
   line-height: 1.6;
+}
+/* light text on the dark ground blooms on macOS: grayscale smoothing keeps it crisp (dark text
+   on paper is left as the system draws it, which is heavier and so more legible) */
+body.quarto-dark {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -416,6 +420,10 @@ details > summary {
     content: "";
     position: absolute;
     inset: 0;
+  }
+  /* the card carries the focus ring, so the link inside does not draw a second one */
+  & a:focus-visible {
+    outline: none !important;
   }
 }
 

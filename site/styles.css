@@ -641,8 +641,9 @@ h2[id^="g-"] {
    population now and the cohort finder on the left; the pyramid on its sheet on the right,
    one screen at 1280 × 800 (the pyramid is drawn 420px tall, charts/src/pyramid.js). Under
    60rem one column, the field above the pyramid. */
-/* The title of every other page on the same paper tint, edge to edge, as the hero's. */
-#title-block-header {
+/* The title of every other page on the same paper tint, edge to edge, as the hero's
+   (the home page's own title block stays as it was: its hero must fit the first screen). */
+body:not(:has(.kh-hero)) #title-block-header {
   padding-block: var(--space-6) var(--space-4);
   margin-block-end: var(--space-6);
   background: var(--color-surface);

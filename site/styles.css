@@ -123,8 +123,9 @@ nav.navbar {
     & .aa-DetachedSearchButton {
       min-inline-size: var(--touch);
       min-block-size: var(--touch);
-      display: grid;
-      place-items: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 }
@@ -492,10 +493,10 @@ details > summary {
   }
 }
 /* the heading anchors are a hover affordance: without a hover (a finger) they are 14 to 21 px
-   targets for nothing */
+   targets that are only ever tapped by accident; they stay in the page for a screen reader */
 @media (hover: none) {
   .anchorjs-link {
-    display: none;
+    pointer-events: none;
   }
 }
 /* a chart row of two (a map beside its tile grid) stacks where the page is narrower than a
@@ -520,6 +521,10 @@ body:has(.kh-hero) {
   color: var(--bs-secondary-color);
   font-size: var(--font-size-small);
   margin-block: 0 var(--space-4);
+
+  & p {
+    margin: 0;
+  }
 }
 h2[id^="g-"] {
   scroll-margin-block-start: var(--space-8);

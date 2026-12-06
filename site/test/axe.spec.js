@@ -16,7 +16,7 @@ const PAGES = ["index.html", "indicators/index.html", "indicators/total_fertilit
 // fields through the source panel and the data table, both details elements.
 test("the keyboard opens a chart's data table and source panel", async ({ page }) => {
   await page.goto(new URL("indicators/total_fertility_rate.html", SITE).href);
-  for (const name of ["Πίνακας δεδομένων", "Πηγή και ορισμός"]) {
+  for (const name of ["Πίνακας δεδομένων", "Πηγή, ορισμός και παραπομπή"]) {
     const summary = page.locator("summary", { hasText: name }).first();
     for (let i = 0; i < MAX_TABS && !(await summary.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
     await expect(summary).toBeFocused();

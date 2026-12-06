@@ -25,6 +25,12 @@ test("the touch size is a token, and styles.css uses it, never a literal", () =>
   assert.ok(css.includes("var(--touch)"));
 });
 
+test("the chart tooltip stacks above Quarto's .column-page (z-index 998), or a full-width chart row hides it", () => {
+  const z = css.match(/\.kh-tip\s*\{[^}]*?z-index:\s*(\d+)/s);
+  assert.ok(z, ".kh-tip has a z-index");
+  assert.ok(Number(z[1]) > 998, `${z[1]} is not above 998`);
+});
+
 test("the motion durations and easing are tokens, and every transition in the feedback block uses them", () => {
   assert.match(tokens["motion-fast"], /^\d+ms$/);
   assert.match(tokens["motion-base"], /^\d+ms$/);

@@ -280,6 +280,9 @@ test("the home page opens on the pyramid now and in the projected year, then the
   // each one value of the projected year through fact()
   assert.match(page, /\n\[Πηγή: [^\]]+\]\{\.kh-kpi-source\}\n/);
   assert.ok(at(`## ${TEXTS.hero.projections}`) > at(":::: {.kh-kpis}") && at(`## ${TEXTS.hero.projections}`) < at(`## ${TEXTS.hero.chapters}`));
+  // Greece beside the EU-27 for the home indicators: the indicators index's rows, before the projections
+  assert.match(page, /\n::: \{\.kh-index\}\n\| [^\n]+\n\|:--\|--:\|--:\|--:\|\n\| \[Πληθυσμός\]\(indicators\/population\.qmd\) [^\n]*\{\{< fact population EL 2024 total total >\}\}/);
+  assert.ok(at(`## ${TEXTS.hero.table}`) > at(":::: {.kh-kpis}") && at(`## ${TEXTS.hero.table}`) < at(`## ${TEXTS.hero.projections}`));
   assert.ok(page.includes("[{{< fact projection EL 2050 total total >}}]{.kh-kpi-value}"));
   assert.ok(page.includes("[{{< fact wpp EL 2050 total total >}}]{.kh-kpi-value}"));
   assert.ok(at("{{< cohort population projection 2050 >}}") < at(TEXTS.pages.home_balance.split("\n")[0]));

@@ -56,10 +56,10 @@ function explained(kind, path, vars = {}, after = "") {
   return `${chart}\n${about(kind, vars, after)}`;
 }
 
-/** Headline values: the first large (the focus), the others beside it; [value, label, source?] each. */
-const kpis = (items) =>
+/** Headline values: the first large (the focus, unless `focus` is false), the others beside it; [value, label, source?] each. */
+const kpis = (items, focus = true) =>
   ":::: {.kh-kpis}\n" +
-  items.map(([value, label, source], i) => `::: {.kh-kpi${i ? "" : " .kh-focus"}}\n[${value}]{.kh-kpi-value}\n[${label}]{.kh-kpi-label}\n${source ? `[${source}]{.kh-kpi-source}\n` : ""}:::\n`).join("") +
+  items.map(([value, label, source], i) => `::: {.kh-kpi${focus && !i ? " .kh-focus" : ""}}\n[${value}]{.kh-kpi-value}\n[${label}]{.kh-kpi-label}\n${source ? `[${source}]{.kh-kpi-source}\n` : ""}:::\n`).join("") +
   "::::\n\n";
 
 /** Where a value comes from: the providers of the data product file (a manifest entry), from the registry. */
@@ -256,7 +256,7 @@ function mortality(dir, catalog) {
   const period = latest(q, "EL", "total", ages[0]);
   if (!period) throw new Error(`${probability}: no value for Greece at age ${ages[0]}`);
   const defs = [rate, probability].map((name) => DEFS[load(dir, name)[0].definition_id]);
-  const facts = kpis(ages.map((a) => [fact(probability, "EL", period, "total", a), `${a} ετών`]));
+  const facts = kpis(ages.map((a) => [fact(probability, "EL", period, "total", a), `${a} ετών`]), false);
   const EL = catalog.areas.EL;
   return {
     "indicators/mortality_by_age.json": json({
@@ -292,7 +292,7 @@ function projections(dir, catalog) {
   // the first and last year of a projection as two value cards
   const span = (name, data) => {
     const p = periods(data, "EL");
-    return kpis([p[0], p.at(-1)].map((y) => [fact(name, "EL", y, "total", "total"), String(y)]));
+    return kpis([p[0], p.at(-1)].map((y) => [fact(name, "EL", y, "total", "total"), String(y)]), false);
   };
   const EL = catalog.areas.EL;
   const files = {

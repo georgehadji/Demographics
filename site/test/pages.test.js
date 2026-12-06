@@ -113,6 +113,10 @@ test("an indicator page quotes its values through fact() and compares only areas
   assert.match(files["definitions.qmd"], /\{#population-1jan-v1\}/);
   assert.match(files["sources.qmd"], /demo_pjan/);
   assert.doesNotMatch(files["sources.qmd"], /demo_find/); // only the sources the product reads
+  // each definition and source is a card; the indicator's definition ends its page on the dark paper
+  assert.match(files["definitions.qmd"], /::: \{\.kh-entry\}\n## [^\n]+ \{#population-1jan-v1\}/);
+  assert.match(files["sources.qmd"], /::: \{\.kh-entry\}\n## Πληθυσμός την 1η Ιανουαρίου κατά ηλικία και φύλο/);
+  assert.match(files["indicators/population.qmd"], /::: \{\.kh-method\}\n## Ορισμός\n\n[^]*:::\n$/);
 });
 
 test("every page explains itself in Greek: indicators, definitions, sources", () => {
@@ -192,8 +196,9 @@ test("a regional count gets proportional symbols; a regional rate a choropleth b
 test("the projections page quotes the baseline and the WPP median, and names every scenario", () => {
   const files = pages(DIR, CATALOG);
   const page = files["projections.qmd"];
-  assert.match(page, /2025: \{\{< fact projection EL 2025 total total >\}\}· 2100: \{\{< fact projection EL 2100/);
-  assert.match(page, /2024: \{\{< fact wpp EL 2024 total total >\}\}· 2100: \{\{< fact wpp EL 2100 total total >\}\}\.\n\nΟ ΟΗΕ δίνει/);
+  // the first and last year of each projection as value cards
+  assert.match(page, /\[\{\{< fact projection EL 2025 total total >\}\}\]\{\.kh-kpi-value\}\n\[2025\]\{\.kh-kpi-label\}[^]*\[\{\{< fact projection EL 2100 total total >\}\}\]\{\.kh-kpi-value\}/);
+  assert.match(page, /\[\{\{< fact wpp EL 2024 total total >\}\}\]\{\.kh-kpi-value\}\n\[2024\]\{\.kh-kpi-label\}[^]*\[\{\{< fact wpp EL 2100 total total >\}\}\]\{\.kh-kpi-value\}\n\[2100\]\{\.kh-kpi-label\}\n:::\n::::\n\nΟ ΟΗΕ δίνει/);
   assert.match(page, /\*\*όχι πρόβλεψη\*\*/);
   assert.equal(JSON.parse(files["projections/europop.json"]).labels.s1, "χαμηλότερη γονιμότητα");
   assert.throws(() => pages(DIR, { ...CATALOG, projections: { ...CATALOG.projections, scenarios: {} } }), /no Greek name for the scenarios s1/);
@@ -233,7 +238,7 @@ test("the mortality page quotes the probability of dying at each age and draws t
   write("m.csv", csv(at("age_specific_death_rate", "0"), at("age_specific_death_rate", "65")));
   const files = pages(DIR, { ...CATALOG, life_table: { rate: "m", probability: "q", ages: ["0", "65"] } });
   const page = files["indicators/mortality_by_age.qmd"];
-  assert.match(page, /- 0 ετών: \{\{< fact q EL 2024 total 0 >\}\}\n- 65 ετών: \{\{< fact q EL 2024 total 65 >\}\}/);
+  assert.match(page, /\[\{\{< fact q EL 2024 total 0 >\}\}\]\{\.kh-kpi-value\}\n\[0 ετών\]\{\.kh-kpi-label\}\n:::\n::: \{\.kh-kpi\}\n\[\{\{< fact q EL 2024 total 65 >\}\}\]\{\.kh-kpi-value\}\n\[65 ετών\]\{\.kh-kpi-label\}/);
   assert.ok(page.includes(TEXTS.pages.mortality_after));
   const spec = JSON.parse(files["indicators/mortality_by_age.json"]);
   assert.deepEqual([spec.type, spec.data, spec.geo, spec.ages, spec.classes], ["lexis", "m", ["EL"], "single", "quantile"]);
@@ -299,7 +304,7 @@ test("a chapter is a story of indicators: each its chart, what it shows and its 
   assert.match(page, /::: \{\.kh-step-chart\}\n\{\{< chart indicators\/population\.json >\}\}\n:::\n::::\n:::::/);
   // the chart cites the indicator's page, where it is explained
   assert.equal(JSON.parse(files["indicators/population.json"]).page, "indicators/population.html");
-  assert.match(files["chapters/index.qmd"], /- \[Γεννήσεις\]\(births\.qmd\)\n  /);
+  assert.match(files["chapters/index.qmd"], /::: \{\.kh-cards\}\n- \[Γεννήσεις\]\(births\.qmd\)\n  /);
   assert.doesNotMatch(page, /\{(first|last|first_value|last_value)\}/);
   assert.throws(() => pages(DIR, { ...CATALOG, chapters: [{ name: "births", title: "x", steps: ["nope"] }] }), /nope is not an indicator/);
   assert.throws(() => pages(DIR, { ...CATALOG, chapters: [{ name: "nope", title: "x", steps: [] }] }), /chapters\.nope: missing/);

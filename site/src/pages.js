@@ -195,9 +195,10 @@ function indicator(dir, catalog, manifest, names, item) {
     "\n" +
     collapsed("Ανάγνωση του γραφήματος", TEXTS.pages.chart) +
     `${text}\n` +
-    `## Ορισμός\n\n${def.el.description} ([Όλοι οι ορισμοί](/definitions.qmd#${anchor(def.id)}))\n\n` +
     regions.text +
-    dataset(rows, def, manifest[name].sources.map((s) => s.source_id), { title, page: `indicators/${name}.html`, area: catalog.areas.EL, sex, age });
+    dataset(rows, def, manifest[name].sources.map((s) => s.source_id), { title, page: `indicators/${name}.html`, area: catalog.areas.EL, sex, age }) +
+    // the definition last, on the dark paper, as the home page ends with its method
+    `\n::: {.kh-method}\n## Ορισμός\n\n${def.el.description} ([Όλοι οι ορισμοί](/definitions.qmd#${anchor(def.id)}))\n:::\n`;
   return { [`indicators/${name}.qmd`]: page, [`indicators/${name}.json`]: json(spec), ...regions.files };
 }
 
@@ -255,7 +256,7 @@ function mortality(dir, catalog) {
   const period = latest(q, "EL", "total", ages[0]);
   if (!period) throw new Error(`${probability}: no value for Greece at age ${ages[0]}`);
   const defs = [rate, probability].map((name) => DEFS[load(dir, name)[0].definition_id]);
-  const facts = ages.map((a) => `- ${a} ετών: ${fact(probability, "EL", period, "total", a)}`);
+  const facts = kpis(ages.map((a) => [fact(probability, "EL", period, "total", a), `${a} ετών`]));
   const EL = catalog.areas.EL;
   return {
     "indicators/mortality_by_age.json": json({
@@ -272,7 +273,7 @@ function mortality(dir, catalog) {
     "indicators/mortality_by_age.qmd":
       front("Θνησιμότητα κατά ηλικία", TEXTS.descriptions.mortality) +
       `${TEXTS.pages.mortality}\n` +
-      `## Πιθανότητα θανάτου μέσα στον επόμενο χρόνο, ${EL}, ${period}\n\n${facts.join("\n")}\n\n` +
+      `## Πιθανότητα θανάτου μέσα στον επόμενο χρόνο, ${EL}, ${period}\n\n${facts}` +
       explained("lexis", "indicators/mortality_by_age.json") +
       "\n" +
       TEXTS.pages.mortality_after +
@@ -288,9 +289,10 @@ function projections(dir, catalog) {
   const rows = load(dir, europop);
   const unnamed = [...new Set(rows.map((r) => r.scenario_id).filter((id) => id && !scenarios[id]))];
   if (unnamed.length) throw new Error(`catalog.json: no Greek name for the scenarios ${unnamed.join(", ")}`);
+  // the first and last year of a projection as two value cards
   const span = (name, data) => {
     const p = periods(data, "EL");
-    return `${p[0]}: ${fact(name, "EL", p[0], "total", "total")}· ${p.at(-1)}: ${fact(name, "EL", p.at(-1), "total", "total")}`;
+    return kpis([p[0], p.at(-1)].map((y) => [fact(name, "EL", y, "total", "total"), String(y)]));
   };
   const EL = catalog.areas.EL;
   const files = {
@@ -315,11 +317,11 @@ function projections(dir, catalog) {
     "projections.qmd":
       front("Προβολές πληθυσμού", TEXTS.descriptions.projections) +
       `${TEXTS.pages.projections}\n` +
-      `## Eurostat EUROPOP2025\n\nΒασική προβολή για ${EL}, ${span(europop, rows)}.\n\n` +
+      `## Eurostat EUROPOP2025\n\nΒασική προβολή για ${EL}.\n\n${span(europop, rows)}` +
       `${TEXTS.pages.projections_europop}\n` +
       explained("europop", "projections/europop.json") +
       "\n" +
-      `## ΟΗΕ, Παγκόσμιες Πληθυσμιακές Προοπτικές 2024\n\nΔιάμεσος για ${EL}, ${span(wpp, load(dir, wpp))}.\n\n` +
+      `## ΟΗΕ, Παγκόσμιες Πληθυσμιακές Προοπτικές 2024\n\nΔιάμεσος για ${EL}.\n\n${span(wpp, load(dir, wpp))}` +
       `${TEXTS.pages.projections_wpp}\n` +
       "Ο πληθυσμός εδώ είναι της 1ης Ιουλίου και δεν συγκρίνεται τιμή προς τιμή με της 1ης Ιανουαρίου " +
       "([ορισμός](definitions.qmd#population-1jul-v1)).\n\n" +
@@ -364,9 +366,9 @@ function lifeExpectancy(dir, catalog, files) {
   return text;
 }
 
-/** The chapters as an index: a row each, its title and its line (catalog.json chapters, texts.yaml chapters). */
-const chapterRows = (catalog, prefix, kind = "kh-rows") =>
-  `::: {.${kind}}\n${catalog.chapters.map(({ name, title }) => `- [${title}](${prefix}${name}.qmd)\n  ${TEXTS.chapters[name].description.replace(/\s+/g, " ").trim()}\n`).join("")}:::\n\n`;
+/** The chapters as cards: its title and its line (catalog.json chapters, texts.yaml chapters). */
+const cardRows = (catalog, prefix) =>
+  `::: {.kh-cards}\n${catalog.chapters.map(({ name, title }) => `- [${title}](${prefix}${name}.qmd)\n  ${TEXTS.chapters[name].description.replace(/\s+/g, " ").trim()}\n`).join("")}:::\n\n`;
 
 /** The two official projections, each one value for the projected year, as cards that lead to the projections page. */
 function projectionCards(catalog) {
@@ -438,7 +440,7 @@ function home(dir, catalog, manifest) {
     (hero ? sheet : `::: {.column-body-outset}\n{{< chart indicators/${first}.json >}}\n:::\n\n`) +
     `${TEXTS.pages.home_note}\n` +
     (hero ? projectionCards(catalog) : "") +
-    (hero ? `${catalog.chapters?.length ? `## ${H.chapters}\n\n${chapterRows(catalog, "chapters/", "kh-cards")}\n` : ""}## ${H.about}\n\n${TEXTS.pages.home}\n` : "") +
+    (hero ? `${catalog.chapters?.length ? `## ${H.chapters}\n\n${cardRows(catalog, "chapters/")}\n` : ""}## ${H.about}\n\n${TEXTS.pages.home}\n` : "") +
     TEXTS.pages.home_after +
     release();
   return files;
@@ -483,7 +485,7 @@ function chapters(dir, catalog) {
     files[`chapters/${name}.qmd`] = front(title, c.description) + `${c.intro}\n::::: {.kh-story .column-page}\n${steps.map(step).join("")}:::::\n\n${c.after}`;
   }
   files["chapters/index.qmd"] =
-    front("Κεφάλαια", TEXTS.descriptions.chapters) + `${t.index}\n` + chapterRows(catalog, "");
+    front("Κεφάλαια", TEXTS.descriptions.chapters) + `${t.index}\n` + cardRows(catalog, "");
   return files;
 }
 
@@ -498,7 +500,7 @@ function definitions(dir, names) {
   const used = new Set(names.map((n) => load(dir, n)[0]?.definition_id));
   const items = Object.values(DEFS)
     .filter((d) => used.has(d.id))
-    .map((d) => `## ${d.el.title} {#${anchor(d.id)}}\n\n\`${d.id}\` · μονάδα: ${TEXT.el.units[d.unit]}\n\n${d.el.description}\n`);
+    .map((d) => `::: {.kh-entry}\n## ${d.el.title} {#${anchor(d.id)}}\n\n\`${d.id}\` · μονάδα: ${TEXT.el.units[d.unit]}\n\n${d.el.description}\n:::\n`);
   return front("Ορισμοί", TEXTS.descriptions.definitions) + `${TEXTS.pages.definitions.replace("{definitions}", DEFINITIONS)}\n` + items.join("\n");
 }
 
@@ -510,7 +512,7 @@ function sources(manifest) {
     .map((s) => {
       const l = registry.licences[s.licence];
       const credit = l.attribution.replace("{dataset_code}", s.dataset_code);
-      return `## ${s.title_el}\n\n- ${s.provider}, \`${s.dataset_code}\`\n- Άδεια: [${l.name}](${l.terms_url})\n- Αναφορά: ${credit}\n`;
+      return `::: {.kh-entry}\n## ${s.title_el}\n\n- ${s.provider}, \`${s.dataset_code}\`\n- Άδεια: [${l.name}](${l.terms_url})\n- Αναφορά: ${credit}\n:::\n`;
     });
   return front("Πηγές", TEXTS.descriptions.sources) + `${TEXTS.pages.sources.replace("{registry}", REGISTRY)}\n` + items.join("\n");
 }

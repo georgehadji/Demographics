@@ -35,7 +35,7 @@ test("the motion durations and easing are tokens, and every transition in the fe
   assert.match(tokens["motion-fast"], /^\d+ms$/);
   assert.match(tokens["motion-base"], /^\d+ms$/);
   assert.match(tokens["motion-ease"], /^cubic-bezier\(/);
-  const block = css.slice(css.indexOf("Feedback, again only"), css.indexOf("@keyframes kh-enter"));
+  const block = css.slice(css.indexOf("Feedback, again only")); // the last block of the file
   assert.ok(block.length > 0);
   assert.doesNotMatch(block, /\d+ms/); // a duration is var(--motion-*), never a literal
   assert.match(block, /var\(--motion-fast\)/);

@@ -224,7 +224,7 @@ body.quarto-dark .navbar-toggler-icon {
 /* Type roles: prose in the serif (Quarto's body font, from the brand files); headings,
    labels, figures, tables and every control in the sans. Three weights: 400, 600, 700. */
 body {
-  line-height: 1.6;
+  line-height: var(--leading-body);
 }
 /* light text on the dark ground blooms on macOS: grayscale smoothing keeps it crisp (dark text
    on paper is left as the system draws it, which is heavier and so more legible) */
@@ -237,8 +237,21 @@ body.quarto-dark {
 }
 :is(h1, h2, h3, h4, .title) {
   font-family: var(--font-stack);
-  line-height: 1.15;
+  line-height: var(--leading-heading);
   text-wrap: balance;
+}
+/* Vertical rhythm. Space follows proximity: a heading keeps far from what came before it
+   and near what it introduces; paragraphs and lists a line and a half apart, wider than
+   the heading's own gap, so the heading stays tied to its text. :where() keeps the
+   specificity at zero, so a component's own margins (charts, cards, hero) still win. */
+main.content :where(h2) {
+  margin-block: var(--space-12) var(--space-4);
+}
+main.content :where(h3, h4) {
+  margin-block: var(--space-8) var(--space-3);
+}
+main.content :where(p, ul, ol) {
+  margin-block-end: var(--space-6);
 }
 /* tracking follows the size: tight where the type is large, none where it is near the body's */
 :is(h1, .title) {
@@ -350,7 +363,7 @@ details > summary {
   display: block;
   font-size: var(--font-size-display);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: var(--leading-display);
   font-variant-numeric: var(--font-numeric);
 }
 .kh-kpi-label {
@@ -722,7 +735,7 @@ body:not(:has(.kh-hero)) #title-block-header {
   font-family: var(--font-family);
   font-weight: 700;
   font-size: var(--font-size-h1);
-  line-height: 1.1;
+  line-height: var(--leading-display);
   letter-spacing: -0.02em;
   text-wrap: balance;
   margin-block: 0 var(--space-4);
@@ -851,7 +864,7 @@ body:not(:has(.kh-hero)) #title-block-header {
   color: var(--color-text);
   font-size: var(--font-size-small);
   font-variant-numeric: var(--font-numeric);
-  line-height: 1.35;
+  line-height: var(--leading-ui);
   pointer-events: none;
   & strong,
   & span {

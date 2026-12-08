@@ -16,6 +16,17 @@
   }
 }
 
+/* The scrollbar: thin, a thumb in the muted text colour on the page ground, both tokens, so
+   it follows the mode and "more contrast" like the text. The properties are inherited, so
+   wide tables and code scroll with the same one. The gutter is reserved: a short page and
+   a long one do not shift sideways. The thumb keeps 3:1 against the ground (WCAG 1.4.11);
+   the track takes the ground colour, so only the thumb shows. */
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-muted) var(--color-surface);
+  scrollbar-gutter: stable;
+}
+
 /* Each chart is drawn in the light and the dark mode; show the one Quarto is in. */
 body.quarto-dark .kh-light,
 body:not(.quarto-dark) .kh-dark {

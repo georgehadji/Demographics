@@ -28,14 +28,19 @@
     { "name": "old_age_dependency_ratio", "title": "Δείκτης εξάρτησης ηλικιωμένων" },
     { "name": "young_age_dependency_ratio", "title": "Δείκτης εξάρτησης νέων" },
     { "name": "total_age_dependency_ratio", "title": "Συνολικός δείκτης εξάρτησης" },
-    { "name": "ageing_index", "title": "Δείκτης γήρανσης" }
+    { "name": "ageing_index", "title": "Δείκτης γήρανσης" },
+    { "name": "population_foreign_citizens", "title": "Αλλοδαποί (άνθρωποι με υπηκοότητα άλλης χώρας)" },
+    { "name": "foreign_citizen_share", "title": "Αλλοδαποί (ποσοστό του πληθυσμού)" },
+    { "name": "population_foreign_born", "title": "Γεννημένοι στο εξωτερικό" },
+    { "name": "foreign_born_share", "title": "Γεννημένοι στο εξωτερικό (ποσοστό του πληθυσμού)" }
   ],
   "indicator_groups": [
     { "name": "population", "title": "Πληθυσμός", "indicators": ["population", "population_growth_rate", "sex_ratio"] },
     { "name": "births", "title": "Γεννήσεις", "indicators": ["crude_birth_rate", "total_fertility_rate", "mean_age_first_birth", "mean_age_childbearing"] },
     { "name": "deaths", "title": "Θνησιμότητα και προσδόκιμο ζωής", "indicators": ["crude_death_rate", "life_expectancy_0", "life_expectancy_65", "infant_mortality_rate"] },
     { "name": "migration", "title": "Μετανάστευση και μεταβολή", "indicators": ["natural_change", "net_migration", "crude_net_migration_rate"] },
-    { "name": "structure", "title": "Ηλικιακή δομή", "indicators": ["median_age", "population_share", "old_age_dependency_ratio", "young_age_dependency_ratio", "total_age_dependency_ratio", "ageing_index"] }
+    { "name": "structure", "title": "Ηλικιακή δομή", "indicators": ["median_age", "population_share", "old_age_dependency_ratio", "young_age_dependency_ratio", "total_age_dependency_ratio", "ageing_index"] },
+    { "name": "citizenship", "title": "Υπηκοότητα και χώρα γέννησης", "indicators": ["population_foreign_citizens", "foreign_citizen_share", "population_foreign_born", "foreign_born_share"] }
   ],
   "life_table": { "rate": "age_specific_death_rate", "probability": "probability_of_dying", "ages": ["0", "1", "20", "40", "65", "80"] },
   "regions": { "geometry": "geometry_el_nuts2", "layout": "el_nuts2_tiles" },

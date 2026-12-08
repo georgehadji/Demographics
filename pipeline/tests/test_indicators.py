@@ -43,6 +43,8 @@ RECORDED = {
     "eurostat_demo_nind": "eurostat_demo_nind_el_cy.json",  # 2021-2024
     "eurostat_demo_ndivind": "eurostat_demo_ndivind_el_cy.json",  # 2021-2024
     "eurostat_yth_demo_030": "eurostat_yth_demo_030_el_cy.json",  # 2021-2025
+    "eurostat_migr_pop1ctz": "eurostat_migr_pop1ctz_el_cy.json",  # FOR_STLS, TOTAL; 2023-2025
+    "eurostat_migr_pop3ctb": "eurostat_migr_pop3ctb_el_cy.json",  # FOR, TOTAL; 2023-2025
     "eurostat_demo_pjanbroad": "eurostat_demo_pjanbroad_el_cy.json",  # 2021 onwards
     "eurostat_proj_25np": "eurostat_proj_25np_el_cy_pl.json",  # EL, CY, PL; 2025-2026
     # Greece's baseline, 2026-2030 (test_cohort: with proj_25np_el_bsl, 2026-2031)

@@ -1207,3 +1207,62 @@
       απασχολούμενους 20 έως 64 ετών, όπως τον ορίζει η Έκθεση για τη Γήρανση της
       Ευρωπαϊκής Επιτροπής. Σε αντίθεση με τον δείκτη εξάρτησης ηλικιωμένων, μετρά
       ποιοι εργάζονται, όχι μόνο ποιοι είναι σε ηλικία εργασίας.
+
+- id: population_foreign_citizens@v1
+  metric: population_foreign_citizens
+  unit: persons
+  title: Foreign citizens on 1 January
+  description: >-
+    Persons usually resident in the country on 1 January who hold the citizenship of
+    another country or are stateless, as Eurostat migr_pop1ctz (citizen FOR_STLS). A
+    stock of people by legal bond to the state, not a flow and not birthplace: it
+    leaves out foreign-born persons who have acquired the citizenship.
+  el:
+    title: Αλλοδαποί την 1η Ιανουαρίου
+    description: >-
+      Τα άτομα που ζουν συνήθως στη χώρα την 1η Ιανουαρίου και έχουν υπηκοότητα άλλης
+      χώρας ή είναι ανιθαγενή, όπως τα δημοσιεύει η Eurostat. Είναι απόθεμα προσώπων με
+      βάση τη νομική σχέση με το κράτος, όχι ροή και όχι τόπος γέννησης: δεν περιλαμβάνει
+      όσους γεννήθηκαν στο εξωτερικό και έχουν αποκτήσει την ελληνική υπηκοότητα.
+
+- id: population_foreign_born@v1
+  metric: population_foreign_born
+  unit: persons
+  title: Persons born abroad on 1 January
+  description: >-
+    Persons usually resident in the country on 1 January who were born in another
+    country, as Eurostat migr_pop3ctb (c_birth FOR). A stock by place of birth, not a
+    flow and not citizenship: it includes those who have acquired the citizenship and
+    leaves out those born in the country to foreign parents.
+  el:
+    title: Γεννημένοι στο εξωτερικό την 1η Ιανουαρίου
+    description: >-
+      Τα άτομα που ζουν συνήθως στη χώρα την 1η Ιανουαρίου και γεννήθηκαν σε άλλη χώρα,
+      όπως τα δημοσιεύει η Eurostat. Είναι απόθεμα με βάση τον τόπο γέννησης, όχι ροή και
+      όχι υπηκοότητα: περιλαμβάνει όσους απέκτησαν την ελληνική υπηκοότητα και δεν
+      περιλαμβάνει όσους γεννήθηκαν στη χώρα από γονείς με ξένη υπηκοότητα.
+
+- id: foreign_citizen_share@v1
+  metric: foreign_citizen_share
+  unit: "% of the population"
+  title: Share of foreign citizens in the population
+  description: >-
+    Foreign citizens (migr_pop1ctz, citizen FOR_STLS) per 100 persons of the total
+    population in the same table, on 1 January.
+  el:
+    title: Μερίδιο αλλοδαπών στον πληθυσμό
+    description: >-
+      Οι αλλοδαποί ανά 100 άτομα του συνολικού πληθυσμού, την 1η Ιανουαρίου.
+
+- id: foreign_born_share@v1
+  metric: foreign_born_share
+  unit: "% of the population"
+  title: Share of persons born abroad in the population
+  description: >-
+    Persons born abroad (migr_pop3ctb, c_birth FOR) per 100 persons of the total
+    population in the same table, on 1 January.
+  el:
+    title: Μερίδιο των γεννημένων στο εξωτερικό στον πληθυσμό
+    description: >-
+      Οι γεννημένοι στο εξωτερικό ανά 100 άτομα του συνολικού πληθυσμού, την 1η
+      Ιανουαρίου.

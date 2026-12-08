@@ -114,13 +114,14 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   // the alt text in view, after the figure and without the title
   assert.match(html, /<\/div><details class="kh-summary"><summary>Σε αριθμούς<\/summary><p>Ελλάδα: από [^<]+\.<\/p><\/details>/);
   assert.throws(() => chart(DIR, { type: "pie", data: "population", geo: ["EL"], title: "x" }), /the site draws line/);
-  // the source panel: every field from the rows, the definition and the registry linked
+  // the source panel: every field from the rows, the definition as text, the sources page linked
   const [, panel] = html.split('<details class="kh-sources">');
   assert.ok(panel, "no source panel");
-  for (const field of ["Eurostat", 'href="https://example.org/demo_pjan">demo_pjan</a>', "έκδοση 2026-09-15", "λήψη 2026-10-02", ">population_1jan@v1</a>", "μετασχηματισμός 1"])
+  for (const field of ["Eurostat", 'href="https://example.org/demo_pjan">demo_pjan</a>', "έκδοση 2026-09-15", "λήψη 2026-10-02", "ορισμός population_1jan@v1 ·", "μετασχηματισμός 1"])
     assert.ok(panel.includes(field), field);
-  assert.match(panel, /href="https:\/\/github\.com\/[^"]+\/definitions\.yaml"/);
-  assert.match(panel, /href="https:\/\/github\.com\/[^"]+\/registry\.yaml"/);
+  // no link to a file of the repository: the sources page is the site's own
+  assert.doesNotMatch(panel, /github\.com|\.yaml/);
+  assert.match(panel, /<a href="\/sources\.html">/);
   assert.throws(() => chart(DIR, { type: "tiles", data: "population", geo: ["EL"], layout: "../x", title: "x" }), /not a reference table name/);
 });
 

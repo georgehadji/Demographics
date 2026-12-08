@@ -7,10 +7,8 @@ export const CITATION = yaml.load(readFileSync(new URL("../../CITATION.cff", imp
 const REPO = CITATION["repository-code"];
 if (!REPO) throw new Error("CITATION.cff has no repository-code");
 
-/** A file of the repository on its main branch, e.g. blob("pipeline/src/grpop/definitions.yaml"). */
+/** A file of the repository on its main branch, e.g. blob("LICENSE-CONTENT.md"). */
 export const blob = (path) => `${REPO}/blob/main/${path}`;
-export const DEFINITIONS = blob("pipeline/src/grpop/definitions.yaml");
-export const REGISTRY = blob("pipeline/src/grpop/sources/registry.yaml");
 
 /** The concept DOI of the data releases (CITATION.cff identifiers). */
 export const DOI = CITATION.identifiers?.find((i) => i.type === "doi")?.value;
@@ -25,4 +23,3 @@ export function latestRelease() {
   if (!m) throw new Error("publish/CHANGELOG.md has no release entry");
   return { version: m[1], date: m[2] };
 }
-export const CHANGELOG = blob("publish/CHANGELOG.md");

@@ -27,6 +27,39 @@
   scrollbar-gutter: stable;
 }
 
+/* Reading progress: a thin accent line along the top edge, as long as the page is scrolled.
+   Driven by the scroll itself (no script), so it costs nothing and cannot lag; where the
+   browser has no scroll-driven animation it is not drawn, and the page is the same without
+   it. Decorative (a pseudo-element, not in the accessibility tree); not printed. */
+@supports (animation-timeline: scroll()) {
+  body::before {
+    content: "";
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 3px;
+    z-index: 1090; /* above Bootstrap's navbar (1030) and its tooltip layer (1080) */
+    background: var(--color-accent);
+    transform-origin: 0 50%;
+    animation: kh-progress linear both;
+    animation-timeline: scroll(root block);
+    pointer-events: none;
+  }
+  @media print {
+    body::before {
+      display: none;
+    }
+  }
+}
+@keyframes kh-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* Each chart is drawn in the light and the dark mode; show the one Quarto is in. */
 body.quarto-dark .kh-light,
 body:not(.quarto-dark) .kh-dark {

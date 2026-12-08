@@ -37,7 +37,7 @@ test("every single-age cohort of the latest year, with its count now and in the 
   assert.equal(cells(2)[1], "0");
   assert.match(cells(2)[2], /^<span class="fact"[^>]*>100<\/span>$/);
   assert.equal(cells(2)[3], "5");
-  assert.match(cells(2)[4], />80 \(προβολή\)<\/span>$/);
+  assert.match(cells(2)[4], />80<span class="fact-note"> \(προβολή\)<\/span><\/span>$/);
   // the projection gives no value for age 7 in 2030 (a scenario is not the projection)
   assert.deepEqual(cells(0).slice(3), ["", ""]);
   // the form waits for the script; without it the table is the finder

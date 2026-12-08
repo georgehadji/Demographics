@@ -83,6 +83,9 @@ shortcodes:
 
 format:
   html:
+    # the preloads of the first screen's fonts, made before the render (src/fonts.js)
+    include-in-header:
+      - _brand/fonts-preload.html
     # the footer of every page, made before the render (src/footer.js), and the chart tooltips (tooltip.js)
     include-after-body:
       - _footer.html

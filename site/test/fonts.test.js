@@ -22,6 +22,17 @@ test("every font face is a token family, Greek and Latin, with its file and char
       assert.ok(all.some((f) => f.family === family && f.weight === weight && f.range.includes("U+0370")), `${family} ${weight}`);
 });
 
+test("the first screen's fonts are preloaded: the prose face's Greek 400 and 700, files that exist", () => {
+  const dir = pathToFileURL(mkdtempSync(join(tmpdir(), "fonts-")) + "/");
+  writeFonts(dir);
+  const tags = readFileSync(new URL("fonts-preload.html", dir), "utf8").trim().split("\n");
+  assert.deepEqual(tags.map((t) => t.match(/literata-greek-(\d+)-normal/)?.[1]).sort(), ["400", "700"]);
+  for (const tag of tags) {
+    assert.match(tag, /^<link rel="preload" href="\/_brand\/fonts\/[^"]+\.woff2" as="font" type="font\/woff2" crossorigin>$/);
+    assert.ok(existsSync(new URL(tag.match(/\/_brand\/(fonts\/[^"]+)"/)[1], dir)));
+  }
+});
+
 // Quarto rewrites a root path ("/_brand/…") in a CSS file under _brand/ into ".._brand/…", a 404
 test("fonts.css points at its files relative to itself", () => {
   const dir = pathToFileURL(mkdtempSync(join(tmpdir(), "fonts-")) + "/");

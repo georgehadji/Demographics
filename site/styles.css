@@ -30,7 +30,7 @@
 /* Reading progress: a thin accent line along the top edge, as long as the page is scrolled.
    Driven by the scroll itself (no script), so it costs nothing and cannot lag; where the
    browser has no scroll-driven animation it is not drawn, and the page is the same without
-   it. Decorative (a pseudo-element, not in the accessibility tree); not printed. */
+   it. Decorative (a pseudo-element, not in the accessibility tree); not printed, not drawn for reduced motion. */
 @supports (animation-timeline: scroll()) {
   body::before {
     content: "";
@@ -45,7 +45,8 @@
     animation-timeline: scroll(root block);
     pointer-events: none;
   }
-  @media print {
+  /* nothing moves when the reader asks for less motion (the page's own rule, tested) */
+  @media print, (prefers-reduced-motion: reduce) {
     body::before {
       display: none;
     }

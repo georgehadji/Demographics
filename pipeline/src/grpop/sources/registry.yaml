@@ -482,7 +482,7 @@ sources:
     licence: eurostat
     used_for: [foreign_citizens]
     phase: 2
-    verification: {status: unverified}
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48123584977: HTTP 200, JSON-stat; the probe cell and the ingest slice (17115 values in 47 geos; citizen FOR_STLS and TOTAL) confirm the codes exist'}
 
   - id: eurostat_migr_pop3ctb
     provider: Eurostat
@@ -496,7 +496,7 @@ sources:
     licence: eurostat
     used_for: [foreign_born]
     phase: 2
-    verification: {status: unverified}
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48123584977: HTTP 200, JSON-stat; the probe cell and the ingest slice (14947 values in 47 geos; c_birth FOR and TOTAL) confirm the codes exist'}
 
   - id: eurostat_migr_imm8
     provider: Eurostat

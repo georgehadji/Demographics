@@ -352,6 +352,8 @@ test("every page's footer: the header's destinations and menus, the open links, 
     assert.ok(html.includes(`<a href="/${page}.html">${text.trim()}</a>`), page);
   assert.match(html, /<p id="kh-footer-menu-0">Μέθοδος<\/p>/);
   assert.match(html, /href="https:\/\/doi\.org\/10\.\d+\//);
+  // the repository itself is not linked from the footer
+  assert.doesNotMatch(html, /Κώδικας|href="https:\/\/github\.com\/[^"/]+\/[^"/]+"/);
   const { version, date } = latestRelease();
   assert.ok(html.includes(`έκδοση ${version}, ${date}`));
   assert.match(html, /Υπεύθυνος έκδοσης: Georgios-Chrysovalantis Chatzivantsidis/);

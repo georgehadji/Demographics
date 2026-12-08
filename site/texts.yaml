@@ -805,7 +805,6 @@ descriptions:
 footer:
   explore: Εξερεύνηση
   open: Ανοιχτά
-  code: Κώδικας (GitHub)
   data: Δεδομένα (λήψη)
   licences: Άδειες
   release: "Δεδομένα: έκδοση {version}, {date}"

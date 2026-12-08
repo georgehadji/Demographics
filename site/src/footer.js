@@ -1,6 +1,6 @@
 // The footer of every page (_footer.html, included after each page's body by _quarto.yml):
 // the wordmark and description, the header's destinations and menus as columns, the open
-// links (code, data releases, licences) and a colophon with the latest data release and the
+// links (data releases, licences) and a colophon with the latest data release and the
 // responsible editor. Every value is read from its one home (ADR 0006): _quarto.yml for the
 // site and its navigation, CITATION.cff for the editor, the DOI and the repository,
 // publish/CHANGELOG.md for the release, texts.yaml for the words.
@@ -29,7 +29,6 @@ export function footer(texts) {
     column("explore", texts.explore, pages.map((p) => link(href(p.href), p.text))),
     ...menus.map((m, i) => column(`menu-${i}`, m.text, m.menu.map((p) => link(href(p.href), p.text)))),
     column("open", texts.open, [
-      link(safeUrl(CITATION["repository-code"]), texts.code),
       link(safeUrl(`https://doi.org/${DOI}`), texts.data),
       link(safeUrl(blob("LICENSE-CONTENT.md")), texts.licences),
     ]),

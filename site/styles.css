@@ -17,13 +17,16 @@
 }
 
 /* The scrollbar: thin, a thumb in the muted text colour on the page ground, both tokens, so
-   it follows the mode and "more contrast" like the text. The properties are inherited, so
-   wide tables and code scroll with the same one. The gutter is reserved: a short page and
-   a long one do not shift sideways. The thumb keeps 3:1 against the ground (WCAG 1.4.11);
-   the track takes the ground colour, so only the thumb shows. */
-:root {
+   it follows the mode and "more contrast" like the text. The colour is inherited, the width
+   is not, so every scroller (wide tables, code) is made thin too. The gutter is reserved: a
+   short page and a long one do not shift sideways. The thumb keeps 3:1 against the ground
+   (WCAG 1.4.11); the track takes the ground colour (--color-background, the page's own), so
+   only the thumb shows. */
+* {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-text-muted) var(--color-surface);
+}
+:root {
+  scrollbar-color: var(--color-text-muted) var(--color-background);
   scrollbar-gutter: stable;
 }
 
@@ -37,9 +40,13 @@
     position: fixed;
     inset-block-start: 0;
     inset-inline: 0;
-    block-size: 3px;
-    z-index: 1090; /* above Bootstrap's navbar (1030) and its tooltip layer (1080) */
+    block-size: var(--space-1);
+    /* one above Bootstrap's fixed navbar (1030), under its overlays (backdrops from 1040);
+       Bootstrap's layers are Sass variables, not CSS ones, so the number cannot be read */
+    z-index: 1031;
     background: var(--color-accent);
+    /* empty when the page cannot scroll: the timeline is then inactive and applies nothing */
+    transform: scaleX(0);
     transform-origin: 0 50%;
     animation: kh-progress linear both;
     animation-timeline: scroll(root block);

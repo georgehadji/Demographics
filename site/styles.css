@@ -595,6 +595,14 @@ h2[id^="g-"] {
   & :is(td:nth-child(3), td:nth-child(4)) {
     color: var(--bs-secondary-color);
   }
+  /* the note of a provisional or projected figure sits under the number, small and quiet:
+     the numbers stay one right-aligned column and the rows one height */
+  & .fact-note {
+    display: block;
+    font-size: var(--font-size-small);
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+  }
 
   @media (width >= 48rem) {
     & :is(th, td) {
@@ -839,11 +847,23 @@ body:not(:has(.kh-hero)) #title-block-header {
     animation-delay: 1800ms;
   }
 }
-/* the five downloads of a chart: a row of targets of at least 24 CSS pixels (WCAG 2.5.8) */
+/* A chart's footer in one quiet voice: its panels (summary, numbers, data table, source) all
+   at the small size, close together, and the downloads one row under them. */
+.kh-chart details > summary {
+  font-size: var(--font-size-small);
+}
+/* the five downloads of a chart, "Λήψη" once before them: a row of targets of at least 24 CSS
+   pixels (WCAG 2.5.8) */
 .kh-downloads {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   column-gap: var(--space-4);
+  font-size: var(--font-size-small);
+  margin-block-start: var(--space-3);
+  & > span {
+    color: var(--bs-secondary-color);
+  }
   & a {
     display: inline-block;
     min-block-size: 1.5rem;
@@ -889,15 +909,18 @@ body:not(:has(.kh-hero)) #title-block-header {
   margin-block: var(--space-6) var(--space-8);
   max-inline-size: var(--font-measure);
 
-  /* in the hero: under the figure, an ink rule, and room kept for the sentence so nothing
-     jumps when it appears */
+  /* in the hero: under the figure, an ink rule. Where the hero is two columns the copy is
+     centred against the chart, so room is kept for the sentence and nothing jumps when it
+     appears; in one column nothing sits beside it and no room is kept (no blank band) */
   .kh-hero & {
     border-block-start: 2px solid var(--color-text);
     margin-block: var(--space-6) 0;
   }
   .kh-hero & .kh-cohort-out {
-    min-block-size: 4lh;
     font-size: var(--font-size-base);
+    @media (width >= 60rem) {
+      min-block-size: 4lh;
+    }
   }
   & tr.kh-current td {
     background: var(--color-surface);

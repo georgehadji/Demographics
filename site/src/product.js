@@ -99,7 +99,10 @@ export function fact(dir, name, geo, period, sex = "total", age = "total", local
   if (r.value === null) throw new Error(`${where}: ${r.status}`);
   const { dash, hollow } = style(r.nature, r.status);
   const notes = [dash && t.nature[r.nature], hollow && t.status[r.status]].filter(Boolean);
-  const text = formatNumber(r.value, formatOf(dir, name), locale) + (notes.length ? ` (${notes.join(", ")})` : "");
+  const number = formatNumber(r.value, formatOf(dir, name), locale);
+  // the note is its own span (same words, same text), so a table can set it under the figure
+  // and the figures stay in one aligned column (styles.css .kh-index .fact-note)
+  const note = notes.length ? `<span class="fact-note"> (${escape(notes.join(", "))})</span>` : "";
   const title = `${t.source}: ${r.source} · ${r.dataset_code} · ${t.vintage} ${vintageDate(r.vintage)}`;
-  return `<span class="fact" title="${escape(title)}">${escape(text)}</span>`;
+  return `<span class="fact" title="${escape(title)}">${escape(number)}${note}</span>`;
 }

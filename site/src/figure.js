@@ -27,11 +27,12 @@ const reference = (name) => {
 const LABELS = {
   el: {
     table: "Πίνακας δεδομένων",
-    csv: "Λήψη CSV",
-    svg: "Λήψη SVG",
-    xlsx: "Λήψη Excel",
-    png: "Λήψη PNG",
-    pdf: "Λήψη PDF",
+    get: "Λήψη",
+    csv: "CSV",
+    svg: "SVG",
+    xlsx: "Excel",
+    png: "PNG",
+    pdf: "PDF",
     panel: "Πηγή, ορισμός και παραπομπή",
     retrieved: "λήψη",
     definition: "ορισμός",
@@ -171,7 +172,8 @@ export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
     writeFileSync(new URL(`${id}.svg`, out), light.svg);
     writeFileSync(new URL(`${id}.xlsx`, out), xlsx(light.csv, l.data));
     const name = escape(files.join("+"));
-    const file = (ext) => `<a download="${name}.${ext}" href="/downloads/${id}.${ext}">${l[ext]}</a>`;
+    // "Λήψη" once before the five formats; each link keeps the full name for a screen reader
+    const file = (ext) => `<a download="${name}.${ext}" href="/downloads/${id}.${ext}" aria-label="${l.get} ${l[ext]}">${l[ext]}</a>`;
     const t = TEXT[(rest.locale ?? "el").slice(0, 2)];
     return [
       `<div class="kh-chart kh-${type}" id="${id}">`,
@@ -181,7 +183,7 @@ export function chart(dir, spec, path = "chart.json", out = DOWNLOADS) {
       // wider than a phone: the table scrolls inside its own region, which the keyboard reaches
       `<details><summary>${l.table}</summary><div class="kh-scroll" role="region" aria-label="${l.table}" tabindex="0">${light.table.outerHTML}</div></details>`,
       panel(rows, l, t, citation(rows, { lead: light.lead, page, id }, l, t)),
-      `<p class="kh-downloads">${["csv", "xlsx", "svg", "png", "pdf"].map(file).join("")}<a href="#${id}">${l.link}</a></p>`,
+      `<p class="kh-downloads"><span>${l.get}</span>${["csv", "xlsx", "svg", "png", "pdf"].map(file).join("")}<a href="#${id}">${l.link}</a></p>`,
       `</div>`,
     ].join("");
   } finally {

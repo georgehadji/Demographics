@@ -63,8 +63,8 @@ test("a derived value is shown to the decimals the manifest gives", () => {
 });
 
 test("a provisional or projected fact says so in the text", () => {
-  assert.match(fact(DIR, "population", "EL", "2024"), />10.390.000,5 \(προσωρινή\)</);
-  assert.match(fact(DIR, "population", "EL", "2050"), />9.000.000 \(προβολή\)</);
+  assert.match(fact(DIR, "population", "EL", "2024"), />10.390.000,5<span class="fact-note"> \(προσωρινή\)<\/span></);
+  assert.match(fact(DIR, "population", "EL", "2050"), />9.000.000<span class="fact-note"> \(προβολή\)<\/span></);
 });
 
 test("a missing or unavailable value stops the render", () => {
@@ -93,14 +93,14 @@ test("a chart gives the figure in both modes, its table and its CSV", () => {
   // the table sits in a scroll region the keyboard reaches, so a phone never cuts it off
   assert.match(html, /<details><summary>Πίνακας δεδομένων<\/summary><div class="kh-scroll" role="region" aria-label="Πίνακας δεδομένων" tabindex="0"><table>/);
   // the CSV and the SVG are files beside the site, named by the chart's anchor, not inlined
-  assert.match(html, /download="population.csv" href="\/downloads\/fig-chart.csv">Λήψη CSV</);
-  assert.match(html, /download="population.svg" href="\/downloads\/fig-chart.svg">Λήψη SVG</);
+  assert.match(html, /download="population.csv" href="\/downloads\/fig-chart.csv" aria-label="Λήψη CSV">CSV</);
+  assert.match(html, /download="population.svg" href="\/downloads\/fig-chart.svg" aria-label="Λήψη SVG">SVG</);
   // Excel is written with the chart; PNG and PDF are made from the SVG after the render (src/images.js)
-  assert.match(html, /download="population.xlsx" href="\/downloads\/fig-chart.xlsx">Λήψη Excel</);
+  assert.match(html, /download="population.xlsx" href="\/downloads\/fig-chart.xlsx" aria-label="Λήψη Excel">Excel</);
   // the five downloads are a row of targets (styles.css .kh-downloads), not text with dots between
-  assert.match(html, /<p class="kh-downloads"><a download="population.csv"/);
-  assert.match(html, /download="population.png" href="\/downloads\/fig-chart.png">Λήψη PNG</);
-  assert.match(html, /download="population.pdf" href="\/downloads\/fig-chart.pdf">Λήψη PDF</);
+  assert.match(html, /<p class="kh-downloads"><span>Λήψη<\/span><a download="population.csv"/);
+  assert.match(html, /download="population.png" href="\/downloads\/fig-chart.png" aria-label="Λήψη PNG">PNG</);
+  assert.match(html, /download="population.pdf" href="\/downloads\/fig-chart.pdf" aria-label="Λήψη PDF">PDF</);
   assert.equal(readFileSync(new URL("fig-chart.xlsx", OUT)).subarray(0, 2).toString(), "PK");
   assert.doesNotMatch(html, /href="data:/);
   const svg = readFileSync(new URL("fig-chart.svg", OUT), "utf8");

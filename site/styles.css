@@ -23,18 +23,28 @@
    area (a transparent border), and darkens and widens under the pointer. Muted text on the
    page ground keeps 3:1 (WCAG 1.4.11) and follows the mode and "more contrast" like the
    text. The gutter is reserved: a short page and a long one do not shift sideways.
-   Chromium and Safari draw it; Firefox has no ::-webkit-scrollbar and gets the thin
-   standard bar in the same colours (Chromium ignores ::-webkit-scrollbar wherever
-   scrollbar-color or scrollbar-width is set, hence the @supports). */
+   Only the page's own bar is the axis. Chromium ignores ::-webkit-scrollbar wherever
+   scrollbar-color or scrollbar-width is set, so the scrollers inside the page (tables,
+   code, the search panel) take the thin standard bar, which stays an overlay where the
+   system hides scrollbars; Firefox, which has no ::-webkit-scrollbar, takes it for the page
+   too, and so does forced colours (High Contrast), where the system draws its own colours.
+   A desktop feature: phones (iOS Safari, Chrome on Android) show their own overlay. */
 :root {
   scrollbar-gutter: stable;
 }
+body * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-muted) transparent;
+}
 @supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-  }
   :root {
+    scrollbar-width: thin;
     scrollbar-color: var(--color-text-muted) var(--color-background);
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    scrollbar-width: thin;
   }
 }
 ::-webkit-scrollbar {
@@ -53,12 +63,16 @@
   background-color: var(--color-text);
   border-width: calc(var(--space-1) * 0.75);
 }
-::-webkit-scrollbar-corner,
 ::-webkit-scrollbar-button {
   display: none;
 }
-/* The ruler. Chromium ignores html::-webkit-scrollbar-track, so it is set on every track and
-   the scrollers inside the page (tables, code) take it off again. */
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* The ruler, drawn for the vertical bar (a horizontal one, at a high zoom, is plain).
+   Chromium ignores html::-webkit-scrollbar-track, so it is set on every track; Safari
+   before 18.2, which knows no scrollbar-width, still styles the scrollers inside the page
+   and takes it off them again. */
 ::-webkit-scrollbar-track {
   background:
     linear-gradient(to right, transparent calc(50% - 0.5px), var(--color-gridline) 0 calc(50% + 0.5px), transparent 0),
@@ -66,7 +80,11 @@
     repeating-linear-gradient(to bottom, var(--color-gridline) 0 1px, transparent 1px 50%) center / 100% 100% no-repeat,
     var(--color-background);
 }
-body *::-webkit-scrollbar-track {
+::-webkit-scrollbar-track:horizontal {
+  background: var(--color-background);
+}
+body *::-webkit-scrollbar-track,
+body *::-webkit-scrollbar-track:horizontal {
   background: none;
 }
 

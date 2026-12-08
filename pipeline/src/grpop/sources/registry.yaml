@@ -498,6 +498,47 @@ sources:
     phase: 2
     verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48123584977: HTTP 200, JSON-stat; the probe cell and the ingest slice (14947 values in 47 geos; c_birth FOR and TOTAL) confirm the codes exist'}
 
+  - id: eurostat_ilc_lvph01
+    provider: Eurostat
+    dataset_code: ilc_lvph01
+    title: Average household size
+    title_el: "Μέσο μέγεθος νοικοκυριού"
+    access: api
+    probe_kind: eurostat_jsonstat
+    probe_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_lvph01?format=JSON&lang=EN&geo=EL&lastTimePeriod=1
+    licence: eurostat
+    used_for: [household_size]
+    phase: 2
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48128605961: HTTP 200, JSON-stat; the probe cell (1 Greek value) confirm the codes exist'}
+
+  - id: eurostat_edat_lfse_03
+    provider: Eurostat
+    dataset_code: edat_lfse_03
+    title: Population in private households by educational attainment level
+    title_el: "Πληθυσμός σε ιδιωτικά νοικοκυριά κατά επίπεδο εκπαίδευσης"
+    access: api
+    probe_kind: eurostat_jsonstat
+    probe_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/edat_lfse_03?format=JSON&lang=EN&geo=EL&sex=T&age=Y25-64&isced11=ED5-8&unit=PC&lastTimePeriod=1
+    ingest_filter: isced11=ED5-8&age=Y25-64&unit=PC
+    licence: eurostat
+    used_for: [tertiary_attainment]
+    phase: 2
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48128605961: HTTP 200, JSON-stat; the probe cell and the ingest slice (3144 values in 38 geos) confirm the codes exist'}
+
+  - id: eurostat_ilc_peps01n
+    provider: Eurostat
+    dataset_code: ilc_peps01n
+    title: Persons at risk of poverty or social exclusion by age and sex
+    title_el: "Άτομα σε κίνδυνο φτώχειας ή κοινωνικού αποκλεισμού κατά ηλικία και φύλο"
+    access: api
+    probe_kind: eurostat_jsonstat
+    probe_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_peps01n?format=JSON&lang=EN&geo=EL&sex=T&age=TOTAL&unit=PC&lastTimePeriod=1
+    ingest_filter: unit=PC&age=TOTAL&age=Y_LT18&age=Y18-64&age=Y_GE65
+    licence: eurostat
+    used_for: [poverty_or_exclusion_risk]
+    phase: 2
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48128605961: HTTP 200, JSON-stat; the probe cell and the ingest slice (5316 values in 45 geos) confirm the codes exist'}
+
   - id: eurostat_migr_imm8
     provider: Eurostat
     dataset_code: migr_imm8

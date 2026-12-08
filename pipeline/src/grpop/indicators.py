@@ -632,6 +632,23 @@ SERIES = {
         for sex, code in codes.items()
     },
     "population_foreign_citizens": _stock("foreign_citizen"),
+    # Δ9q: household size, tertiary attainment and the risk of poverty or social exclusion
+    # (EU-SILC and the Labour Force Survey), every country.
+    "average_household_size": Series(
+        "eurostat_ilc_lvph01", "average_household_size@v1", Nature.OFFICIAL_ESTIMATE
+    ),
+    "tertiary_attainment": Series(
+        "eurostat_edat_lfse_03",
+        "tertiary_attainment@v1",
+        Nature.OFFICIAL_ESTIMATE,
+        select={"isced11": "ED5-8", "unit": "PC"},
+    ),
+    "poverty_or_exclusion_risk": Series(
+        "eurostat_ilc_peps01n",
+        "poverty_or_exclusion_risk@v1",
+        Nature.OFFICIAL_ESTIMATE,
+        select={"unit": "PC"},
+    ),
     "population_foreign_born": _stock("foreign_born"),
     "age_leaving_parental_home": Series(
         "eurostat_yth_demo_030", "age_leaving_parental_home@v1", Nature.OFFICIAL_ESTIMATE

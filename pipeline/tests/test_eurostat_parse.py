@@ -41,6 +41,7 @@ def parse(data, tmp_path, source_id="eurostat_demo_pjan", **kw):
         ("ep", (True, True, False)),
         ("bep", (True, True, True)),
         ("bu", (False, False, True)),  # hlth_hlye DE 2022; the value is left out
+        ("d", (False, False, False)),  # edat_lfse_03 BE, EA21, EU27 1992; value kept
         ("|N", (False, False, False)),
         ("b|N", (False, False, True)),
         ("|C", (False, False, False)),  # NUTS 2 datasets, 2026-09-29
@@ -50,7 +51,7 @@ def test_every_ingested_flag_has_a_meaning(flag, meaning):
     assert eurostat.flag_meaning(flag) == meaning
 
 
-@pytest.mark.parametrize("flag", ["c", "d", "f", "|X"])
+@pytest.mark.parametrize("flag", ["c", "f", "|X"])
 def test_unknown_flag_fails(flag):
     with pytest.raises(ValueError, match="unknown Eurostat flag"):
         eurostat.flag_meaning(flag)

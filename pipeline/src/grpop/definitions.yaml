@@ -1266,3 +1266,50 @@
     description: >-
       Οι γεννημένοι στο εξωτερικό ανά 100 άτομα του συνολικού πληθυσμού, την 1η
       Ιανουαρίου.
+
+- id: average_household_size@v1
+  metric: average_household_size
+  unit: persons per household
+  title: Average household size
+  description: >-
+    Persons per private household, as Eurostat ilc_lvph01, from the survey on income
+    and living conditions (EU-SILC). Private households only, so people in institutions
+    are not counted.
+  el:
+    title: Μέσο μέγεθος νοικοκυριού
+    description: >-
+      Ο μέσος αριθμός ατόμων ανά ιδιωτικό νοικοκυριό, όπως τον δημοσιεύει η Eurostat από
+      την έρευνα εισοδήματος και συνθηκών διαβίωσης. Δεν περιλαμβάνει όσους ζουν σε
+      ιδρύματα.
+
+- id: tertiary_attainment@v1
+  metric: tertiary_attainment
+  unit: "% of the age group"
+  title: Tertiary educational attainment
+  description: >-
+    Persons of the age group (the age column) in private households whose highest
+    completed level of education is tertiary (ISCED 2011 levels 5-8), as a percentage
+    of the age group, as Eurostat edat_lfse_03, from the Labour Force Survey.
+  el:
+    title: Τριτοβάθμια εκπαίδευση
+    description: >-
+      Το ποσοστό των ατόμων της ηλικιακής ομάδας σε ιδιωτικά νοικοκυριά που έχουν
+      ολοκληρώσει ως ανώτατο επίπεδο τριτοβάθμια εκπαίδευση, όπως το δημοσιεύει η
+      Eurostat από την Έρευνα Εργατικού Δυναμικού.
+
+- id: poverty_or_exclusion_risk@v1
+  metric: poverty_or_exclusion_risk
+  unit: "% of the population"
+  title: Persons at risk of poverty or social exclusion
+  description: >-
+    Persons (of the age in the age column) who are at risk of poverty after social
+    transfers, severely materially and socially deprived, or living in a household with
+    very low work intensity, as a percentage of the population, as Eurostat ilc_peps01n
+    (unit PC), from the survey on income and living conditions (EU-SILC).
+  el:
+    title: Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού
+    description: >-
+      Το ποσοστό των ατόμων που κινδυνεύουν από φτώχεια μετά τις κοινωνικές μεταβιβάσεις,
+      στερούνται σοβαρά υλικά και κοινωνικά αγαθά ή ζουν σε νοικοκυριό με πολύ χαμηλή
+      ένταση εργασίας, όπως το δημοσιεύει η Eurostat από την έρευνα εισοδήματος και
+      συνθηκών διαβίωσης.

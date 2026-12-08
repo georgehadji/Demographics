@@ -34,11 +34,13 @@ def flag_meaning(flag: str) -> tuple[bool, bool, bool]:
 
     Letters before "|" are status flags; after it comes "N" (not for publication) or
     "C" (confidential), which only occur with a missing value. Only the letters seen
-    in the ingested datasets are accepted: b, e, p, i (imputed, counted as estimated)
-    and u (low reliability, whose value ``to_observations`` leaves out).
+    in the ingested datasets are accepted: b, e, p, i (imputed, counted as estimated),
+    d (definition differs, see the dataset's metadata; the value is kept and the status
+    unchanged: edat_lfse_03 BE, EA21 and EU27 for 1992, 2026-12-08, an open choice for the
+    editor) and u (low reliability, whose value ``to_observations`` leaves out).
     """
     letters, _, confidentiality = flag.partition("|")
-    unknown = (set(letters) - set("bepiu")) | (set(confidentiality) - {"N", "C"})
+    unknown = (set(letters) - set("bepidu")) | (set(confidentiality) - {"N", "C"})
     if unknown:
         raise ValueError(f"unknown Eurostat flag {flag!r}")
     return "p" in letters, bool(set(letters) & {"e", "i"}), "b" in letters

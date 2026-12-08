@@ -16,6 +16,58 @@
   }
 }
 
+/* The scrollbar: thin, a thumb in the muted text colour on the page ground, both tokens, so
+   it follows the mode and "more contrast" like the text. The colour is inherited, the width
+   is not, so every scroller (wide tables, code) is made thin too. The gutter is reserved: a
+   short page and a long one do not shift sideways. The thumb keeps 3:1 against the ground
+   (WCAG 1.4.11); the track takes the ground colour (--color-background, the page's own), so
+   only the thumb shows. */
+* {
+  scrollbar-width: thin;
+}
+:root {
+  scrollbar-color: var(--color-text-muted) var(--color-background);
+  scrollbar-gutter: stable;
+}
+
+/* Reading progress: a thin accent line along the top edge, as long as the page is scrolled.
+   Driven by the scroll itself (no script), so it costs nothing and cannot lag; where the
+   browser has no scroll-driven animation it is not drawn, and the page is the same without
+   it. Decorative (a pseudo-element, not in the accessibility tree); not printed, not drawn for reduced motion. */
+@supports (animation-timeline: scroll()) {
+  body::before {
+    content: "";
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: var(--space-1);
+    /* one above Bootstrap's fixed navbar (1030), under its overlays (backdrops from 1040);
+       Bootstrap's layers are Sass variables, not CSS ones, so the number cannot be read */
+    z-index: 1031;
+    background: var(--color-accent);
+    /* empty when the page cannot scroll: the timeline is then inactive and applies nothing */
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: kh-progress linear both;
+    animation-timeline: scroll(root block);
+    pointer-events: none;
+  }
+  /* nothing moves when the reader asks for less motion (the page's own rule, tested) */
+  @media print, (prefers-reduced-motion: reduce) {
+    body::before {
+      display: none;
+    }
+  }
+}
+@keyframes kh-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* Each chart is drawn in the light and the dark mode; show the one Quarto is in. */
 body.quarto-dark .kh-light,
 body:not(.quarto-dark) .kh-dark {

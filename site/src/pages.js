@@ -8,7 +8,7 @@ import yaml from "js-yaml";
 import { TEXT } from "../../charts/src/chart.js";
 import { footer } from "./footer.js";
 import { escape, geometry, load } from "./product.js";
-import { CHANGELOG, CITATION, DEFINITIONS, DOI, latestRelease, REGISTRY, SITE_URL } from "./repo.js";
+import { CITATION, DOI, latestRelease, SITE_URL } from "./repo.js";
 
 const ROOT = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), "utf8");
@@ -491,10 +491,10 @@ function chapters(dir, catalog) {
   return files;
 }
 
-/** The newest data release, its DOI and the changelog (texts.yaml pages.release). */
+/** The newest data release and its DOI (texts.yaml pages.release). */
 const release = () => {
   const { version, date } = latestRelease();
-  const vars = { version, date, doi: `[${DOI}](https://doi.org/${DOI})`, changelog: CHANGELOG };
+  const vars = { version, date, doi: `[${DOI}](https://doi.org/${DOI})` };
   return "\n" + TEXTS.pages.release.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? `{${k}}`);
 };
 
@@ -503,7 +503,7 @@ function definitions(dir, names) {
   const items = Object.values(DEFS)
     .filter((d) => used.has(d.id))
     .map((d) => `::: {.kh-entry}\n## ${d.el.title} {#${anchor(d.id)}}\n\n\`${d.id}\` · μονάδα: ${TEXT.el.units[d.unit]}\n\n${d.el.description}\n:::\n`);
-  return front("Ορισμοί", TEXTS.descriptions.definitions) + `${TEXTS.pages.definitions.replace("{definitions}", DEFINITIONS)}\n` + items.join("\n");
+  return front("Ορισμοί", TEXTS.descriptions.definitions) + `${TEXTS.pages.definitions}\n` + items.join("\n");
 }
 
 function sources(manifest) {
@@ -516,7 +516,7 @@ function sources(manifest) {
       const credit = l.attribution.replace("{dataset_code}", s.dataset_code);
       return `::: {.kh-entry}\n## ${s.title_el}\n\n- ${s.provider}, \`${s.dataset_code}\`\n- Άδεια: [${l.name}](${l.terms_url})\n- Αναφορά: ${credit}\n:::\n`;
     });
-  return front("Πηγές", TEXTS.descriptions.sources) + `${TEXTS.pages.sources.replace("{registry}", REGISTRY)}\n` + items.join("\n");
+  return front("Πηγές", TEXTS.descriptions.sources) + `${TEXTS.pages.sources}\n` + items.join("\n");
 }
 
 /**

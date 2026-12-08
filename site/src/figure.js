@@ -15,7 +15,7 @@ import { tiles } from "../../charts/src/tiles.js";
 import { waterfall } from "../../charts/src/waterfall.js";
 import { escape, formatOf, geometry, load, safeUrl } from "./product.js";
 import { xlsx } from "./xlsx.js";
-import { CITATION, DEFINITIONS, DOI, REGISTRY, SITE_URL } from "./repo.js";
+import { CITATION, DOI, SITE_URL } from "./repo.js";
 
 const TYPES = { line, lexis, pyramid, dumbbell, waterfall, tiles, choropleth, symbols };
 // Reference tables a spec may name (spec.layout), in data/reference.
@@ -37,7 +37,7 @@ const LABELS = {
     retrieved: "λήψη",
     definition: "ορισμός",
     transform: "μετασχηματισμός",
-    registry: "Μητρώο πηγών (άδειες και επαλήθευση)",
+    registry: "Πηγές και άδειες χρήσης",
     summary: "Σε αριθμούς",
     link: "Σύνδεσμος στο γράφημα",
     cite: "Τρόπος παραπομπής",
@@ -58,7 +58,7 @@ const LABELS = {
     retrieved: "retrieved",
     definition: "definition",
     transform: "transformation",
-    registry: "Source registry (licences and verification)",
+    registry: "Sources and licences",
     summary: "In numbers",
     link: "Link to this chart",
     cite: "How to cite",
@@ -75,18 +75,18 @@ const PANEL = ["source", "dataset_code", "source_url", "vintage", "retrieved_at"
 
 /**
  * A chart's source panel: per source, its dataset (linked), vintage, retrieval date,
- * definition (linked to definitions.yaml) and transformation version, all from the rows,
- * and a link to the source registry. A details element, so the keyboard opens it.
+ * definition and transformation version, all from the rows, and a link to the site's
+ * sources page (licences and credits). A details element, so the keyboard opens it.
  */
 export function panel(rows, l, t, cite = "") {
   const distinct = new Map(rows.map((r) => [PANEL.map((k) => r[k]).join("|"), r])).values();
   const lines = [...distinct].map(
     (r) =>
       `<li>${escape(r.source)}, <a href="${safeUrl(r.source_url)}">${escape(r.dataset_code)}</a> · ${t.vintage} ${escape(vintageDate(r.vintage))}` +
-      ` · ${l.retrieved} ${escape(r.retrieved_at.slice(0, 10))} · ${l.definition} <a href="${DEFINITIONS}">${escape(r.definition_id)}</a>` +
+      ` · ${l.retrieved} ${escape(r.retrieved_at.slice(0, 10))} · ${l.definition} ${escape(r.definition_id)}` +
       ` · ${l.transform} ${escape(r.transform_version)}</li>`,
   );
-  return `<details class="kh-sources"><summary>${l.panel}</summary><ul>${lines.join("")}</ul><p><a href="${REGISTRY}">${l.registry}</a></p>${cite}</details>`;
+  return `<details class="kh-sources"><summary>${l.panel}</summary><ul>${lines.join("")}</ul><p><a href="/sources.html">${l.registry}</a></p>${cite}</details>`;
 }
 
 /**

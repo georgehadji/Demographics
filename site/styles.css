@@ -16,18 +16,76 @@
   }
 }
 
-/* The scrollbar: thin, a thumb in the muted text colour on the page ground, both tokens, so
-   it follows the mode and "more contrast" like the text. The colour is inherited, the width
-   is not, so every scroller (wide tables, code) is made thin too. The gutter is reserved: a
-   short page and a long one do not shift sideways. The thumb keeps 3:1 against the ground
-   (WCAG 1.4.11); the track takes the ground colour (--color-background, the page's own), so
-   only the thumb shows. */
-* {
-  scrollbar-width: thin;
-}
+/* The scrollbar as a chart axis: the page's track is a hairline in the gridline colour with
+   a tick at every tenth of the page and a full-width one at the half, and the thumb is a
+   slim ink mark sliding along it. Neutral ink, not the accent (the accent is Greece's line
+   in every chart). The thumb is drawn slim inside the bar's full width, which stays its hit
+   area (a transparent border), and darkens and widens under the pointer. Muted text on the
+   page ground keeps 3:1 (WCAG 1.4.11) and follows the mode and "more contrast" like the
+   text. The gutter is reserved: a short page and a long one do not shift sideways.
+   Only the page's own bar is the axis. Chromium ignores ::-webkit-scrollbar wherever
+   scrollbar-color or scrollbar-width is set, so the scrollers inside the page (tables,
+   code, the search panel) take the thin standard bar, which stays an overlay where the
+   system hides scrollbars; Firefox, which has no ::-webkit-scrollbar, takes it for the page
+   too, and so does forced colours (High Contrast), where the system draws its own colours.
+   A desktop feature: phones (iOS Safari, Chrome on Android) show their own overlay. */
 :root {
-  scrollbar-color: var(--color-text-muted) var(--color-background);
   scrollbar-gutter: stable;
+}
+body * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-muted) transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-text-muted) var(--color-background);
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    scrollbar-width: thin;
+  }
+}
+::-webkit-scrollbar {
+  width: var(--space-3);
+  height: var(--space-3);
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-muted) padding-box;
+  border: var(--space-1) solid transparent;
+  border-radius: var(--space-3);
+}
+/* not nested: & cannot stand for a pseudo-element */
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-text);
+  border-width: calc(var(--space-1) * 0.75);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* The ruler, drawn for the vertical bar (a horizontal one, at a high zoom, is plain).
+   Chromium ignores html::-webkit-scrollbar-track, so it is set on every track; Safari
+   before 18.2, which knows no scrollbar-width, still styles the scrollers inside the page
+   and takes it off them again. */
+::-webkit-scrollbar-track {
+  background:
+    linear-gradient(to right, transparent calc(50% - 0.5px), var(--color-gridline) 0 calc(50% + 0.5px), transparent 0),
+    repeating-linear-gradient(to bottom, var(--color-gridline) 0 1px, transparent 1px 10%) center / var(--space-2) 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--color-gridline) 0 1px, transparent 1px 50%) center / 100% 100% no-repeat,
+    var(--color-background);
+}
+::-webkit-scrollbar-track:horizontal {
+  background: var(--color-background);
+}
+body *::-webkit-scrollbar-track,
+body *::-webkit-scrollbar-track:horizontal {
+  background: none;
 }
 
 /* Reading progress: a thin accent line along the top edge, as long as the page is scrolled.

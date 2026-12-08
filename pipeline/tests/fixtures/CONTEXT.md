@@ -28,6 +28,7 @@ Source responses recorded from the live APIs, named by dataset and the countries
 | `eurostat_lfsa_pganws_el_cy.json` | Eurostat `lfsa_pganws` (Labour Force Survey: labour force and employed, ages 20-64 and 65+), Greece and Cyprus, 2021 onwards: input of `test_economic_dependency.py` |
 | `eurostat_ilc_lvph01_el_cy.json` | Eurostat `ilc_lvph01` (average household size), Greece and Cyprus, 2021 onwards: input of `test_indicators.py` |
 | `eurostat_edat_lfse_03_el_cy.json` | Eurostat `edat_lfse_03` (tertiary attainment, ages 25-64, percentage), Greece and Cyprus, 2021 onwards: input of `test_indicators.py` |
+| `eurostat_lfst_hhnhtych_el_cy.json` | Eurostat `lfst_hhnhtych` (private households by type: one adult, couple with children, with dependent children, total), Greece and Cyprus, 2021 onwards: input of `test_indicators.py` |
 | `eurostat_ilc_peps01n_el_cy.json` | Eurostat `ilc_peps01n` (persons at risk of poverty or social exclusion, percentage, total and broad age groups), Greece and Cyprus, 2021 onwards: input of `test_indicators.py` |
 | `eurostat_migr_pop1ctz_el_cy.json` | Eurostat `migr_pop1ctz` (population by citizenship: foreign and stateless, total; total and broad age groups), Greece and Cyprus, 2023-2025: input of `test_indicators.py` |
 | `eurostat_migr_pop3ctb_el_cy.json` | Eurostat `migr_pop3ctb` (population by country of birth: born abroad, total; total and broad age groups), Greece and Cyprus, 2023-2025: input of `test_indicators.py` |

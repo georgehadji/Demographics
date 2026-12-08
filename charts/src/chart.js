@@ -83,6 +83,8 @@ export const TEXT = {
       "% of the population": "% του πληθυσμού",
       "% of the age group": "% της ηλικιακής ομάδας",
       "persons per household": "άτομα ανά νοικοκυριό",
+      "% of households": "% των νοικοκυριών",
+      "thousand households": "χιλιάδες νοικοκυριά",
       "% of live births": "% των γεννήσεων ζώντων",
       "% of the 2016-2019 mean of the month": "% του μέσου όρου του μήνα 2016–2019",
       "% of the observed population in the base year": "% του παρατηρούμενου πληθυσμού του έτους βάσης",

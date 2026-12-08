@@ -1313,3 +1313,49 @@
       στερούνται σοβαρά υλικά και κοινωνικά αγαθά ή ζουν σε νοικοκυριό με πολύ χαμηλή
       ένταση εργασίας, όπως το δημοσιεύει η Eurostat από την έρευνα εισοδήματος και
       συνθηκών διαβίωσης.
+
+- id: private_households@v1
+  metric: private_households
+  unit: thousand households
+  title: Private households
+  description: >-
+    Number of private households (thousands), as Eurostat lfst_hhnhtych, from the Labour
+    Force Survey; the phhcomp column is the household type.
+  el:
+    title: Ιδιωτικά νοικοκυριά
+    description: >-
+      Ο αριθμός των ιδιωτικών νοικοκυριών (σε χιλιάδες), όπως τον δημοσιεύει η Eurostat από
+      την Έρευνα Εργατικού Δυναμικού, ανά τύπο νοικοκυριού.
+
+- id: one_adult_households_share@v1
+  metric: one_adult_households_share
+  unit: "% of households"
+  title: One-adult households (share of households)
+  description: >-
+    Private households made of one adult, with or without children, per 100 private households, from Eurostat lfst_hhnhtych (types A1 and TOTAL).
+  el:
+    title: Νοικοκυριά ενός ενήλικα
+    description: >-
+      Το ποσοστό των ιδιωτικών νοικοκυριών που αποτελούνται από έναν ενήλικα, με ή χωρίς παιδιά, όπως προκύπτει από τα δεδομένα της Eurostat.
+
+- id: couple_households_with_children_share@v1
+  metric: couple_households_with_children_share
+  unit: "% of households"
+  title: Couples with resident children (share of households)
+  description: >-
+    Private households made of a couple with resident children per 100 private households, from Eurostat lfst_hhnhtych (types CPL_CH and TOTAL).
+  el:
+    title: Ζευγάρια με παιδιά
+    description: >-
+      Το ποσοστό των ιδιωτικών νοικοκυριών που αποτελούνται από ζευγάρι με παιδιά που ζουν μαζί του, όπως προκύπτει από τα δεδομένα της Eurostat.
+
+- id: households_with_dependent_children_share@v1
+  metric: households_with_dependent_children_share
+  unit: "% of households"
+  title: Households with dependent children (share of households)
+  description: >-
+    Private households with at least one dependent child per 100 private households, from Eurostat lfst_hhnhtych (types DCH and TOTAL).
+  el:
+    title: Νοικοκυριά με εξαρτώμενα παιδιά
+    description: >-
+      Το ποσοστό των ιδιωτικών νοικοκυριών με τουλάχιστον ένα εξαρτώμενο παιδί, όπως προκύπτει από τα δεδομένα της Eurostat.

@@ -509,7 +509,7 @@ sources:
     licence: eurostat
     used_for: [household_size]
     phase: 2
-    verification: {status: unverified}
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48128605961: HTTP 200, JSON-stat; the probe cell (1 Greek value) confirm the codes exist'}
 
   - id: eurostat_edat_lfse_03
     provider: Eurostat
@@ -523,7 +523,7 @@ sources:
     licence: eurostat
     used_for: [tertiary_attainment]
     phase: 2
-    verification: {status: unverified}
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48128605961: HTTP 200, JSON-stat; the probe cell and the ingest slice (3144 values in 38 geos) confirm the codes exist'}
 
   - id: eurostat_ilc_peps01n
     provider: Eurostat
@@ -537,7 +537,7 @@ sources:
     licence: eurostat
     used_for: [poverty_or_exclusion_risk]
     phase: 2
-    verification: {status: unverified}
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48128605961: HTTP 200, JSON-stat; the probe cell and the ingest slice (5316 values in 45 geos) confirm the codes exist'}
 
   - id: eurostat_migr_imm8
     provider: Eurostat

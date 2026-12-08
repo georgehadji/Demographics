@@ -551,7 +551,7 @@ sources:
     licence: eurostat
     used_for: [household_composition]
     phase: 2
-    verification: {status: unverified}
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48132333845: HTTP 200, JSON-stat; the probe cell and the ingest slice (2629 values in 36 geos; phhcomp TOTAL, A1, CPL_CH, DCH) confirm the codes exist'}
 
   - id: eurostat_migr_imm8
     provider: Eurostat

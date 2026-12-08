@@ -539,6 +539,20 @@ sources:
     phase: 2
     verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48128605961: HTTP 200, JSON-stat; the probe cell and the ingest slice (5316 values in 45 geos) confirm the codes exist'}
 
+  - id: eurostat_lfst_hhnhtych
+    provider: Eurostat
+    dataset_code: lfst_hhnhtych
+    title: Private households by household composition, number of children and age of youngest child
+    title_el: "Ιδιωτικά νοικοκυριά κατά σύνθεση, αριθμό παιδιών και ηλικία του μικρότερου παιδιού"
+    access: api
+    probe_kind: eurostat_jsonstat
+    probe_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfst_hhnhtych?format=JSON&lang=EN&geo=EL&agechild=TOTAL&n_child=TOTAL&phhcomp=TOTAL&lastTimePeriod=1
+    ingest_filter: agechild=TOTAL&n_child=TOTAL&phhcomp=TOTAL&phhcomp=A1&phhcomp=CPL_CH&phhcomp=DCH
+    licence: eurostat
+    used_for: [household_composition]
+    phase: 2
+    verification: {status: unverified}
+
   - id: eurostat_migr_imm8
     provider: Eurostat
     dataset_code: migr_imm8

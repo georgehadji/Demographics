@@ -487,7 +487,33 @@ def _share_of_total(inputs: dict[str, pl.DataFrame]) -> pl.DataFrame:
     )
 
 
+# Δ9r: shares of private households by type (Labour Force Survey), every country.
+_HOUSEHOLD_TYPES = {
+    "one_adult_households": "A1",
+    "couple_households_with_children": "CPL_CH",
+    "households_with_dependent_children": "DCH",
+}
+
+
+def _households(code: str) -> Series:
+    return Series(
+        "eurostat_lfst_hhnhtych",
+        "private_households@v1",
+        Nature.OFFICIAL_ESTIMATE,
+        select={"phhcomp": code},
+    )
+
+
 INDICATORS = {
+    **{
+        f"{name}_share": Indicator(
+            definition_id=f"{name}_share@v1",
+            transform_version=f"{name}_share@0.1",
+            inputs={"stock": _households(code), "total": _households("TOTAL")},
+            formula=_share_of_total,
+        )
+        for name, code in _HOUSEHOLD_TYPES.items()
+    },
     **{
         f"{name}_share": Indicator(
             definition_id=f"{name}_share@v1",
@@ -632,6 +658,23 @@ SERIES = {
         for sex, code in codes.items()
     },
     "population_foreign_citizens": _stock("foreign_citizen"),
+    # Δ9q: household size, tertiary attainment and the risk of poverty or social exclusion
+    # (EU-SILC and the Labour Force Survey), every country.
+    "average_household_size": Series(
+        "eurostat_ilc_lvph01", "average_household_size@v1", Nature.OFFICIAL_ESTIMATE
+    ),
+    "tertiary_attainment": Series(
+        "eurostat_edat_lfse_03",
+        "tertiary_attainment@v1",
+        Nature.OFFICIAL_ESTIMATE,
+        select={"isced11": "ED5-8", "unit": "PC"},
+    ),
+    "poverty_or_exclusion_risk": Series(
+        "eurostat_ilc_peps01n",
+        "poverty_or_exclusion_risk@v1",
+        Nature.OFFICIAL_ESTIMATE,
+        select={"unit": "PC"},
+    ),
     "population_foreign_born": _stock("foreign_born"),
     "age_leaving_parental_home": Series(
         "eurostat_yth_demo_030", "age_leaving_parental_home@v1", Nature.OFFICIAL_ESTIMATE

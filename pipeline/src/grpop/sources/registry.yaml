@@ -470,6 +470,34 @@ sources:
     phase: 2
     verification: {status: verified, checked_at: 2026-10-09, evidence: 'Source probe run 38002602251: HTTP 200, JSON-stat with the latest Greek value, dataset updated 2026-09-23; confirms the code exists'}
 
+  - id: eurostat_migr_pop1ctz
+    provider: Eurostat
+    dataset_code: migr_pop1ctz
+    title: Population on 1 January by age group, sex and citizenship
+    title_el: "Πληθυσμός την 1η Ιανουαρίου κατά ηλικιακή ομάδα, φύλο και υπηκοότητα"
+    access: api
+    probe_kind: eurostat_jsonstat
+    probe_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_pop1ctz?format=JSON&lang=EN&geo=EL&sex=T&age=TOTAL&citizen=FOR_STLS&lastTimePeriod=1
+    ingest_filter: citizen=FOR_STLS&citizen=TOTAL&age=TOTAL&age=Y_LT15&age=Y15-64&age=Y_GE65
+    licence: eurostat
+    used_for: [foreign_citizens]
+    phase: 2
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48123584977: HTTP 200, JSON-stat; the probe cell and the ingest slice (17115 values in 47 geos; citizen FOR_STLS and TOTAL) confirm the codes exist'}
+
+  - id: eurostat_migr_pop3ctb
+    provider: Eurostat
+    dataset_code: migr_pop3ctb
+    title: Population on 1 January by age group, sex and country of birth
+    title_el: "Πληθυσμός την 1η Ιανουαρίου κατά ηλικιακή ομάδα, φύλο και χώρα γέννησης"
+    access: api
+    probe_kind: eurostat_jsonstat
+    probe_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_pop3ctb?format=JSON&lang=EN&geo=EL&sex=T&age=TOTAL&c_birth=FOR&lastTimePeriod=1
+    ingest_filter: c_birth=FOR&c_birth=TOTAL&age=TOTAL&age=Y_LT15&age=Y15-64&age=Y_GE65
+    licence: eurostat
+    used_for: [foreign_born]
+    phase: 2
+    verification: {status: verified, checked_at: 2026-12-08, evidence: 'Source probe run 48123584977: HTTP 200, JSON-stat; the probe cell and the ingest slice (14947 values in 47 geos; c_birth FOR and TOTAL) confirm the codes exist'}
+
   - id: eurostat_migr_imm8
     provider: Eurostat
     dataset_code: migr_imm8

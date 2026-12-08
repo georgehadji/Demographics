@@ -456,7 +456,55 @@ _POPULATION = Series("eurostat_demo_pjan", "population_1jan@v1", Nature.OFFICIAL
 _POPULATION_REGIONAL = _regional(
     "eurostat_demo_r_d2jan", "population_1jan@v1", Nature.OFFICIAL_ESTIMATE
 )
+# Δ9p: stocks by citizenship and by country of birth (migr_pop1ctz, migr_pop3ctb): foreign
+# citizens (FOR_STLS: foreign and stateless; stateless is 0 for Greece) and persons born
+# abroad (FOR), which are different people, with the total population of the same table.
+_STOCKS = {
+    "foreign_citizen": ("eurostat_migr_pop1ctz", "citizen", "FOR_STLS"),
+    "foreign_born": ("eurostat_migr_pop3ctb", "c_birth", "FOR"),
+}
+
+
+def _stock(name: str) -> Series:
+    source, dimension, code = _STOCKS[name]
+    definition_id = f"population_{name}{'s' if name == 'foreign_citizen' else ''}@v1"
+    return Series(source, definition_id, Nature.OFFICIAL_ESTIMATE, select={dimension: code})
+
+
+def _share_of_total(inputs: dict[str, pl.DataFrame]) -> pl.DataFrame:
+    """Persons of the stock per 100 of the table's own total, per geo, period, sex and age."""
+    value, name = pl.col("value"), pl.col("input")
+    return (
+        _tagged(inputs)
+        .group_by(KEY)
+        .agg(
+            *carried(),
+            value=value.filter(name == "stock").first()
+            / value.filter(name == "total").first()
+            * 100,
+        )
+        .filter(pl.col("value").is_not_null())
+    )
+
+
 INDICATORS = {
+    **{
+        f"{name}_share": Indicator(
+            definition_id=f"{name}_share@v1",
+            transform_version=f"{name}_share@0.1",
+            inputs={
+                "stock": _stock(name),
+                "total": Series(
+                    _STOCKS[name][0],
+                    "population_1jan@v1",
+                    Nature.OFFICIAL_ESTIMATE,
+                    select={_STOCKS[name][1]: "TOTAL"},
+                ),
+            },
+            formula=_share_of_total,
+        )
+        for name in _STOCKS
+    },
     **_structure(
         _POPULATION,
         Series("eurostat_demo_pjanbroad", "population_1jan@v1", Nature.OFFICIAL_ESTIMATE),
@@ -583,6 +631,8 @@ SERIES = {
         )
         for sex, code in codes.items()
     },
+    "population_foreign_citizens": _stock("foreign_citizen"),
+    "population_foreign_born": _stock("foreign_born"),
     "age_leaving_parental_home": Series(
         "eurostat_yth_demo_030", "age_leaving_parental_home@v1", Nature.OFFICIAL_ESTIMATE
     ),

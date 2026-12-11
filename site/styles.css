@@ -425,6 +425,12 @@ details > summary {
   overflow-x: auto;
   max-inline-size: 100%;
 }
+/* a chart's data table in the small size, like the cohort table: the hero pyramid's eight
+   columns then fit its sheet on a desktop instead of scrolling */
+.kh-chart .kh-scroll table {
+  font-size: var(--font-size-small);
+  font-variant-numeric: var(--font-numeric);
+}
 :is(p, li, td) code:not(.sourceCode),
 .kh-chart :is(p, li) a {
   overflow-wrap: anywhere;
@@ -857,6 +863,11 @@ body:not(:has(.kh-hero)) #title-block-header {
   letter-spacing: -0.02em;
   text-wrap: balance;
   margin-block: 0 var(--space-4);
+
+  /* on a phone the head keeps to two lines */
+  @media (width < 36rem) {
+    font-size: var(--font-size-h2);
+  }
 }
 /* the head is drawn in dots when the page loads (hero-generate.js, text-image-generation.js):
    hidden before the first paint only while that script has not started it, and only when
